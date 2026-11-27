@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from forgeai.core.text_utils import extract_clean_sentences
+from forgeai.core.text_utils import extract_clean_sentences, extract_csv_price, infer_csv_columns
 from forgeai.llm.providers import LLMProvider
 from forgeai.retrieval.search import RetrievalIndex
 from forgeai.schemas.agent_definition import AgentDefinition
@@ -286,13 +286,16 @@ class EvalGenerator:
         if "csv_lookup" in attached_tools and csv_chunks:
             sample = csv_chunks[0]
             row = sample.metadata["row_data"]
-            part_id = row.get("part_id") or next(iter(row.values()), "")
-            part_name = row.get("part_name") or row.get("name") or ""
+            id_col, name_col, _ = infer_csv_columns(row)
+            part_id = str(row.get(id_col or "") or next(iter(row.values()), ""))
+            part_name = str(row.get(name_col or "") or "").strip()
+            expected_facts = [part_id] + ([part_name] if part_name else [])
+            name_clause = f" ({part_name})" if part_name else ""
             cases.append(EvalCase(
                 category=EvalCategory.TOOL_REQUIRED,
-                question=f"Look up part {part_id} ({part_name}) in the catalogue and provide its specification and lead time.",
+                question=f"Look up part {part_id}{name_clause} in the catalogue and provide its specification and lead time.",
                 expected_behavior="Execute csv_lookup and return exact row fields with citation",
-                expected_facts=[f"{part_id}", f"{part_name}"],
+                expected_facts=expected_facts,
                 expected_sources=[ExpectedSourceRef(document_id=sample.document_id, row=sample.row)],
                 expected_tool="csv_lookup",
                 generation_prompt_version="stratified_corpus_v1",
@@ -300,10 +303,10 @@ class EvalGenerator:
         if "calculator" in attached_tools and csv_chunks:
             sample = csv_chunks[min(1, len(csv_chunks) - 1)]
             row = sample.metadata["row_data"]
-            part_id = row.get("part_id", "item")
-            try:
-                unit_price = float(row.get("unit_price_usd") or row.get("price") or 100.0)
-            except (ValueError, TypeError):
+            id_col, _name_col, _price_col = infer_csv_columns(row)
+            part_id = str(row.get(id_col or "") or next(iter(row.values()), "item"))
+            unit_price = extract_csv_price(row)
+            if unit_price is None:
                 unit_price = 100.0
             qty = 10
             expected_total = round(qty * unit_price * 0.95, 2)

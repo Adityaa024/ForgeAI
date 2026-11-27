@@ -370,3 +370,28 @@ class TestCheckpointOptimizerJudgeServerBranches:
         assert rg.generate("r", defn_csv, reqs_ok, es_empty, [sc_pass], [], {}, []).final_status.value == "pass"
         assert rg.generate("r", defn_csv, reqs_ok, es_empty, [sc_fail], [], {}, []).final_status.value == "failed"
 
+        # 11. Gemini provider alias, GEMINI_API_KEY fallback & <thought> tag stripping
+        monkeypatch.setenv("FORGEAI_LLM_PROVIDER", "gemini")
+        monkeypatch.setenv("GEMINI_API_KEY", "fake-gem-key-123")
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        monkeypatch.delenv("FORGEAI_LLM_API_KEY", raising=False)
+        monkeypatch.delenv("FORGEAI_LLM_BASE_URL", raising=False)
+        cfg_gem = ForgeAIConfig.from_env()
+        assert "generativelanguage.googleapis.com" in cfg_gem.llm.base_url
+        assert cfg_gem.llm.model == "gemini-flash-lite-latest"
+        lp_gem = LLMProvider.from_env()
+        assert lp_gem.resolve_mode() == "openai"
+        mock_msg = type("Msg", (), {"content": "<thought>internal</thought>Final grounded answer."})()
+        mock_choice = type("Choice", (), {"message": mock_msg})()
+        mock_resp = type("Resp", (), {"choices": [mock_choice], "usage": None})()
+        mock_client = type("Client", (), {"chat": type("Chat", (), {"completions": type("Comp", (), {"create": lambda *a, **k: mock_resp})()})()})()
+        with patch.object(lp_gem, "_get_client", return_value=mock_client):
+            assert lp_gem.complete("sys", "usr") == "Final grounded answer."
+
+        from forgeai.core.text_utils import extract_csv_price, infer_csv_columns
+        assert infer_csv_columns({}) == (None, None, None)
+        assert infer_csv_columns({"sku": "X1", "device_name": "Widget", "cost_usd": "42.50"}) == ("sku", "device_name", "cost_usd")
+        assert extract_csv_price({"amount": "$1,250.50"}) == 1250.5
+        assert extract_csv_price({"cost": "bad"}) is None
+        assert extract_csv_price({"other": "10"}) is None
+

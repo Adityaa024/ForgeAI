@@ -4,10 +4,10 @@
 - **All P0/P1/P2 findings resolved:** `0` P0, `3` P1 (`P1-01..P1-03`) fixed & verified, `5` P2 (`P2-01..P2-05`) fixed & verified (`audit-artifacts/AUDIT_FINDINGS.md`).
 - **Full Test Suite:** `147 passed, 0 failed, 0 skipped` (`tests/unit`, `tests/integration`, `tests/security`, `tests/e2e/test_workbench_e2e.py`).
 - **Coverage Metrics (`--cov-branch --cov-fail-under=92`):**
-  - Combined (`pytest-cov`): **92.40%** (CI & `pyproject.toml` gate: `92%` PASS)
-  - Statement coverage: **94.96%** (`3501 / 3687`)
-  - Branch coverage: **84.63%** (`1024 / 1210`)
-  - Function coverage: **97.50%** (`195 / 200`)
+  - Combined (`pytest-cov`): **92.13%** (CI & `pyproject.toml` gate: `92%` PASS)
+  - Statement coverage: **94.78%** (`3560 / 3756`)
+  - Branch coverage: **84.13%** (`1050 / 1248`)
+  - Function coverage: **97.52%** (`197 / 202`)
 - **Canonical Runs Regenerated & Validated (`forgeai.cli validate` exit 0):**
   - `runs/hr_policy_demo` — `24` frozen cases, tools `[]`, score `0.9167 -> 1.0`, beats human baseline (`1.0` vs `0.9167`)
   - `runs/ship_spares_demo` — `27` frozen cases, tools `['csv_lookup', 'calculator', 'current_date']`, score `0.8519 -> 0.963`, `sample_chat.txt` executes `csv_lookup`
@@ -17,7 +17,7 @@
 
 ## 2. Authoritative Constraints
 - **Intake Question Cap:** OceanAI screenshots (`media_1795802520341_8ba77aa7.png`) mandate **at most 5 clarifying questions** (`IntakeInterviewer.MAX_QUESTIONS = 5`).
-- **Live LLM vs Offline Mode:** Local dev machine lacks external API keys / running Ollama `:11434`. Set `FORGEAI_LLM_API_KEY` (or run Ollama locally) to exercise live model calls at review time without changing any code.
+- **Live LLM Verification:** Local `.env` (gitignored) configures `FORGEAI_LLM_PROVIDER=gemini` (`gemini-flash-lite-latest` builder + `gemini-3.1-flash-lite-preview` judge). Both live stages (Intake, Groundability, Generator, EvalGenerator, Runner CSV+Refusal, Cross-Model Tier-2 Judge, `/api/health`) and offline CI suite (`PYTEST_CURRENT_TEST`-guarded `.env` loading) are verified.
 
 ## 3. Audit & QA Deliverables (`audit-artifacts/`)
 - `AUDIT_DOCUMENTATION_INVENTORY.md`

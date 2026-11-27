@@ -59,3 +59,46 @@ def derive_agent_name(purpose: str) -> str:
         return clean or "ForgeAI Assistant"
     words = clean[:46].rsplit(" ", 1)[0].strip(" ,;:-")
     return words or "ForgeAI Assistant"
+
+
+def infer_csv_columns(row: dict[str, object]) -> tuple[str | None, str | None, str | None]:
+    """Infer (id_col, name_col, price_col) generically from an arbitrary CSV row schema."""
+    keys = [str(k) for k in row.keys()]
+    if not keys:
+        return None, None, None
+
+    id_col = next(
+        (k for k in keys if re.search(r"(^|_)(id|sku|code|ref|key)($|_)", k.lower())),
+        keys[0],
+    )
+    name_col = next(
+        (k for k in keys if k != id_col and re.search(r"(name|title|device|item|product|desc|label)", k.lower())),
+        next((k for k in keys if k != id_col), None),
+    )
+    price_col = next(
+        (
+            k for k in keys
+            if k != id_col and re.search(r"(price|cost|usd|rate|fee|amount)", k.lower())
+            and extract_csv_price({k: row[k]}) is not None
+        ),
+        None,
+    )
+    return id_col, name_col, price_col
+
+
+def extract_csv_price(row: dict[str, object]) -> float | None:
+    """Extract numeric unit price/cost from a CSV row dict regardless of column naming."""
+    priority = ("unit_price_usd", "price", "unit_price", "cost_usd", "unit_cost", "cost", "amount")
+    for k in priority:
+        if k in row:
+            try:
+                return float(str(row[k]).replace("$", "").replace(",", "").strip())
+            except (ValueError, TypeError):
+                pass
+    for k, val in row.items():
+        if re.search(r"(price|cost|usd|rate|fee|amount)", str(k).lower()):
+            try:
+                return float(str(val).replace("$", "").replace(",", "").strip())
+            except (ValueError, TypeError):
+                pass
+    return None

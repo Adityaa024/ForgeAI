@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from typing import Optional
 
+from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 
@@ -78,16 +79,27 @@ class ForgeAIConfig(BaseModel):
 
     @classmethod
     def from_env(cls) -> "ForgeAIConfig":
-        """Load configuration from environment variables."""
-        api_key = os.getenv("FORGEAI_LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
+        """Load configuration from environment variables (and local .env outside pytest)."""
+        if not os.getenv("PYTEST_CURRENT_TEST"):
+            load_dotenv(override=False)
         provider = os.getenv("FORGEAI_LLM_PROVIDER", "auto")
+        api_key = os.getenv("FORGEAI_LLM_API_KEY") or os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY")
+        is_gemini = provider.lower() == "gemini" or (
+            os.getenv("GEMINI_API_KEY") and not os.getenv("OPENAI_API_KEY")
+        )
+        default_base = (
+            "https://generativelanguage.googleapis.com/v1beta/openai/"
+            if is_gemini
+            else "https://api.openai.com/v1"
+        )
+        default_model = "gemini-flash-lite-latest" if is_gemini else "gpt-4o-mini"
         llm = LLMConfig(
             provider=provider,
             api_key=api_key,
-            base_url=os.getenv("FORGEAI_LLM_BASE_URL", "https://api.openai.com/v1"),
+            base_url=os.getenv("FORGEAI_LLM_BASE_URL", default_base),
             ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
-            model=os.getenv("FORGEAI_LLM_MODEL", "gpt-4o-mini"),
-            judge_model=os.getenv("FORGEAI_JUDGE_MODEL", os.getenv("FORGEAI_LLM_MODEL", "gpt-4o-mini")),
+            model=os.getenv("FORGEAI_LLM_MODEL", default_model),
+            judge_model=os.getenv("FORGEAI_JUDGE_MODEL", os.getenv("FORGEAI_LLM_MODEL", default_model)),
             embedding_model=os.getenv("FORGEAI_EMBEDDING_MODEL"),
             is_thinking_model=os.getenv("FORGEAI_THINKING_MODEL", "false").lower() == "true",
             max_retries=int(os.getenv("FORGEAI_MAX_RETRIES", "3")),

@@ -7,10 +7,10 @@ python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=term-missing --c
 **Gate:** `>= 92%` combined statement + branch coverage (enforced in `pyproject.toml` and `.github/workflows/ci.yml`).
 
 ## Aggregate Metrics (Extracted from `.coverage` + `ast` Analysis)
-- **Statement Coverage:** **94.96%** (`3501 / 3687` statements covered; `186` missed)
-- **Branch Coverage:** **84.63%** (`1024 / 1210` branches covered; `160` partial branches)
-- **Combined (`pytest-cov --cov-branch`) Coverage:** **92.40%** (Gate: `>= 92%` — PASS)
-- **Function Coverage (`def`/`async def` in `forgeai/`):** **97.50%** (`195 / 200` functions executed)
+- **Statement Coverage:** **94.78%** (`3560 / 3756` statements covered; `196` missed)
+- **Branch Coverage:** **84.13%** (`1050 / 1248` branches covered; `170` partial branches)
+- **Combined (`pytest-cov --cov-branch`) Coverage:** **92.13%** (Gate: `>= 92%` — PASS)
+- **Function Coverage (`def`/`async def` in `forgeai/`):** **97.52%** (`197 / 202` functions executed)
 
 ---
 

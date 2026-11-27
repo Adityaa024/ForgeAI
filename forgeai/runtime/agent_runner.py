@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from forgeai.core.text_utils import is_boilerplate_sentence
+from forgeai.core.text_utils import extract_csv_price, infer_csv_columns, is_boilerplate_sentence
 from forgeai.ingestion.chunking import rechunk_documents
 from forgeai.ingestion.manifest import build_manifest
 from forgeai.llm.providers import LLMProvider
@@ -192,16 +192,30 @@ class AgentRunner:
             part_keywords = [w for w in re.findall(r"[a-zA-Z]{4,}", q_lower)
                              if w not in {"what", "which", "with", "from", "part", "parts", "price", "cost", "lead", "time", "unit", "order", "total", "does", "have", "list", "show", "find", "catalogue", "catalog"}]
             for csv_path in self._csv_files:
+                sample_row = next(
+                    (
+                        c.metadata.get("row_data", {})
+                        for c in self.chunks
+                        if c.metadata.get("file_path") == csv_path and c.metadata.get("row_data")
+                    ),
+                    {},
+                )
+                id_col, name_col, _ = infer_csv_columns(sample_row) if sample_row else ("part_id", "part_name", None)
                 filters: dict[str, str] = {}
-                if sku_match:
-                    filters = {"part_id": sku_match[0]}
+                if sku_match and id_col:
+                    filters = {id_col: sku_match[0]}
                 elif part_keywords:
-                    # Try matching part_name or category
+                    probe_cols = [c for c in (name_col, "category", id_col) if c]
                     for kw in part_keywords[:3]:
-                        probe = self.execute_tool("csv_lookup", file_path=csv_path, filters={"part_name": kw}, max_rows=5)
-                        if probe["success"] and probe["result"]["total_matches"] > 0:
-                            traces.append(probe)
-                            used.append("csv_lookup")
+                        found = False
+                        for col in probe_cols:
+                            probe = self.execute_tool("csv_lookup", file_path=csv_path, filters={col: kw}, max_rows=5)
+                            if probe["success"] and probe["result"]["total_matches"] > 0:
+                                traces.append(probe)
+                                used.append("csv_lookup")
+                                found = True
+                                break
+                        if found:
                             break
                 if filters:
                     res = self.execute_tool("csv_lookup", file_path=csv_path, filters=filters, max_rows=5)
@@ -242,24 +256,12 @@ class AgentRunner:
             unit_price = None
             for tr in traces:
                 if tr.get("tool_id") == "csv_lookup" and tr.get("result", {}).get("rows"):
-                    row = tr["result"]["rows"][0]
-                    for k in ("unit_price_usd", "price", "unit_price"):
-                        if k in row:
-                            try:
-                                unit_price = float(row[k])
-                                break
-                            except (ValueError, TypeError):
-                                pass
+                    unit_price = extract_csv_price(tr["result"]["rows"][0])
+                    if unit_price is not None:
+                        break
             if unit_price is None:
                 for chunk, _ in results:
-                    row_data = chunk.metadata.get("row_data", {})
-                    for k in ("unit_price_usd", "price", "unit_price"):
-                        if k in row_data:
-                            try:
-                                unit_price = float(row_data[k])
-                                break
-                            except (ValueError, TypeError):
-                                pass
+                    unit_price = extract_csv_price(chunk.metadata.get("row_data", {}))
                     if unit_price is not None:
                         break
             if unit_price is not None:

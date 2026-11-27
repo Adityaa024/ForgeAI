@@ -112,8 +112,11 @@ class AgentGenerator:
         ]
         retrieval_raw = raw.get("retrieval", {})
 
+        raw_name = str(raw.get("agent_name") or "").strip()
+        if not raw_name or len(raw_name) > 52:
+            raw_name = derive_agent_name(reqs.purpose)
         return AgentDefinition(
-            agent_name=raw.get("agent_name") or reqs.purpose[:60],
+            agent_name=raw_name,
             purpose=raw.get("purpose") or reqs.purpose,
             audience=raw.get("audience") or reqs.audience,
             scope=raw.get("scope") or reqs.scope,

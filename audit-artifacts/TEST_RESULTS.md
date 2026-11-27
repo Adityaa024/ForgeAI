@@ -5,8 +5,8 @@
 python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=term-missing --cov-fail-under=92 -v --tb=short
 ```
 **Environment:** Windows (`win32`), Python `3.13.4`, `pytest 9.0.2`, `pytest-cov 7.0.0`, `anyio 4.12.1`, `asyncio 1.4.0`.  
-**Outcome:** **147 passed, 0 failed, 0 skipped, 4 third-party warnings** in `118.69s (0:01:58)` — **exit code 0**.  
-**Coverage Gate:** `--cov-fail-under=92` with `--cov-branch` PASSED (`92.40%`).
+**Outcome:** **147 passed, 0 failed, 0 skipped, 4 third-party warnings** in `117.85s (0:01:57)` — **exit code 0**.  
+**Coverage Gate:** `--cov-fail-under=92` with `--cov-branch` PASSED (`92.13%`).
 
 ---
 
@@ -40,7 +40,15 @@ Executed after final edits and cleanup (`exit code 0` for all 3 runs):
 
 ---
 
-## Live-LLM vs. Offline Test Scope Disclosure
+## Live Gemini End-to-End Verification (`gemini-flash-lite-latest` + `gemini-3.1-flash-lite-preview`)
 
-Because this workstation has no live OpenAI/Anthropic API key or running local Ollama daemon (`http://127.0.0.1:11434`), all live HTTP calls to OpenAI-compatible and Ollama endpoints in the unit suite were verified via mocked HTTP responses (`TestLLMProvider`, `TestLLMRetriesAndRunnerPaths`, `TestLiveModePathsAndOptimizerBranches`), while the three canonical run directories ran in `deterministic_offline_fallback` mode.
+In addition to deterministic mocked HTTP tests, live API stages were verified against Google's OpenAI-compatible Gemini endpoint using `unseen_it_sample`:
+- `/api/health`: `llm_mode='openai'`, `llm_live=True`, `model='gemini-flash-lite-latest'`.
+- **Stage 1 (`IntakeInterviewer`):** Generated `2` corpus-specific clarifying questions (`<= 5`), `4` must-answer topics, `2` must-refuse topics.
+- **Stage 2 (`GroundabilityGuard`):** Verified `checked=4, supported=3, partial=0, unsupported=1` (`MFA setup` cleanly flagged unsupported).
+- **Stage 3 (`AgentGenerator`):** Produced `'IT Helpdesk Assistant for New Engineers'` with least-privilege `tools=['csv_lookup']`.
+- **Stage 4 (`EvalGenerator`):** Built `20` frozen corpus test cases (`sha256=a8042bc168db04c2`).
+- **Stage 5 (`AgentRunner._answer_live_llm`):** Answered stipend query with `5` citations (`$400 USD`), invoked `csv_lookup` for `HW-102` (`$55 USD` from unseen `approved_hardware.csv`), and refused out-of-scope weather/payroll query (`abstained=True`).
+- **Stage 6 (`Judge` Tier-2 Cross-Model):** Independent `gemini-3.1-flash-lite-preview` judge passed (`atomic_fact_support=1.0`, `no_unsupported_claims=1.0`).
+- *(Note: Free-tier Gemini imposes `15 RPM` limits; full multi-iteration `--max-iterations 3` batch runs trigger transient `429` backoffs cleanly handled by `providers.py`, whereas committed runs remain `deterministic_offline_fallback` for instant CI reproducibility.)*
 

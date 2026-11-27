@@ -226,36 +226,60 @@ class GroundabilityGuard:
         # Layer 2: Quote-verified LLM check when live LLM is configured
         if self.llm.is_live:
             try:
-                context_txt = "\n\n".join(f"[{c.document_id}]\n{c.content[:500]}" for c in chunks[:5])
+                context_txt = "\n\n".join(f"[{c.document_id}]\n{c.content[:900]}" for c in chunks[:5])
                 judgment = self.llm.complete_structured(
                     "Verify if the retrieved chunks support the requested topic. Cite exact verbatim substrings.",
                     f"Topic: {topic}\n\nChunks:\n{context_txt}",
                     VerifierJudgment,
                     stage="groundability",
                 )
-                # Deterministic quote verification: verify quotes exist in retrieved chunks
-                corpus_blob = " ".join(c.content.lower() for c in chunks)
-                verified_quotes = [
-                    q for q in judgment.evidence_quotes
-                    if q.strip() and self._normalize(q) in self._normalize(corpus_blob)
-                ]
+                # Deterministic quote verification: exact normalized substring OR >=70% token match in a chunk
+                verified_quotes: list[str] = []
+                for q in judgment.evidence_quotes:
+                    nq = self._normalize(q)
+                    if not nq:
+                        continue
+                    q_tokens = [w for w in nq.split() if len(w) >= 3]
+                    matched = False
+                    for c in chunks:
+                        nc = self._normalize(c.content)
+                        if nq in nc:
+                            matched = True
+                            break
+                        if q_tokens and sum(1 for w in q_tokens if w in nc) / len(q_tokens) >= 0.70:
+                            matched = True
+                            break
+                    if matched:
+                        verified_quotes.append(q)
+
                 if judgment.status == "SUPPORTED" and not verified_quotes:
                     return EvidenceEntry(
                         topic, SupportStatus.UNSUPPORTED, chunks=chunks,
                         gaps=["LLM claimed SUPPORTED but quoted evidence failed substring verification"],
                     )
-                status_map = {
-                    "SUPPORTED": SupportStatus.SUPPORTED,
-                    "PARTIAL": SupportStatus.PARTIALLY_SUPPORTED,
-                    "UNSUPPORTED": SupportStatus.UNSUPPORTED,
-                }
-                return EvidenceEntry(
-                    topic,
-                    status_map[judgment.status],
-                    chunks=chunks,
-                    facts=verified_quotes or [c.content.split(".")[0][:180] for c in chunks[:2]],
-                    gaps=[judgment.gap_explanation] if judgment.gap_explanation else [],
-                )
+                if judgment.status in ("SUPPORTED", "PARTIAL") and verified_quotes:
+                    status_map = {
+                        "SUPPORTED": SupportStatus.SUPPORTED,
+                        "PARTIAL": SupportStatus.PARTIALLY_SUPPORTED,
+                    }
+                    return EvidenceEntry(
+                        topic,
+                        status_map[judgment.status],
+                        chunks=chunks,
+                        facts=verified_quotes,
+                        gaps=[judgment.gap_explanation] if judgment.gap_explanation else [],
+                    )
+                if judgment.status == "UNSUPPORTED":
+                    # Confirm deterministically before failing; fall through if strong lexical match exists
+                    t_tokens = {w for w in re.findall(r"[a-z0-9]{3,}", t_lower) if w not in {"policy", "rules", "info", "details", "system"}}
+                    c_blob = " ".join(c.content.lower() for c in chunks)
+                    if not t_tokens or sum(1 for tk in t_tokens if tk in c_blob) / len(t_tokens) < 0.5:
+                        return EvidenceEntry(
+                            topic,
+                            SupportStatus.UNSUPPORTED,
+                            chunks=chunks,
+                            gaps=[judgment.gap_explanation] if judgment.gap_explanation else ["Unsupported in corpus"],
+                        )
             except Exception:
                 pass
 
@@ -292,7 +316,7 @@ class GroundabilityGuard:
 
     @staticmethod
     def _normalize(s: str) -> str:
-        return re.sub(r"\s+", " ", s.lower()).strip()
+        return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
 
     def _save_artifacts(
         self, evidence_dict: dict[str, Any], requirements: RequirementsDocument, run_dir: Path

@@ -4,10 +4,12 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import time
 from typing import Any, Optional, Type, TypeVar
 
 import httpx
+from dotenv import load_dotenv
 from pydantic import BaseModel, ValidationError
 
 from forgeai.core.budget import BudgetTracker
@@ -41,20 +43,43 @@ class LLMProvider:
         self.timeout = timeout
         self.is_thinking_model = is_thinking_model
         self.budget = budget or BudgetTracker()
-        self._api_key = api_key or os.getenv("FORGEAI_LLM_API_KEY") or os.getenv("OPENAI_API_KEY") or ""
+        self._api_key = (
+            api_key
+            or os.getenv("FORGEAI_LLM_API_KEY")
+            or os.getenv("OPENAI_API_KEY")
+            or os.getenv("GEMINI_API_KEY")
+            or ""
+        )
+        if base_url == "https://api.openai.com/v1" and (
+            (provider or "").lower() == "gemini"
+            or (os.getenv("GEMINI_API_KEY") and not api_key and not os.getenv("OPENAI_API_KEY"))
+        ):
+            base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
         self._base_url = base_url
         self._ollama_base_url = ollama_base_url.rstrip("/")
         self._resolved_mode: Optional[str] = None
 
     @classmethod
     def from_env(cls, budget: BudgetTracker | None = None) -> "LLMProvider":
-        """Create provider from environment variables."""
+        """Create provider from environment variables (and local .env outside pytest)."""
+        if not os.getenv("PYTEST_CURRENT_TEST"):
+            load_dotenv(override=False)
+        provider = os.getenv("FORGEAI_LLM_PROVIDER", "auto")
+        is_gemini = provider.lower() == "gemini" or (
+            os.getenv("GEMINI_API_KEY") and not os.getenv("OPENAI_API_KEY")
+        )
+        default_base = (
+            "https://generativelanguage.googleapis.com/v1beta/openai/"
+            if is_gemini
+            else "https://api.openai.com/v1"
+        )
+        default_model = "gemini-flash-lite-latest" if is_gemini else "gpt-4o-mini"
         return cls(
-            provider=os.getenv("FORGEAI_LLM_PROVIDER", "auto"),
-            api_key=os.getenv("FORGEAI_LLM_API_KEY") or os.getenv("OPENAI_API_KEY"),
-            base_url=os.getenv("FORGEAI_LLM_BASE_URL", "https://api.openai.com/v1"),
+            provider=provider,
+            api_key=os.getenv("FORGEAI_LLM_API_KEY") or os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY"),
+            base_url=os.getenv("FORGEAI_LLM_BASE_URL", default_base),
             ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
-            model=os.getenv("FORGEAI_LLM_MODEL", "gpt-4o-mini"),
+            model=os.getenv("FORGEAI_LLM_MODEL", default_model),
             temperature=float(os.getenv("FORGEAI_LLM_TEMPERATURE", "0.0")),
             max_tokens=int(os.getenv("FORGEAI_MAX_TOKENS", "4096")),
             max_retries=int(os.getenv("FORGEAI_MAX_RETRIES", "3")),
@@ -75,7 +100,7 @@ class LLMProvider:
         if p == "ollama":
             self._resolved_mode = "ollama" if self._ping_ollama() else "offline"
             return self._resolved_mode
-        if p in ("openai", "openrouter"):
+        if p in ("openai", "openrouter", "gemini"):
             self._resolved_mode = "openai" if self._is_valid_key(self._api_key) else "offline"
             return self._resolved_mode
 
@@ -152,16 +177,23 @@ class LLMProvider:
                 if json_schema is not None:
                     kwargs["response_format"] = {"type": "json_object"}
                 response = client.chat.completions.create(**kwargs)
-                text = response.choices[0].message.content or ""
+                raw_text = response.choices[0].message.content or ""
+                text = re.sub(r"<thought>[\s\S]*?</thought>", "", raw_text).strip()
                 usage = getattr(response, "usage", None)
                 pt = getattr(usage, "prompt_tokens", 0) or BudgetTracker.estimate_tokens(system_prompt + user_prompt)
                 ct = getattr(usage, "completion_tokens", 0) or BudgetTracker.estimate_tokens(text)
                 self.budget.record(stage, pt, ct, time.monotonic() - t0, estimated=(usage is None))
                 return text
             except Exception as e:
-                logger.warning(f"LLM attempt {attempt + 1}/{self.max_retries} failed: {e}")
-                if attempt == self.max_retries - 1:
-                    raise RuntimeError(f"LLM call failed after {self.max_retries} retries: {e}") from e
+                err_s = str(e)
+                logger.warning(f"LLM attempt {attempt + 1}/{self.max_retries} failed: {err_s}")
+                if attempt == self.max_retries - 1 or "GenerateRequestsPerDay" in err_s:
+                    raise RuntimeError(f"LLM call failed after {self.max_retries} retries: {err_s}") from e
+                if ("429" in err_s or "rate" in err_s.lower()) and not os.getenv("PYTEST_CURRENT_TEST"):
+                    m_delay = re.search(r"retry\s*(?:in|delay['\":\s]+)\s*(\d+(?:\.\d+)?)\s*s", err_s, re.I)
+                    wait_s = min(float(m_delay.group(1)) + 1.5, 65.0) if m_delay else 15.0
+                    logger.info(f"Rate limit hit; backing off {wait_s:.1f}s before retry.")
+                    time.sleep(wait_s)
         return ""
 
     def _call_ollama(
