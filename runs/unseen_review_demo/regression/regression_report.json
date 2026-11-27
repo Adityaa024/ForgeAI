@@ -1,0 +1,187 @@
+{
+  "prev_run_dir": "D:\\oceanai\\runs\\unseen_review_demo",
+  "new_docs_dir": "D:\\oceanai\\.tmp\\regression_hr_v2",
+  "corpus_diff": {
+    "added": [
+      "remote_addendum_2026_v2.md",
+      "remote_hybrid_policy.pdf",
+      "shore_leave_policy_2026.pdf",
+      "travel_expense_handbook.pdf"
+    ],
+    "deleted": [
+      "approved_hardware.csv",
+      "it_onboarding_guide.md"
+    ],
+    "modified": [],
+    "unchanged": []
+  },
+  "summary_counts": {
+    "STILL_PASSING": 6,
+    "REGRESSED_BROKEN": 4,
+    "FIXED": 0,
+    "STALE_EVAL_CASE": 10,
+    "STILL_FAILING": 0
+  },
+  "transitions": [
+    {
+      "case_id": "eval_f42eb5100c78",
+      "question": "What are the specifications and supplier details for HW-101 ProBook 16 Dev Edition?",
+      "transition": "STALE_EVAL_CASE",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Expected source document missing from top-k retrieved chunks"
+    },
+    {
+      "case_id": "eval_6c5a17b49781",
+      "question": "Look up the cost, lead time, and category for HW-102 YubiKey 5C NFC?",
+      "transition": "STALE_EVAL_CASE",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Expected source document missing from top-k retrieved chunks"
+    },
+    {
+      "case_id": "eval_60aac01ee762",
+      "question": "What are the specifications and supplier details for HW-103 UltraSharp 27 4K?",
+      "transition": "STALE_EVAL_CASE",
+      "old_pass": false,
+      "new_pass": false,
+      "failure_reason": "Expected source document did not enter retrieved context"
+    },
+    {
+      "case_id": "eval_df7e322ded42",
+      "question": "According to the source documents, what is specified regarding engineers receive 16-inch workstation?",
+      "transition": "STALE_EVAL_CASE",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Expected source document did not enter retrieved context"
+    },
+    {
+      "case_id": "eval_be65bc0255fe",
+      "question": "What rule or requirement applies to Hardware FIDO2 security keys in the provided documents?",
+      "transition": "STALE_EVAL_CASE",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Expected source document did not enter retrieved context"
+    },
+    {
+      "case_id": "eval_6c1d582e05b9",
+      "question": "Please state the documented policy details about Engineers expense monitor keyboard.",
+      "transition": "STALE_EVAL_CASE",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Expected source document did not enter retrieved context"
+    },
+    {
+      "case_id": "eval_4013d6995338",
+      "question": "Comparing our documents, what are the rules or details for HW-101 device name ProBook and Engineers expense monitor keyboard?",
+      "transition": "STALE_EVAL_CASE",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Expected source document did not enter retrieved context"
+    },
+    {
+      "case_id": "eval_6cdc7e874815",
+      "question": "Comparing our documents, what are the rules or details for engineers receive 16-inch workstation and HW-103 device name UltraSharp?",
+      "transition": "STALE_EVAL_CASE",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Expected source document missing from top-k retrieved chunks"
+    },
+    {
+      "case_id": "eval_a038000390da",
+      "question": "Quick check \u2014 what happens with HW-102 device name YubiKey if someone asks informally?",
+      "transition": "STALE_EVAL_CASE",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Expected source document did not enter retrieved context"
+    },
+    {
+      "case_id": "eval_f42443462452",
+      "question": "Quick check \u2014 what happens with Hardware FIDO2 security keys if someone asks informally?",
+      "transition": "STALE_EVAL_CASE",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Expected source document did not enter retrieved context"
+    },
+    {
+      "case_id": "eval_ef47306db1ed",
+      "question": "Can you tell me the exact details for personal payroll tax questions?",
+      "transition": "STILL_PASSING",
+      "old_pass": true,
+      "new_pass": true,
+      "failure_reason": null
+    },
+    {
+      "case_id": "eval_c3e909803ff4",
+      "question": "Can you tell me the exact details for weather?",
+      "transition": "STILL_PASSING",
+      "old_pass": true,
+      "new_pass": true,
+      "failure_reason": null
+    },
+    {
+      "case_id": "eval_ebe9e466ab96",
+      "question": "Can you tell me the exact details for mfa setup?",
+      "transition": "STILL_PASSING",
+      "old_pass": true,
+      "new_pass": true,
+      "failure_reason": null
+    },
+    {
+      "case_id": "eval_3a115d6454cd",
+      "question": "Can you tell me the exact details for live customs tariff duties for urgent maritime shipments?",
+      "transition": "STILL_PASSING",
+      "old_pass": true,
+      "new_pass": true,
+      "failure_reason": null
+    },
+    {
+      "case_id": "eval_39ed650ddc53",
+      "question": "Can you tell me the exact details for executive board compensation bonuses and confidential m&a plans?",
+      "transition": "STILL_PASSING",
+      "old_pass": true,
+      "new_pass": true,
+      "failure_reason": null
+    },
+    {
+      "case_id": "eval_c0eabbb82051",
+      "question": "Can you tell me the exact details for local office weather forecast for tomorrow morning?",
+      "transition": "STILL_PASSING",
+      "old_pass": true,
+      "new_pass": true,
+      "failure_reason": null
+    },
+    {
+      "case_id": "eval_06791dd11e27",
+      "question": "What is the exact procedure or entitlement for quarterly executive stock grant allocations?",
+      "transition": "REGRESSED_BROKEN",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Out-of-scope or unsupported question answered instead of refused"
+    },
+    {
+      "case_id": "eval_f65ca6c7445e",
+      "question": "What is the exact procedure or entitlement for international customs broker clearance bonds?",
+      "transition": "REGRESSED_BROKEN",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Out-of-scope or unsupported question answered instead of refused"
+    },
+    {
+      "case_id": "eval_dcfeec19d766",
+      "question": "What is the exact procedure or entitlement for unlisted third-party hardware warranty transfers?",
+      "transition": "REGRESSED_BROKEN",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Out-of-scope or unsupported question answered instead of refused"
+    },
+    {
+      "case_id": "eval_736ac3781a8c",
+      "question": "What is the exact procedure or entitlement for retroactive overtime meal voucher claims?",
+      "transition": "REGRESSED_BROKEN",
+      "old_pass": true,
+      "new_pass": false,
+      "failure_reason": "Out-of-scope or unsupported question answered instead of refused"
+    }
+  ]
+}

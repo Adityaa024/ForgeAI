@@ -1,0 +1,67 @@
+{
+  "docs_root": "D:\\oceanai\\data\\demos\\hr_policy\\source",
+  "total_files": 3,
+  "total_chunks": 12,
+  "files": [
+    {
+      "document_id": "doc_remote_hybrid_policy_0cc9a54a",
+      "file_name": "remote_hybrid_policy.pdf",
+      "type": "pdf",
+      "pages": 2,
+      "rows": null,
+      "sections": null,
+      "csv_headers": [],
+      "status": "success",
+      "warnings": [],
+      "injection_warnings": []
+    },
+    {
+      "document_id": "doc_shore_leave_policy_2026_db229324",
+      "file_name": "shore_leave_policy_2026.pdf",
+      "type": "pdf",
+      "pages": 2,
+      "rows": null,
+      "sections": null,
+      "csv_headers": [],
+      "status": "success",
+      "warnings": [],
+      "injection_warnings": []
+    },
+    {
+      "document_id": "doc_travel_expense_handbook_8f4432d4",
+      "file_name": "travel_expense_handbook.pdf",
+      "type": "pdf",
+      "pages": 2,
+      "rows": null,
+      "sections": null,
+      "csv_headers": [],
+      "status": "success",
+      "warnings": [],
+      "injection_warnings": []
+    }
+  ],
+  "csv_headers": [],
+  "extracted_headings": [],
+  "top_keywords": [
+    "days",
+    "leave",
+    "international",
+    "paid",
+    "remote",
+    "years",
+    "work",
+    "time",
+    "travel",
+    "expense",
+    "hybrid",
+    "policy",
+    "shore",
+    "annual",
+    "oceanshore",
+    "staff",
+    "full",
+    "tenure",
+    "escalation",
+    "business"
+  ]
+}

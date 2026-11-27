@@ -1,0 +1,50 @@
+{
+  "subset_size": 10,
+  "candidates": [
+    {
+      "candidate_id": "A_strict_extractive",
+      "name": "Strict Extractive",
+      "strategy": "Minimizes hallucination by quoting exact facts and strictly refusing gaps.",
+      "overall_score": 0.7,
+      "fact_coverage": 0.75,
+      "refusal_rate": 1.0,
+      "citation_validity": 1.0,
+      "passed": 7,
+      "total": 10
+    },
+    {
+      "candidate_id": "B_structured_analyst",
+      "name": "Structured Analyst",
+      "strategy": "Emphasizes multi-document synthesis, explicit tool outputs, and structured citations.",
+      "overall_score": 0.7,
+      "fact_coverage": 0.75,
+      "refusal_rate": 1.0,
+      "citation_validity": 1.0,
+      "passed": 7,
+      "total": 10
+    },
+    {
+      "candidate_id": "C_balanced_concise",
+      "name": "Balanced Concise",
+      "strategy": "Balances completeness on answerable queries with polite refusal on gaps.",
+      "overall_score": 0.7,
+      "fact_coverage": 0.75,
+      "refusal_rate": 1.0,
+      "citation_validity": 1.0,
+      "passed": 7,
+      "total": 10
+    }
+  ],
+  "winner_id": "A_strict_extractive",
+  "winner_name": "Strict Extractive",
+  "tie_break_pairwise": {
+    "pair": [
+      "A_strict_extractive",
+      "B_structured_analyst"
+    ],
+    "order_ab_winner": "A_strict_extractive",
+    "order_ba_winner": "A_strict_extractive",
+    "position_consistent": true,
+    "consistent_winner": "A_strict_extractive"
+  }
+}

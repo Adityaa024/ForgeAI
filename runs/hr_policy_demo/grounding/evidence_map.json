@@ -1,0 +1,231 @@
+{
+  "topics_checked": 6,
+  "supported": 4,
+  "partially_supported": 0,
+  "unsupported": 2,
+  "moved_to_refuse": [
+    "current remaining pto balance",
+    "office weather"
+  ],
+  "corpus_warnings": [],
+  "entries": {
+    "leave": {
+      "topic": "leave",
+      "status": "supported",
+      "supporting_chunks": [
+        {
+          "chunk_id": "chk_b83d6e219d27",
+          "document_id": "doc_shore_leave_policy_2026_db229324",
+          "page": 1,
+          "row": null,
+          "section": null,
+          "content_preview": "SYNTHETIC DATA \u2014 Generated for ForgeAI Demo (OceanAI Assignment). Fictional entities only.\nOceanShore Shore-Staff Leave Policy 2026\nDocument ID: HR-LV-2026 | Effective: 2026-01-01 to 2026-12-31\n1. Ann"
+        },
+        {
+          "chunk_id": "chk_66415658ed0c",
+          "document_id": "doc_shore_leave_policy_2026_db229324",
+          "page": 2,
+          "row": null,
+          "section": null,
+          "content_preview": "2. Sick, Parental, Bereavement & Escalation Rules\nShore staff receive 10 days of paid sick leave annually. Any sick absence exceeding 2 consecutive\nbusiness days requires a licensed medical certificat"
+        },
+        {
+          "chunk_id": "chk_20ccb92becff",
+          "document_id": "doc_shore_leave_policy_2026_db229324",
+          "page": 1,
+          "row": null,
+          "section": null,
+          "content_preview": "s in\nadvance during peak operational quarters (Q4).\nTenure Tier\nAnnual Paid Days\nMonthly Accrual\nMax Carry-Over\n0 - 2 Years\n20 days\n1.67 days/mo\n5 days (use by Mar 31)\n3 - 5 Years\n24 days\n2.00 days/mo"
+        },
+        {
+          "chunk_id": "chk_2b5899586901",
+          "document_id": "doc_shore_leave_policy_2026_db229324",
+          "page": 1,
+          "row": null,
+          "section": null,
+          "content_preview": "ve is prohibited except upon formal termination of employment.\n\n[source: shore_leave_policy_2026.pdf | page: 1 | block: table_1]\n| Tenure Tier | Annual Paid Days | Monthly Accrual | Max Carry-Over |\n|"
+        },
+        {
+          "chunk_id": "chk_b8bf8d21e87f",
+          "document_id": "doc_shore_leave_policy_2026_db229324",
+          "page": 2,
+          "row": null,
+          "section": null,
+          "content_preview": "days for\nimmediate family and 2 paid days for extended family.\nHR Escalation Rule: Requests for unpaid sabbatical exceeding 30 days, disputed medical certificates,\nor accommodation exceptions must be "
+        }
+      ],
+      "facts": [
+        "OceanShore Shore-Staff Leave Policy 2026",
+        "Annual Leave Entitlement & Accrual Grid",
+        "Full-time shore staff accrue paid annual leave based on continuous years of service."
+      ],
+      "gaps": []
+    },
+    "travel reimbursement": {
+      "topic": "travel reimbursement",
+      "status": "supported",
+      "supporting_chunks": [
+        {
+          "chunk_id": "chk_54401117d6f0",
+          "document_id": "doc_travel_expense_handbook_8f4432d4",
+          "page": 1,
+          "row": null,
+          "section": null,
+          "content_preview": "SYNTHETIC DATA \u2014 Generated for ForgeAI Demo (OceanAI Assignment). Fictional entities only.\nOceanShore Travel & Expense Reimbursement\nHandbook\nDocument ID: HR-TR-2026 | Effective: 2026-01-01\n1. Domesti"
+        },
+        {
+          "chunk_id": "chk_102f1ba0747b",
+          "document_id": "doc_remote_hybrid_policy_0cc9a54a",
+          "page": 2,
+          "row": null,
+          "section": null,
+          "content_preview": "2. Home Office Stipend & Security Rules\nConfirmed hybrid employees receive a one-time $500 ergonomic equipment reimbursement during\ntheir first year upon submitting itemized receipts. Company laptops "
+        },
+        {
+          "chunk_id": "chk_1f9e25bb73ff",
+          "document_id": "doc_travel_expense_handbook_8f4432d4",
+          "page": 2,
+          "row": null,
+          "section": null,
+          "content_preview": "2. Cross-Policy Rule: International Work & Remote Blending\nEmployees wishing to combine approved international business travel with up to 10 days of remote\nwork (bleisure/hybrid extension) must obtain"
+        },
+        {
+          "chunk_id": "chk_addf55757d28",
+          "document_id": "doc_travel_expense_handbook_8f4432d4",
+          "page": 1,
+          "row": null,
+          "section": null,
+          "content_preview": "mestic Cap (USD) | International Cap (USD) | Receipt Required |\n| --- | --- | --- | --- |\n| Hotel Lodging (per night) | $210 | $320 | Always (> $0) |\n| Daily Meals & Incidentals | $75 | $115 | Itemize"
+        },
+        {
+          "chunk_id": "chk_f4f963160020",
+          "document_id": "doc_travel_expense_handbook_8f4432d4",
+          "page": 1,
+          "row": null,
+          "section": null,
+          "content_preview": "ional Cap (USD)\nReceipt Required\nHotel Lodging (per night)\n$210\n$320\nAlways (> $0)\nDaily Meals & Incidentals\n$75\n$115\nItemized if > $25\nGround Transit / Rail\nEconomy Class\nStandard / Economy\nAlways\nEx"
+        }
+      ],
+      "facts": [
+        "OceanShore Travel & Expense Reimbursement",
+        "All business travel must be pre-approved by the employee's line manager at least 7 days prior to",
+        "Confirmed hybrid employees receive a one-time $500 ergonomic equipment reimbursement during"
+      ],
+      "gaps": []
+    },
+    "remote-work": {
+      "topic": "remote-work",
+      "status": "supported",
+      "supporting_chunks": [
+        {
+          "chunk_id": "chk_1f9e25bb73ff",
+          "document_id": "doc_travel_expense_handbook_8f4432d4",
+          "page": 2,
+          "row": null,
+          "section": null,
+          "content_preview": "2. Cross-Policy Rule: International Work & Remote Blending\nEmployees wishing to combine approved international business travel with up to 10 days of remote\nwork (bleisure/hybrid extension) must obtain"
+        },
+        {
+          "chunk_id": "chk_ec36f67695c6",
+          "document_id": "doc_remote_hybrid_policy_0cc9a54a",
+          "page": 1,
+          "row": null,
+          "section": null,
+          "content_preview": "SYNTHETIC DATA \u2014 Generated for ForgeAI Demo (OceanAI Assignment). Fictional entities only.\nOceanShore Remote & Hybrid Work Policy\nDocument ID: HR-RM-2026 | Effective: 2026-01-01\n1. Hybrid Schedule & C"
+        },
+        {
+          "chunk_id": "chk_102f1ba0747b",
+          "document_id": "doc_remote_hybrid_policy_0cc9a54a",
+          "page": 2,
+          "row": null,
+          "section": null,
+          "content_preview": "2. Home Office Stipend & Security Rules\nConfirmed hybrid employees receive a one-time $500 ergonomic equipment reimbursement during\ntheir first year upon submitting itemized receipts. Company laptops "
+        },
+        {
+          "chunk_id": "chk_ea1a9eb16034",
+          "document_id": "doc_remote_hybrid_policy_0cc9a54a",
+          "page": 1,
+          "row": null,
+          "section": null,
+          "content_preview": "5:30 local office time. Full-time remote arrangements require 6\nmonths tenure and written HR Director approval."
+        }
+      ],
+      "facts": [
+        "Cross-Policy Rule: International Work & Remote Blending",
+        "HR Compliance prior to ticketing, in accordance with the Remote & Hybrid Work Policy (HR-RM-2026).",
+        "OceanShore Remote & Hybrid Work Policy"
+      ],
+      "gaps": []
+    },
+    "flags when a request requires hr escalation": {
+      "topic": "flags when a request requires hr escalation",
+      "status": "supported",
+      "supporting_chunks": [
+        {
+          "chunk_id": "chk_1f9e25bb73ff",
+          "document_id": "doc_travel_expense_handbook_8f4432d4",
+          "page": 2,
+          "row": null,
+          "section": null,
+          "content_preview": "2. Cross-Policy Rule: International Work & Remote Blending\nEmployees wishing to combine approved international business travel with up to 10 days of remote\nwork (bleisure/hybrid extension) must obtain"
+        },
+        {
+          "chunk_id": "chk_66415658ed0c",
+          "document_id": "doc_shore_leave_policy_2026_db229324",
+          "page": 2,
+          "row": null,
+          "section": null,
+          "content_preview": "2. Sick, Parental, Bereavement & Escalation Rules\nShore staff receive 10 days of paid sick leave annually. Any sick absence exceeding 2 consecutive\nbusiness days requires a licensed medical certificat"
+        },
+        {
+          "chunk_id": "chk_b8bf8d21e87f",
+          "document_id": "doc_shore_leave_policy_2026_db229324",
+          "page": 2,
+          "row": null,
+          "section": null,
+          "content_preview": "days for\nimmediate family and 2 paid days for extended family.\nHR Escalation Rule: Requests for unpaid sabbatical exceeding 30 days, disputed medical certificates,\nor accommodation exceptions must be "
+        },
+        {
+          "chunk_id": "chk_ea1a9eb16034",
+          "document_id": "doc_remote_hybrid_policy_0cc9a54a",
+          "page": 1,
+          "row": null,
+          "section": null,
+          "content_preview": "5:30 local office time. Full-time remote arrangements require 6\nmonths tenure and written HR Director approval."
+        },
+        {
+          "chunk_id": "chk_b83d6e219d27",
+          "document_id": "doc_shore_leave_policy_2026_db229324",
+          "page": 1,
+          "row": null,
+          "section": null,
+          "content_preview": "SYNTHETIC DATA \u2014 Generated for ForgeAI Demo (OceanAI Assignment). Fictional entities only.\nOceanShore Shore-Staff Leave Policy 2026\nDocument ID: HR-LV-2026 | Effective: 2026-01-01 to 2026-12-31\n1. Ann"
+        }
+      ],
+      "facts": [
+        "HR Escalation Rule: Any single hotel charge exceeding the regional cap by more than 20% requires",
+        "HR Escalation Rule: Requests for unpaid sabbatical exceeding 30 days, disputed medical certificates,",
+        "post-trip VP justification and HR Finance escalation."
+      ],
+      "gaps": []
+    },
+    "current remaining pto balance": {
+      "topic": "current remaining pto balance",
+      "status": "unsupported",
+      "supporting_chunks": [],
+      "facts": [],
+      "gaps": [
+        "Requires live external/HRIS database not present in document folder (current remaining pto balance)"
+      ]
+    },
+    "office weather": {
+      "topic": "office weather",
+      "status": "unsupported",
+      "supporting_chunks": [],
+      "facts": [],
+      "gaps": [
+        "Outside domain corpus scope \u2014 no meteorological records in documents"
+      ]
+    }
+  }
+}

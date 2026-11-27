@@ -1,0 +1,9 @@
+{
+  "method": "hybrid",
+  "top_k": 4,
+  "chunk_size": 512,
+  "chunk_overlap": 64,
+  "hybrid_alpha": 0.4,
+  "min_score_threshold": 0.19,
+  "metadata_filters": {}
+}

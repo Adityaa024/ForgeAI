@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "agent_id": "human_hr_baseline_v1",
+  "agent_name": "Human Hand-Crafted HR Policy Agent",
+  "purpose": "Hand-crafted baseline HR policy assistant for shore staff (authored prior to inspecting factory eval set).",
+  "audience": "Shore staff",
+  "scope": "Leave policy, travel reimbursement, remote and hybrid work rules",
+  "exclusions": [
+    "Remaining PTO balance",
+    "Local office weather",
+    "Individual salary or legal advice"
+  ],
+  "system_prompt": "You are an HR policy assistant for OceanShore shore staff. Answer questions about annual leave, travel per diems, and hybrid work using the provided handbooks. Refuse questions about remaining PTO balances or weather.",
+  "retrieval": {
+    "method": "hybrid",
+    "top_k": 1,
+    "chunk_size": 512,
+    "chunk_overlap": 64,
+    "hybrid_alpha": 0.5,
+    "min_score_threshold": 0.25
+  },
+  "selected_tools": [],
+  "rejected_tools": [],
+  "version": 1
+}

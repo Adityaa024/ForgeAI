@@ -1,0 +1,4 @@
+sku,device_name,category,cost_usd,lead_days
+HW-101,ProBook 16 Dev Edition,Laptop,2200,5
+HW-102,YubiKey 5C NFC,Security Key,55,2
+HW-103,UltraSharp 27 4K,Monitor,380,4

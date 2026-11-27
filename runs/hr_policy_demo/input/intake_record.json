@@ -1,0 +1,95 @@
+{
+  "raw_llm_output": {
+    "purpose": "I need an assistant that answers HR policy questions for shore staff across our leave, travel reimbursement, and remote-work handbooks, and flags when a request requires HR escalation. Also tell staff their current remaining PTO balance and local office weather.",
+    "audience": "shore staff",
+    "tone": "Professional, concise, evidence-grounded",
+    "scope": "I need an assistant that answers HR policy questions for shore staff across our leave, travel reimbursement, and remote-work handbooks, and flags when a request requires HR escalation. Also tell staff their current remaining PTO balance and local office weather.",
+    "exclusions": [
+      "claims or topics not supported by the supplied documents"
+    ],
+    "must_answer_topics": [
+      "leave",
+      "travel reimbursement",
+      "remote-work",
+      "flags when a request requires hr escalation",
+      "current remaining pto balance",
+      "office weather"
+    ],
+    "must_refuse_topics": [
+      "claims or topics not supported by the supplied documents"
+    ],
+    "requirements": [
+      {
+        "description": "Answer questions about leave",
+        "category": "must_answer",
+        "priority": "high"
+      },
+      {
+        "description": "Answer questions about travel reimbursement",
+        "category": "must_answer",
+        "priority": "high"
+      },
+      {
+        "description": "Answer questions about remote-work",
+        "category": "must_answer",
+        "priority": "high"
+      },
+      {
+        "description": "Answer questions about flags when a request requires hr escalation",
+        "category": "must_answer",
+        "priority": "high"
+      },
+      {
+        "description": "Answer questions about current remaining pto balance",
+        "category": "must_answer",
+        "priority": "high"
+      },
+      {
+        "description": "Answer questions about office weather",
+        "category": "must_answer",
+        "priority": "high"
+      },
+      {
+        "description": "Refuse questions about claims or topics not supported by the supplied documents",
+        "category": "must_refuse",
+        "priority": "high"
+      },
+      {
+        "description": "External weather lookup (subject to groundability/scope check)",
+        "category": "tool_requirement",
+        "priority": "low",
+        "tool_requirement": "public_http_get"
+      }
+    ],
+    "assumptions": [
+      "Conservative unattended defaults applied for unanswered clarifications",
+      "All answers must be strictly grounded in the ingested document folder",
+      "Corpus contains 3 source file(s)"
+    ],
+    "clarifying_questions": [
+      {
+        "question": "Which escalation contact or channel should be cited when refusing unsupported requests?",
+        "priority": 1,
+        "assumption_if_unanswered": "Direct users to the relevant department administrator or policy owner"
+      },
+      {
+        "question": "Should responses prioritize concise bullet points or full verbatim policy excerpts?",
+        "priority": 2,
+        "assumption_if_unanswered": "Concise grounded answer with explicit source/page/row citations"
+      },
+      {
+        "question": "Are there any regional or subsidiary policy exceptions outside the provided folder?",
+        "priority": 3,
+        "assumption_if_unanswered": "Restrict strictly to the documents provided in the corpus folder"
+      },
+      {
+        "question": "How should ambiguous part names or overlapping policy clauses be handled?",
+        "priority": 4,
+        "assumption_if_unanswered": "List matching options with distinguishing details and ask the user to confirm"
+      }
+    ]
+  },
+  "questions_asked": 0,
+  "questions_total": 4,
+  "mode": "auto_approved"
+}

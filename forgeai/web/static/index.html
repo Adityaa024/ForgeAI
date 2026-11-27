@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ForgeAI — Foundry Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">FA</div>
+      <div>
+        <h1 class="brand-title">ForgeAI <span class="brand-sub">Foundry Workbench</span></h1>
+        <p class="brand-tag">Autonomous Agent Factory &amp; Verification Lab</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="telemetry-pill" id="health-pill" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="health-text">Connecting...</span>
+      </div>
+
+      <div class="run-selector-wrap">
+        <label for="active-run-select" class="sr-only">Active Run</label>
+        <select id="active-run-select" aria-label="Select Factory Run"></select>
+      </div>
+
+      <button id="theme-toggle" type="button" class="btn btn-ghost" aria-label="Toggle color theme">
+        Theme: Dark
+      </button>
+    </div>
+  </header>
+
+  <nav class="workbench-nav" role="tablist" aria-label="Foundry Workbench Views">
+    <button role="tab" id="tab-console" aria-controls="panel-console" aria-selected="true" tabindex="0" class="tab-btn active">
+      1. Factory Console
+    </button>
+    <button role="tab" id="tab-grounding" aria-controls="panel-grounding" aria-selected="false" tabindex="-1" class="tab-btn">
+      2. Groundability &amp; Tools
+    </button>
+    <button role="tab" id="tab-evals" aria-controls="panel-evals" aria-selected="false" tabindex="-1" class="tab-btn">
+      3. Evals &amp; Critic Loop
+    </button>
+    <button role="tab" id="tab-report" aria-controls="panel-report" aria-selected="false" tabindex="-1" class="tab-btn">
+      4. Honest Report &amp; Baseline
+    </button>
+    <button role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1" class="tab-btn">
+      5. Agent Chat &amp; Regression
+    </button>
+  </nav>
+
+  <main id="main-content" class="workbench-main" tabindex="-1">
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+    <!-- PANEL 1: FACTORY CONSOLE -->
+    <section id="panel-console" role="tabpanel" aria-labelledby="tab-console" class="tab-panel active">
+      <div class="grid-two">
+        <article class="card card-accent">
+          <div class="card-header">
+            <h2>Launch Factory Build</h2>
+            <span class="badge badge-amber">Unseen-Ready Pipeline</span>
+          </div>
+
+          <form id="launch-form" class="stack">
+            <div class="field">
+              <label for="preset-select">Document Corpus Preset</label>
+              <select id="preset-select"></select>
+            </div>
+
+            <div class="field">
+              <label for="custom-files">Or Upload Custom Unseen Corpus (PDF, CSV, TXT, MD)</label>
+              <input id="custom-files" type="file" multiple accept=".pdf,.csv,.txt,.md,.markdown" />
+              <div id="upload-status" class="help-text"></div>
+            </div>
+
+            <div class="field">
+              <label for="brief-input">One-Paragraph Assistant Brief</label>
+              <textarea id="brief-input" rows="5" required placeholder="Describe the assistant's audience, scope, required calculations/lookups, and exclusions..."></textarea>
+            </div>
+
+            <div class="grid-three">
+              <div class="field">
+                <label for="run-name-input">Run Label</label>
+                <input id="run-name-input" type="text" value="workbench_run" />
+              </div>
+              <div class="field">
+                <label for="max-iter-input">Max Optimizer Iters</label>
+                <input id="max-iter-input" type="number" min="0" max="3" value="3" />
+              </div>
+              <div class="field">
+                <label for="max-tokens-input">Token Budget</label>
+                <input id="max-tokens-input" type="number" min="5000" step="5000" value="500000" />
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <label class="checkbox-label" for="tournament-check">
+                <input id="tournament-check" type="checkbox" checked />
+                <span>Prompt Tournament (3 archetypes)</span>
+              </label>
+              <label class="checkbox-label" for="checkpoint-check">
+                <input id="checkpoint-check" type="checkbox" />
+                <span>Pause at Human Checkpoint (Approve / Edit)</span>
+              </label>
+            </div>
+
+            <div class="actions-row">
+              <button type="submit" id="launch-btn" class="btn btn-primary">Build &amp; Verify Agent</button>
+              <button type="button" id="refresh-runs-btn" class="btn btn-secondary">Refresh Runs</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Pipeline DAG &amp; Telemetry</h2>
+            <span id="run-mode-badge" class="badge badge-cyan">--</span>
+          </div>
+
+          <p class="help-text">Click any completed stage node to jump directly to its verification artifacts.</p>
+          <div id="pipeline-dag" class="dag-grid" aria-label="Factory Stage Status"></div>
+
+          <div class="kpi-strip" id="console-kpis">
+            <div class="kpi">
+              <span class="kpi-label">Final Status</span>
+              <strong class="kpi-value" id="kpi-status">--</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Overall Score</span>
+              <strong class="kpi-value" id="kpi-score">--</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Frozen Evals</span>
+              <strong class="kpi-value" id="kpi-cases">--</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Budget / Latency</span>
+              <strong class="kpi-value" id="kpi-tokens">--</strong>
+            </div>
+          </div>
+
+          <div id="checkpoint-drawer" class="checkpoint-drawer hidden" aria-live="assertive">
+            <h3>Human Checkpoint — Review Groundability Before Generation</h3>
+            <p id="checkpoint-summary" class="help-text"></p>
+            <div class="field">
+              <label for="ckpt-tone">Adjust Agent Tone</label>
+              <input id="ckpt-tone" type="text" placeholder="e.g. Concise, formal, policy-strict" />
+            </div>
+            <div class="field">
+              <label for="ckpt-refuse">Add Must-Refuse Topics (comma-separated)</label>
+              <input id="ckpt-refuse" type="text" placeholder="e.g. bonus eligibility, external links" />
+            </div>
+            <div class="actions-row mt-md">
+              <button type="button" id="ckpt-approve-btn" class="btn btn-primary">Approve &amp; Continue</button>
+              <button type="button" id="ckpt-edit-btn" class="btn btn-secondary">Save Edits &amp; Continue</button>
+              <button type="button" id="ckpt-abort-btn" class="btn btn-danger">Abort Run</button>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <h3>Source Corpus Manifest</h3>
+            <div id="corpus-manifest-list" class="mono-list"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEL 2: GROUNDABILITY & TOOLS -->
+    <section id="panel-grounding" role="tabpanel" aria-labelledby="tab-grounding" class="tab-panel" hidden>
+      <div class="grid-two">
+        <article class="card">
+          <div class="card-header">
+            <h2>Groundability Guard Matrix</h2>
+            <span id="grounding-summary-badge" class="badge badge-amber">--</span>
+          </div>
+          <p class="help-text">Unsupported must-answer requirements are flagged here and moved to must-refuse before agent generation.</p>
+          <div id="grounding-list" class="stack-sm"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Tool Gatekeeper Ledger (Least Privilege)</h2>
+            <span class="badge badge-cyan">Deterministic Gatekeeper</span>
+          </div>
+          <p class="help-text">Attached vs. excluded registry tools with exact precondition verification.</p>
+          <div id="tool-ledger-list" class="stack-sm"></div>
+
+          <div class="sub-panel">
+            <h3>Declarative Agent Definition (JSON)</h3>
+            <pre id="agent-def-preview" class="code-block"></pre>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEL 3: EVALS & CRITIC LOOP -->
+    <section id="panel-evals" role="tabpanel" aria-labelledby="tab-evals" class="tab-panel" hidden>
+      <div class="grid-two">
+        <article class="card">
+          <div class="card-header">
+            <h2>Scorecard Progression (Frozen Eval Set)</h2>
+            <span id="eval-hash-badge" class="badge badge-cyan">--</span>
+          </div>
+          <div id="scorecard-chart-wrap" class="chart-wrap" aria-label="Score Progression Chart"></div>
+          <div id="metric-bars-wrap" class="stack-sm mt-md"></div>
+          <div id="tournament-panel" class="sub-panel"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Surgical Critic-Optimizer Diffs (Max 3 Iters)</h2>
+            <span class="badge badge-amber">Targeted Patches Only</span>
+          </div>
+          <div id="iterations-list" class="stack-sm"></div>
+        </article>
+      </div>
+
+      <article class="card mt-lg">
+        <div class="card-header">
+          <h2>Per-Case Evaluation &amp; Judge Inspector</h2>
+          <div class="filter-row">
+            <label for="case-filter-select" class="sr-only">Filter cases</label>
+            <select id="case-filter-select">
+              <option value="all">All Cases</option>
+              <option value="passed">Passed Only</option>
+              <option value="failed">Failed Only</option>
+            </select>
+          </div>
+        </div>
+        <div id="case-detail-drawer" class="case-detail-drawer hidden" aria-live="polite"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Case ID</th>
+                <th scope="col">Category</th>
+                <th scope="col">Question</th>
+                <th scope="col">Retrieval</th>
+                <th scope="col">Verdict</th>
+                <th scope="col">Failure Bucket</th>
+                <th scope="col">Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="eval-cases-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- PANEL 4: HONEST REPORT & BASELINE -->
+    <section id="panel-report" role="tabpanel" aria-labelledby="tab-report" class="tab-panel" hidden>
+      <div class="grid-two">
+        <article class="card">
+          <div class="card-header">
+            <h2>Honest Quality Report</h2>
+            <span id="report-status-badge" class="badge badge-amber">--</span>
+          </div>
+          <div id="final-report-md" class="markdown-rendered"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Factory vs. Human Baseline (Demo A)</h2>
+            <span class="badge badge-cyan">Identical Frozen Eval</span>
+          </div>
+          <div id="baseline-comparison-view" class="markdown-rendered"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEL 5: GENERIC AGENT CHAT & REGRESSION -->
+    <section id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" class="tab-panel" hidden>
+      <div class="grid-two">
+        <article class="card">
+          <div class="card-header">
+            <h2>Generic Agent Chat Runner</h2>
+            <span id="chat-agent-badge" class="badge badge-cyan">No Agent Loaded</span>
+          </div>
+          <p class="help-text">Loads the selected run's declarative <code>agent_definition.json</code> with its exact retrieval parameters and whitelisted tools.</p>
+
+          <div id="chat-history" class="chat-history" aria-live="polite"></div>
+
+          <form id="chat-form" class="chat-form">
+            <label for="chat-input" class="sr-only">Ask the generated agent a question</label>
+            <input id="chat-input" type="text" required placeholder="Ask a policy/catalogue question, or test an out-of-scope trap..." />
+            <button type="submit" id="chat-send-btn" class="btn btn-primary">Send</button>
+          </form>
+
+          <div class="quick-prompts" id="quick-prompts"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Corpus Regression Mode (Stretch S5)</h2>
+            <span class="badge badge-amber">SHA-256 Diff</span>
+          </div>
+          <p class="help-text">Simulate updated policy/supplier documents against the selected run, regenerate the agent, and isolate <code>REGRESSED_BROKEN</code> vs. <code>STALE_EVAL_CASE</code>.</p>
+
+          <div class="actions-row">
+            <button type="button" id="run-regress-btn" class="btn btn-secondary">Run Corpus Regression Check</button>
+          </div>
+
+          <div id="regression-results" class="stack-sm mt-md"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+part_id,part_name,category,manufacturer,specification,unit_price_usd,supplier_id,lead_time_days,min_order_qty,status
+SP-1001,Marine Fuel Filter Element,Filters,OceanPure Industries,10 micron / DN50 / 316SS housing / max flow 200 L/min,185.00,SUP-A,14,2,active
+SP-1002,Lube Oil Filter Cartridge,Filters,OceanPure Industries,25 micron / standard cartridge / fits LP-200 series,92.50,SUP-A,14,5,active
+SP-1003,Main Engine Cylinder Liner,Engine Components,Pacific Marine Engineering,Bore 350mm / stroke 1050mm / cast iron / for PME-6000 series,4250.00,SUP-B,45,1,active
+SP-1004,Turbocharger Bearing Assembly,Engine Components,Pacific Marine Engineering,Journal bearing set / for TC-400 turbocharger / includes seals,1850.00,SUP-B,30,1,active
+SP-1005,Hydraulic Pump Unit,Hydraulics,HydroMarine Systems,Axial piston / 280 bar max / 60 L/min / SAE flange,3200.00,SUP-C,21,1,active
+SP-1006,Stern Tube Seal Assembly,Seals,SealTech Maritime,Shaft diameter 300mm / lip seal type / includes compression ring,2100.00,SUP-C,28,1,active
+SP-1007,Navigation Light LED Assembly,Electrical,MarineElectric Corp,Port/starboard set / COLREG compliant / 24V DC / IP67,420.00,SUP-A,10,1,active
+SP-1008,Emergency Bilge Pump,Pumps,HydroMarine Systems,Self-priming / 50 m3/hr / electric 440V 3-phase / SOLAS approved,5600.00,SUP-C,35,1,active
+SP-1009,Fire Damper Actuator,Safety Equipment,MarineElectric Corp,24V DC / spring return / SOLAS approved / 200mm duct size,890.00,SUP-A,12,2,active
+SP-1010,Air Compressor Valve Plate,Engine Components,Pacific Marine Engineering,Suction/discharge set / for AC-150 compressor / stainless steel,340.00,SUP-B,18,2,active
+SP-1011,Fuel Injection Nozzle,Engine Components,Pacific Marine Engineering,DLLA 150P / 250 bar opening / for PME-6000 main engine,520.00,SUP-B,20,4,active
+SP-1012,Oily Water Separator Element,Environmental,OceanPure Industries,Coalescing type / 15 ppm rated / for OWS-500 unit,275.00,SUP-A,14,2,active
+SP-1013,Lifeboat Release Hook,Safety Equipment,SealTech Maritime,SOLAS 2017 compliant / load tested 100kN / annual service required,1950.00,SUP-C,42,1,active
+SP-1014,Freshwater Generator Plate Pack,Environmental,OceanPure Industries,Titanium plates / 10 m3/day capacity / for FWG-10T,3800.00,SUP-A,30,1,active
+SP-1015,Exhaust Gas Economizer Tube,Engine Components,Pacific Marine Engineering,Finned tube bundle / 12 tubes / mild steel / for EGE-400,2900.00,SUP-B,40,1,active
+SP-1016,Hydraulic Steering Cylinder,Hydraulics,HydroMarine Systems,Double acting / 160mm bore / 800mm stroke / 250 bar,4100.00,SUP-C,25,1,active
+SP-1017,Marine VHF Radio,Electrical,MarineElectric Corp,25W / DSC capable / GMDSS approved / waterproof IPX7,650.00,SUP-A,7,1,active
+SP-1018,Fuel Oil Purifier Disc Stack,Environmental,OceanPure Industries,For FOP-3000 purifier / 120 discs / 316 stainless,1650.00,SUP-A,21,1,active
+SP-1019,Main Engine Piston Ring Set,Engine Components,Pacific Marine Engineering,For PME-6000 / chrome-plated / 350mm bore / set of 4 rings,780.00,SUP-B,25,2,active
+SP-1020,Anchor Windlass Brake Band,Deck Equipment,SealTech Maritime,For AW-30T windlass / asbestos-free / width 150mm,560.00,SUP-C,18,1,active
+SP-1021,Sewage Treatment Plant Media,Environmental,OceanPure Industries,Bio-contact media / 200L bag / for STP-50 unit,180.00,SUP-A,10,5,active
+SP-1022,Generator AVR Module,Electrical,MarineElectric Corp,Automatic voltage regulator / for 500kW generator / digital,1200.00,SUP-A,14,1,active
+SP-1023,Provision Crane Wire Rope,Deck Equipment,SealTech Maritime,12mm diameter / 6x19 construction / galvanized / 50m length,420.00,SUP-C,12,1,active
+SP-1024,Air Conditioning Compressor,HVAC,HydroMarine Systems,Scroll type / R-410A / 15kW cooling / 440V 3-phase,2800.00,SUP-C,21,1,active
+SP-1025,Fuel Filter Water Separator,Filters,OceanPure Industries,With water alarm sensor / 30 micron / for diesel fuel,210.00,SUP-A,14,3,active
+

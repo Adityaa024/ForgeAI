@@ -1,0 +1,68 @@
+{
+  "manifest_id": "manifest_eb5dbf338fea",
+  "docs_root": "D:\\oceanai\\data\\demos\\ship_spares\\source",
+  "documents": [
+    {
+      "document_id": "doc_nordic_marine_terms_15f9198b",
+      "file_path": "nordic_marine_terms.pdf",
+      "file_name": "nordic_marine_terms.pdf",
+      "document_type": "pdf",
+      "content_hash": "15f9198b6b6853ddcc0af8141038a210a0140c8824ef6bc3d6aed85ae698999f",
+      "file_size_bytes": 3707,
+      "parser_status": "success",
+      "warnings": [],
+      "injection_warnings": [],
+      "page_count": 2,
+      "row_count": null,
+      "section_count": null,
+      "csv_headers": [],
+      "ingestion_time": "2026-11-27T18:13:36.467816Z"
+    },
+    {
+      "document_id": "doc_pacific_spares_sla_203132f1",
+      "file_path": "pacific_spares_sla.pdf",
+      "file_name": "pacific_spares_sla.pdf",
+      "document_type": "pdf",
+      "content_hash": "203132f18aee108cb232566a3e66e1a532ed63a6c906828d6e51ef0c1e7ffec9",
+      "file_size_bytes": 3649,
+      "parser_status": "success",
+      "warnings": [],
+      "injection_warnings": [],
+      "page_count": 2,
+      "row_count": null,
+      "section_count": null,
+      "csv_headers": [],
+      "ingestion_time": "2026-11-27T18:13:36.505456Z"
+    },
+    {
+      "document_id": "doc_parts_catalogue_3ef634ae",
+      "file_path": "parts_catalogue.csv",
+      "file_name": "parts_catalogue.csv",
+      "document_type": "csv",
+      "content_hash": "3ef634aeb243154fbcb79bd3becc0a3b15eaece8d47d0d0219cda6038899e807",
+      "file_size_bytes": 3869,
+      "parser_status": "success",
+      "warnings": [],
+      "injection_warnings": [],
+      "page_count": null,
+      "row_count": 25,
+      "section_count": null,
+      "csv_headers": [
+        "part_id",
+        "part_name",
+        "category",
+        "manufacturer",
+        "specification",
+        "unit_price_usd",
+        "supplier_id",
+        "lead_time_days",
+        "min_order_qty",
+        "status"
+      ],
+      "ingestion_time": "2026-11-27T18:13:36.507103Z"
+    }
+  ],
+  "total_chunks": 30,
+  "created_at": "2026-11-27T18:13:36.429686Z",
+  "warnings": []
+}

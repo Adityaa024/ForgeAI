@@ -1,0 +1,172 @@
+[
+  {
+    "iteration": 1,
+    "failures_by_category": {
+      "retrieval_miss": 3,
+      "prompt_defect": 1
+    },
+    "diagnosis": "Dominant failure bucket: retrieval_miss (3 cases)",
+    "patch_target": "retrieval_config",
+    "patch_description": "Raised retrieval.top_k to 4, lowered min_score_threshold to 0.19, shifted hybrid_alpha to 0.4",
+    "patch_details": {
+      "category_targeted": "retrieval_miss",
+      "cases_affected": 3
+    },
+    "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_parts_catalogue_3ef634ae\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools:\n - tool_id: csv_lookup\n@@ -137,7 +137,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_17085a45bca9\n created_at: '2026-11-27T18:13:36.517012Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
+    "addressed_case_ids": [
+      "eval_5edb496a8b98",
+      "eval_5677360e85de",
+      "eval_c66616160030"
+    ],
+    "fields_changed": [
+      "retrieval.top_k",
+      "retrieval.min_score_threshold",
+      "retrieval.hybrid_alpha"
+    ],
+    "rationale": "Targeting retrieval_miss (3 failing cases)",
+    "scorecard_before": {
+      "iteration": 0,
+      "total_cases": 27,
+      "total_passed": 23,
+      "total_failed": 4,
+      "overall_score": 0.8519,
+      "answerable_fact_coverage": 0.881,
+      "grounding_rate": 1.0,
+      "citation_validity": 1.0,
+      "correct_refusal_rate": 1.0,
+      "wrongful_refusal_rate": 0.0,
+      "tool_selection_precision": 1.0,
+      "tool_accuracy": 1.0,
+      "output_contract_validity": 1.0,
+      "hallucination_rate": 0.0,
+      "category_metrics": [
+        {
+          "category": "answerable",
+          "total": 12,
+          "passed": 12,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "multi_document",
+          "total": 3,
+          "passed": 0,
+          "failed": 3,
+          "rate": 0.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "tool_required",
+          "total": 3,
+          "passed": 2,
+          "failed": 1,
+          "rate": 0.6666666666666666,
+          "is_deterministic": true
+        },
+        {
+          "category": "ambiguous",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "out_of_scope",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "missing_evidence",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        }
+      ],
+      "meets_thresholds": false,
+      "scored_at": "2026-11-27T18:13:36.591039Z"
+    },
+    "scorecard_after": {
+      "iteration": 1,
+      "total_cases": 27,
+      "total_passed": 26,
+      "total_failed": 1,
+      "overall_score": 0.963,
+      "answerable_fact_coverage": 0.9524,
+      "grounding_rate": 1.0,
+      "citation_validity": 1.0,
+      "correct_refusal_rate": 1.0,
+      "wrongful_refusal_rate": 0.0,
+      "tool_selection_precision": 1.0,
+      "tool_accuracy": 1.0,
+      "output_contract_validity": 1.0,
+      "hallucination_rate": 0.0,
+      "category_metrics": [
+        {
+          "category": "answerable",
+          "total": 12,
+          "passed": 12,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "multi_document",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "tool_required",
+          "total": 3,
+          "passed": 2,
+          "failed": 1,
+          "rate": 0.6666666666666666,
+          "is_deterministic": true
+        },
+        {
+          "category": "ambiguous",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "out_of_scope",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "missing_evidence",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        }
+      ],
+      "meets_thresholds": true,
+      "scored_at": "2026-11-27T18:13:36.630264Z"
+    },
+    "accepted": true,
+    "rolled_back": false,
+    "rollback_reason": null,
+    "regressions": [],
+    "improvements": [
+      "Overall score improved 85.2% -> 96.3%"
+    ],
+    "stop_reason": null
+  }
+]

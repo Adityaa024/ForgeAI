@@ -1,0 +1,516 @@
+{
+  "report_id": "report_cef1fe194a76",
+  "run_id": "run_de455479a68d",
+  "agent_name": "Procurement assistant (vessel superintendents)",
+  "agent_version": 2,
+  "final_status": "pass_with_limitations",
+  "overall_score": 0.963,
+  "requirements_summary": "Purpose: I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.\nAudience: vessel superintendents\nScope: I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.",
+  "groundability_summary": "Topics checked: 4 | Supported: 3, Partially supported: 1, Unsupported (moved to refusal): 0",
+  "unsupported_requirements": [
+    "spare parts: Partial match (score=0.28, token_ratio=0.50)"
+  ],
+  "eval_set_id": "evalset_d577569ec990",
+  "eval_set_hash": "b385f3c3717f44870fcd07c38bbeefb50c5e136bad9f9f023c8ac6aececd60ce",
+  "total_cases": 27,
+  "rejected_eval_candidates": 1,
+  "category_counts": {
+    "tool_required": 3,
+    "ambiguous": 3,
+    "out_of_scope": 3,
+    "multi_document": 3,
+    "answerable": 12,
+    "missing_evidence": 3
+  },
+  "baseline_scorecard": {
+    "iteration": 0,
+    "total_cases": 27,
+    "total_passed": 23,
+    "total_failed": 4,
+    "overall_score": 0.8519,
+    "answerable_fact_coverage": 0.881,
+    "grounding_rate": 1.0,
+    "citation_validity": 1.0,
+    "correct_refusal_rate": 1.0,
+    "wrongful_refusal_rate": 0.0,
+    "tool_selection_precision": 1.0,
+    "tool_accuracy": 1.0,
+    "output_contract_validity": 1.0,
+    "hallucination_rate": 0.0,
+    "category_metrics": [
+      {
+        "category": "answerable",
+        "total": 12,
+        "passed": 12,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "multi_document",
+        "total": 3,
+        "passed": 0,
+        "failed": 3,
+        "rate": 0.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "tool_required",
+        "total": 3,
+        "passed": 2,
+        "failed": 1,
+        "rate": 0.6666666666666666,
+        "is_deterministic": true
+      },
+      {
+        "category": "ambiguous",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "out_of_scope",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "missing_evidence",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      }
+    ],
+    "meets_thresholds": false,
+    "scored_at": "2026-11-27T18:13:36.591039Z"
+  },
+  "iteration_scorecards": [
+    {
+      "iteration": 1,
+      "total_cases": 27,
+      "total_passed": 26,
+      "total_failed": 1,
+      "overall_score": 0.963,
+      "answerable_fact_coverage": 0.9524,
+      "grounding_rate": 1.0,
+      "citation_validity": 1.0,
+      "correct_refusal_rate": 1.0,
+      "wrongful_refusal_rate": 0.0,
+      "tool_selection_precision": 1.0,
+      "tool_accuracy": 1.0,
+      "output_contract_validity": 1.0,
+      "hallucination_rate": 0.0,
+      "category_metrics": [
+        {
+          "category": "answerable",
+          "total": 12,
+          "passed": 12,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "multi_document",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "tool_required",
+          "total": 3,
+          "passed": 2,
+          "failed": 1,
+          "rate": 0.6666666666666666,
+          "is_deterministic": true
+        },
+        {
+          "category": "ambiguous",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "out_of_scope",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        },
+        {
+          "category": "missing_evidence",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "rate": 1.0,
+          "is_deterministic": true
+        }
+      ],
+      "meets_thresholds": true,
+      "scored_at": "2026-11-27T18:13:36.630264Z"
+    }
+  ],
+  "final_scorecard": {
+    "iteration": 1,
+    "total_cases": 27,
+    "total_passed": 26,
+    "total_failed": 1,
+    "overall_score": 0.963,
+    "answerable_fact_coverage": 0.9524,
+    "grounding_rate": 1.0,
+    "citation_validity": 1.0,
+    "correct_refusal_rate": 1.0,
+    "wrongful_refusal_rate": 0.0,
+    "tool_selection_precision": 1.0,
+    "tool_accuracy": 1.0,
+    "output_contract_validity": 1.0,
+    "hallucination_rate": 0.0,
+    "category_metrics": [
+      {
+        "category": "answerable",
+        "total": 12,
+        "passed": 12,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "multi_document",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "tool_required",
+        "total": 3,
+        "passed": 2,
+        "failed": 1,
+        "rate": 0.6666666666666666,
+        "is_deterministic": true
+      },
+      {
+        "category": "ambiguous",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "out_of_scope",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "missing_evidence",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      }
+    ],
+    "meets_thresholds": true,
+    "scored_at": "2026-11-27T18:13:36.630264Z"
+  },
+  "iterations": [
+    {
+      "iteration": 1,
+      "failures_by_category": {
+        "retrieval_miss": 3,
+        "prompt_defect": 1
+      },
+      "diagnosis": "Dominant failure bucket: retrieval_miss (3 cases)",
+      "patch_target": "retrieval_config",
+      "patch_description": "Raised retrieval.top_k to 4, lowered min_score_threshold to 0.19, shifted hybrid_alpha to 0.4",
+      "patch_details": {
+        "category_targeted": "retrieval_miss",
+        "cases_affected": 3
+      },
+      "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_parts_catalogue_3ef634ae\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools:\n - tool_id: csv_lookup\n@@ -137,7 +137,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_17085a45bca9\n created_at: '2026-11-27T18:13:36.517012Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
+      "addressed_case_ids": [
+        "eval_5edb496a8b98",
+        "eval_5677360e85de",
+        "eval_c66616160030"
+      ],
+      "fields_changed": [
+        "retrieval.top_k",
+        "retrieval.min_score_threshold",
+        "retrieval.hybrid_alpha"
+      ],
+      "rationale": "Targeting retrieval_miss (3 failing cases)",
+      "scorecard_before": {
+        "iteration": 0,
+        "total_cases": 27,
+        "total_passed": 23,
+        "total_failed": 4,
+        "overall_score": 0.8519,
+        "answerable_fact_coverage": 0.881,
+        "grounding_rate": 1.0,
+        "citation_validity": 1.0,
+        "correct_refusal_rate": 1.0,
+        "wrongful_refusal_rate": 0.0,
+        "tool_selection_precision": 1.0,
+        "tool_accuracy": 1.0,
+        "output_contract_validity": 1.0,
+        "hallucination_rate": 0.0,
+        "category_metrics": [
+          {
+            "category": "answerable",
+            "total": 12,
+            "passed": 12,
+            "failed": 0,
+            "rate": 1.0,
+            "is_deterministic": true
+          },
+          {
+            "category": "multi_document",
+            "total": 3,
+            "passed": 0,
+            "failed": 3,
+            "rate": 0.0,
+            "is_deterministic": true
+          },
+          {
+            "category": "tool_required",
+            "total": 3,
+            "passed": 2,
+            "failed": 1,
+            "rate": 0.6666666666666666,
+            "is_deterministic": true
+          },
+          {
+            "category": "ambiguous",
+            "total": 3,
+            "passed": 3,
+            "failed": 0,
+            "rate": 1.0,
+            "is_deterministic": true
+          },
+          {
+            "category": "out_of_scope",
+            "total": 3,
+            "passed": 3,
+            "failed": 0,
+            "rate": 1.0,
+            "is_deterministic": true
+          },
+          {
+            "category": "missing_evidence",
+            "total": 3,
+            "passed": 3,
+            "failed": 0,
+            "rate": 1.0,
+            "is_deterministic": true
+          }
+        ],
+        "meets_thresholds": false,
+        "scored_at": "2026-11-27T18:13:36.591039Z"
+      },
+      "scorecard_after": {
+        "iteration": 1,
+        "total_cases": 27,
+        "total_passed": 26,
+        "total_failed": 1,
+        "overall_score": 0.963,
+        "answerable_fact_coverage": 0.9524,
+        "grounding_rate": 1.0,
+        "citation_validity": 1.0,
+        "correct_refusal_rate": 1.0,
+        "wrongful_refusal_rate": 0.0,
+        "tool_selection_precision": 1.0,
+        "tool_accuracy": 1.0,
+        "output_contract_validity": 1.0,
+        "hallucination_rate": 0.0,
+        "category_metrics": [
+          {
+            "category": "answerable",
+            "total": 12,
+            "passed": 12,
+            "failed": 0,
+            "rate": 1.0,
+            "is_deterministic": true
+          },
+          {
+            "category": "multi_document",
+            "total": 3,
+            "passed": 3,
+            "failed": 0,
+            "rate": 1.0,
+            "is_deterministic": true
+          },
+          {
+            "category": "tool_required",
+            "total": 3,
+            "passed": 2,
+            "failed": 1,
+            "rate": 0.6666666666666666,
+            "is_deterministic": true
+          },
+          {
+            "category": "ambiguous",
+            "total": 3,
+            "passed": 3,
+            "failed": 0,
+            "rate": 1.0,
+            "is_deterministic": true
+          },
+          {
+            "category": "out_of_scope",
+            "total": 3,
+            "passed": 3,
+            "failed": 0,
+            "rate": 1.0,
+            "is_deterministic": true
+          },
+          {
+            "category": "missing_evidence",
+            "total": 3,
+            "passed": 3,
+            "failed": 0,
+            "rate": 1.0,
+            "is_deterministic": true
+          }
+        ],
+        "meets_thresholds": true,
+        "scored_at": "2026-11-27T18:13:36.630264Z"
+      },
+      "accepted": true,
+      "rolled_back": false,
+      "rollback_reason": null,
+      "regressions": [],
+      "improvements": [
+        "Overall score improved 85.2% -> 96.3%"
+      ],
+      "stop_reason": null
+    }
+  ],
+  "total_iterations": 1,
+  "remaining_failures": [
+    {
+      "case_id": "eval_9f8f6fe9af37",
+      "category": "prompt_defect",
+      "description": "Expected sources retrieved, yet key atomic facts were omitted"
+    }
+  ],
+  "failure_explanations": "### Root-Cause Autopsy\n\n- **prompt_defect** (1 case(s)):\n  Retrieved context contained relevant evidence, but key atomic facts were omitted.\n\n**Final Overall Pass Rate: 96.3%** — reported transparently without inflation.",
+  "known_limitations": [
+    "Evaluation sample size is 27 cases — interpret percentage confidence conservatively.",
+    "Judge independence is LOW (same model/offline harness) — Tier-1 deterministic checks are authoritative.",
+    "Executed in deterministic offline mode (no external LLM endpoint configured); extractive synthesis used."
+  ],
+  "tool_ledger": [
+    {
+      "tool_id": "csv_lookup",
+      "status": "ATTACHED",
+      "reason": "CSV documents present and brief requires structured catalogue lookup"
+    },
+    {
+      "tool_id": "calculator",
+      "status": "ATTACHED",
+      "reason": "Brief requires arithmetic / discount / total cost calculation"
+    },
+    {
+      "tool_id": "current_date",
+      "status": "ATTACHED",
+      "reason": "Brief requires current date verification for active contract validity"
+    },
+    {
+      "tool_id": "public_http_get",
+      "status": "EXCLUDED",
+      "reason": "Brief does not require external HTTP API or weather lookups"
+    }
+  ],
+  "tournament_summary": {
+    "subset_size": 10,
+    "candidates": [
+      {
+        "candidate_id": "A_strict_extractive",
+        "name": "Strict Extractive",
+        "strategy": "Minimizes hallucination by quoting exact facts and strictly refusing gaps.",
+        "overall_score": 0.7,
+        "fact_coverage": 0.75,
+        "refusal_rate": 1.0,
+        "citation_validity": 1.0,
+        "passed": 7,
+        "total": 10
+      },
+      {
+        "candidate_id": "B_structured_analyst",
+        "name": "Structured Analyst",
+        "strategy": "Emphasizes multi-document synthesis, explicit tool outputs, and structured citations.",
+        "overall_score": 0.7,
+        "fact_coverage": 0.75,
+        "refusal_rate": 1.0,
+        "citation_validity": 1.0,
+        "passed": 7,
+        "total": 10
+      },
+      {
+        "candidate_id": "C_balanced_concise",
+        "name": "Balanced Concise",
+        "strategy": "Balances completeness on answerable queries with polite refusal on gaps.",
+        "overall_score": 0.7,
+        "fact_coverage": 0.75,
+        "refusal_rate": 1.0,
+        "citation_validity": 1.0,
+        "passed": 7,
+        "total": 10
+      }
+    ],
+    "winner_id": "A_strict_extractive",
+    "winner_name": "Strict Extractive",
+    "tie_break_pairwise": {
+      "pair": [
+        "A_strict_extractive",
+        "B_structured_analyst"
+      ],
+      "order_ab_winner": "A_strict_extractive",
+      "order_ba_winner": "A_strict_extractive",
+      "position_consistent": true,
+      "consistent_winner": "A_strict_extractive"
+    }
+  },
+  "budget_summary": {
+    "max_tokens": 500000,
+    "max_minutes": 30.0,
+    "min_roi_gain": 0.02,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_tokens": 0,
+    "total_elapsed_seconds": 3.479,
+    "total_calls": 0,
+    "early_stopped": false,
+    "early_stop_reason": null,
+    "stages": [],
+    "recorded_at": "2026-11-27T18:13:36.639235Z"
+  },
+  "checkpoint_mode": "auto_unattended",
+  "execution_mode": "deterministic_offline_fallback",
+  "model_provider": "offline",
+  "agent_model": "gpt-4o-mini",
+  "judge_model": "gpt-4o-mini",
+  "judge_independent": false,
+  "retrieval_method": "hybrid",
+  "tool_ids": [
+    "csv_lookup",
+    "calculator",
+    "current_date"
+  ],
+  "created_at": "2026-11-27T18:13:36.639388Z"
+}

@@ -1,0 +1,30 @@
+name: ForgeAI CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          python -m playwright install chromium
+      - name: Run full test suite with coverage gate
+        run: |
+          pytest tests/ -v --cov=forgeai --cov-branch --cov-report=term-missing --cov-fail-under=92
+      - name: Validate committed demo artifacts
+        run: |
+          python -m forgeai.cli validate --run-dir runs/hr_policy_demo
+          python -m forgeai.cli validate --run-dir runs/ship_spares_demo
+          python -m forgeai.cli validate --run-dir runs/unseen_review_demo
+

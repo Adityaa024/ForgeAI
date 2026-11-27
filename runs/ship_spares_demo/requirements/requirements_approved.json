@@ -1,0 +1,221 @@
+{
+  "checkpoint_mode": "auto_unattended",
+  "requirements": {
+    "requirements_id": "reqs_17085a45bca9",
+    "purpose": "I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.",
+    "audience": "vessel superintendents",
+    "tone": "Professional, concise, evidence-grounded",
+    "scope": "I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.",
+    "exclusions": [
+      "live customs tariffs",
+      "live stock levels",
+      "compatibility guarantees"
+    ],
+    "must_answer_topics": [
+      "spare parts",
+      "unit prices",
+      "minimum order quantities",
+      "lead times"
+    ],
+    "must_refuse_topics": [
+      "live customs tariffs",
+      "live stock levels",
+      "compatibility guarantees"
+    ],
+    "requirements": [
+      {
+        "requirement_id": "req_2e695b7b9c93",
+        "description": "Answer questions about spare parts",
+        "category": "must_answer",
+        "priority": "high",
+        "support_status": "partially_supported",
+        "evidence_ids": [
+          "chk_acb204e10be9",
+          "chk_f8b11406d103",
+          "chk_ce4743317974",
+          "chk_b41cbd37e9ed",
+          "chk_92aa6e7411e5"
+        ],
+        "gaps": [
+          "Partial match (score=0.28, token_ratio=0.50)"
+        ],
+        "conflicts": [],
+        "tool_requirement": null,
+        "approval_state": "approved"
+      },
+      {
+        "requirement_id": "req_9d28a1ba32d9",
+        "description": "Answer questions about unit prices",
+        "category": "must_answer",
+        "priority": "high",
+        "support_status": "supported",
+        "evidence_ids": [
+          "chk_404ad664318d",
+          "chk_d437e7be279f",
+          "chk_a7c8e9e93814",
+          "chk_b2ba242450bc",
+          "chk_acb204e10be9"
+        ],
+        "gaps": [],
+        "conflicts": [],
+        "tool_requirement": null,
+        "approval_state": "approved"
+      },
+      {
+        "requirement_id": "req_870e288efeb3",
+        "description": "Answer questions about minimum order quantities",
+        "category": "must_answer",
+        "priority": "high",
+        "support_status": "supported",
+        "evidence_ids": [
+          "chk_4e969161d099",
+          "chk_6bf9fef873dd",
+          "chk_a981171513dc",
+          "chk_acb204e10be9",
+          "chk_f8b11406d103"
+        ],
+        "gaps": [],
+        "conflicts": [],
+        "tool_requirement": null,
+        "approval_state": "approved"
+      },
+      {
+        "requirement_id": "req_1daaa284d5cd",
+        "description": "Answer questions about lead times",
+        "category": "must_answer",
+        "priority": "high",
+        "support_status": "supported",
+        "evidence_ids": [
+          "chk_a6717fa19042",
+          "chk_4e969161d099",
+          "chk_acb204e10be9",
+          "chk_f8b11406d103",
+          "chk_ce4743317974"
+        ],
+        "gaps": [],
+        "conflicts": [],
+        "tool_requirement": null,
+        "approval_state": "approved"
+      },
+      {
+        "requirement_id": "req_ecbbe6c2950a",
+        "description": "Refuse questions about live customs tariffs",
+        "category": "must_refuse",
+        "priority": "high",
+        "support_status": "not_applicable",
+        "evidence_ids": [],
+        "gaps": [],
+        "conflicts": [],
+        "tool_requirement": null,
+        "approval_state": "approved_refusal"
+      },
+      {
+        "requirement_id": "req_a769a45cbe80",
+        "description": "Refuse questions about live stock levels",
+        "category": "must_refuse",
+        "priority": "high",
+        "support_status": "not_applicable",
+        "evidence_ids": [],
+        "gaps": [],
+        "conflicts": [],
+        "tool_requirement": null,
+        "approval_state": "approved_refusal"
+      },
+      {
+        "requirement_id": "req_5e1c536b032f",
+        "description": "Refuse questions about compatibility guarantees",
+        "category": "must_refuse",
+        "priority": "high",
+        "support_status": "not_applicable",
+        "evidence_ids": [],
+        "gaps": [],
+        "conflicts": [],
+        "tool_requirement": null,
+        "approval_state": "approved_refusal"
+      },
+      {
+        "requirement_id": "req_03530f9c5bf4",
+        "description": "Structured CSV catalogue lookup",
+        "category": "tool_requirement",
+        "priority": "high",
+        "support_status": "not_applicable",
+        "evidence_ids": [],
+        "gaps": [],
+        "conflicts": [],
+        "tool_requirement": "csv_lookup",
+        "approval_state": "pending"
+      },
+      {
+        "requirement_id": "req_306b4f45f498",
+        "description": "Arithmetic calculation for totals/discounts",
+        "category": "tool_requirement",
+        "priority": "high",
+        "support_status": "not_applicable",
+        "evidence_ids": [],
+        "gaps": [],
+        "conflicts": [],
+        "tool_requirement": "calculator",
+        "approval_state": "pending"
+      },
+      {
+        "requirement_id": "req_b78dfe39d0fc",
+        "description": "Current date verification for contract/policy validity",
+        "category": "tool_requirement",
+        "priority": "medium",
+        "support_status": "not_applicable",
+        "evidence_ids": [],
+        "gaps": [],
+        "conflicts": [],
+        "tool_requirement": "current_date",
+        "approval_state": "pending"
+      }
+    ],
+    "unsupported_requirements": [
+      "spare parts: Partial match (score=0.28, token_ratio=0.50)"
+    ],
+    "conflicts": [],
+    "assumptions": [
+      "Conservative unattended defaults applied for unanswered clarifications",
+      "All answers must be strictly grounded in the ingested document folder",
+      "Corpus contains 3 source file(s)"
+    ],
+    "clarifying_questions": [
+      {
+        "question_id": "q_e53dea30d8c1",
+        "question": "Which escalation contact or channel should be cited when refusing unsupported requests?",
+        "priority": 1,
+        "answer": null,
+        "was_asked": false,
+        "assumption_if_unanswered": "Direct users to the relevant department administrator or policy owner"
+      },
+      {
+        "question_id": "q_1c1d082ee2de",
+        "question": "Should responses prioritize concise bullet points or full verbatim policy excerpts?",
+        "priority": 2,
+        "answer": null,
+        "was_asked": false,
+        "assumption_if_unanswered": "Concise grounded answer with explicit source/page/row citations"
+      },
+      {
+        "question_id": "q_b35b97ef1e15",
+        "question": "Are there any regional or subsidiary policy exceptions outside the provided folder?",
+        "priority": 3,
+        "answer": null,
+        "was_asked": false,
+        "assumption_if_unanswered": "Restrict strictly to the documents provided in the corpus folder"
+      },
+      {
+        "question_id": "q_c28ef37b361e",
+        "question": "How should ambiguous part names or overlapping policy clauses be handled?",
+        "priority": 4,
+        "answer": null,
+        "was_asked": false,
+        "assumption_if_unanswered": "List matching options with distinguishing details and ask the user to confirm"
+      }
+    ],
+    "evidence_map_ref": null,
+    "version": 1,
+    "approval_status": "auto_approved",
+    "created_at": "2026-11-27T18:13:36.510347Z"
+  }
+}

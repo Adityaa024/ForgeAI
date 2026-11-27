@@ -1,0 +1,71 @@
+{
+  "docs_root": "D:\\oceanai\\data\\demos\\unseen_it_sample\\source",
+  "total_files": 2,
+  "total_chunks": 7,
+  "files": [
+    {
+      "document_id": "doc_approved_hardware_588820d2",
+      "file_name": "approved_hardware.csv",
+      "type": "csv",
+      "pages": null,
+      "rows": 3,
+      "sections": null,
+      "csv_headers": [
+        "sku",
+        "device_name",
+        "category",
+        "cost_usd",
+        "lead_days"
+      ],
+      "status": "success",
+      "warnings": [],
+      "injection_warnings": []
+    },
+    {
+      "document_id": "doc_it_onboarding_guide_c576ae5a",
+      "file_name": "it_onboarding_guide.md",
+      "type": "markdown",
+      "pages": null,
+      "rows": null,
+      "sections": 3,
+      "csv_headers": [],
+      "status": "success",
+      "warnings": [],
+      "injection_warnings": []
+    }
+  ],
+  "csv_headers": [
+    "category",
+    "cost_usd",
+    "device_name",
+    "lead_days",
+    "sku"
+  ],
+  "extracted_headings": [
+    "Engineering Laptop Provisioning",
+    "MFA & Zero-Trust Setup",
+    "Peripheral Stipend"
+  ],
+  "top_keywords": [
+    "days",
+    "device",
+    "name",
+    "category",
+    "cost",
+    "lead",
+    "hardware",
+    "laptop",
+    "security",
+    "monitor",
+    "engineers",
+    "within",
+    "file",
+    "approved",
+    "headers",
+    "probook",
+    "edition",
+    "yubikey",
+    "ultrasharp",
+    "receive"
+  ]
+}

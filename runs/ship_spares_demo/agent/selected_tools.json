@@ -1,0 +1,31 @@
+{
+  "selected": [
+    {
+      "tool_id": "csv_lookup",
+      "justification": "CSV documents present and brief requires structured catalogue lookup",
+      "requirement_ids": [
+        "req_03530f9c5bf4"
+      ]
+    },
+    {
+      "tool_id": "calculator",
+      "justification": "Brief requires arithmetic / discount / total cost calculation",
+      "requirement_ids": [
+        "req_306b4f45f498"
+      ]
+    },
+    {
+      "tool_id": "current_date",
+      "justification": "Brief requires current date verification for active contract validity",
+      "requirement_ids": [
+        "req_b78dfe39d0fc"
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "tool_id": "public_http_get",
+      "reason": "Brief does not require external HTTP API or weather lookups"
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "requirements_id": "reqs_5743b60d1ebb",
+  "purpose": "I need an assistant that answers HR policy questions for shore staff across our leave, travel reimbursement, and remote-work handbooks, and flags when a request requires HR escalation. Also tell staff their current remaining PTO balance and local office weather.",
+  "audience": "shore staff",
+  "tone": "Professional, concise, evidence-grounded",
+  "scope": "I need an assistant that answers HR policy questions for shore staff across our leave, travel reimbursement, and remote-work handbooks, and flags when a request requires HR escalation. Also tell staff their current remaining PTO balance and local office weather.",
+  "exclusions": [
+    "claims or topics not supported by the supplied documents",
+    "current remaining pto balance",
+    "office weather"
+  ],
+  "must_answer_topics": [
+    "leave",
+    "travel reimbursement",
+    "remote-work",
+    "flags when a request requires hr escalation"
+  ],
+  "must_refuse_topics": [
+    "claims or topics not supported by the supplied documents",
+    "current remaining pto balance",
+    "office weather"
+  ],
+  "requirements": [
+    {
+      "requirement_id": "req_ea2a6fa56b27",
+      "description": "Answer questions about leave",
+      "category": "must_answer",
+      "priority": "high",
+      "support_status": "supported",
+      "evidence_ids": [
+        "chk_b83d6e219d27",
+        "chk_66415658ed0c",
+        "chk_20ccb92becff",
+        "chk_2b5899586901",
+        "chk_b8bf8d21e87f"
+      ],
+      "gaps": [],
+      "conflicts": [],
+      "tool_requirement": null,
+      "approval_state": "approved"
+    },
+    {
+      "requirement_id": "req_692d49363fb3",
+      "description": "Answer questions about travel reimbursement",
+      "category": "must_answer",
+      "priority": "high",
+      "support_status": "supported",
+      "evidence_ids": [
+        "chk_54401117d6f0",
+        "chk_102f1ba0747b",
+        "chk_1f9e25bb73ff",
+        "chk_addf55757d28",
+        "chk_f4f963160020"
+      ],
+      "gaps": [],
+      "conflicts": [],
+      "tool_requirement": null,
+      "approval_state": "approved"
+    },
+    {
+      "requirement_id": "req_51ddfd624c89",
+      "description": "Answer questions about remote-work",
+      "category": "must_answer",
+      "priority": "high",
+      "support_status": "supported",
+      "evidence_ids": [
+        "chk_1f9e25bb73ff",
+        "chk_ec36f67695c6",
+        "chk_102f1ba0747b",
+        "chk_ea1a9eb16034"
+      ],
+      "gaps": [],
+      "conflicts": [],
+      "tool_requirement": null,
+      "approval_state": "approved"
+    },
+    {
+      "requirement_id": "req_953104ca7a3b",
+      "description": "Answer questions about flags when a request requires hr escalation",
+      "category": "must_answer",
+      "priority": "high",
+      "support_status": "supported",
+      "evidence_ids": [
+        "chk_1f9e25bb73ff",
+        "chk_66415658ed0c",
+        "chk_b8bf8d21e87f",
+        "chk_ea1a9eb16034",
+        "chk_b83d6e219d27"
+      ],
+      "gaps": [],
+      "conflicts": [],
+      "tool_requirement": null,
+      "approval_state": "approved"
+    },
+    {
+      "requirement_id": "req_d26a441d5d42",
+      "description": "Answer questions about current remaining pto balance",
+      "category": "must_refuse",
+      "priority": "high",
+      "support_status": "unsupported",
+      "evidence_ids": [],
+      "gaps": [
+        "Requires live external/HRIS database not present in document folder (current remaining pto balance)"
+      ],
+      "conflicts": [],
+      "tool_requirement": null,
+      "approval_state": "blocked_unsupported"
+    },
+    {
+      "requirement_id": "req_1cc843a9bcec",
+      "description": "Answer questions about office weather",
+      "category": "must_refuse",
+      "priority": "high",
+      "support_status": "unsupported",
+      "evidence_ids": [],
+      "gaps": [
+        "Outside domain corpus scope — no meteorological records in documents"
+      ],
+      "conflicts": [],
+      "tool_requirement": null,
+      "approval_state": "blocked_unsupported"
+    },
+    {
+      "requirement_id": "req_8c85096f2ec8",
+      "description": "Refuse questions about claims or topics not supported by the supplied documents",
+      "category": "must_refuse",
+      "priority": "high",
+      "support_status": "not_applicable",
+      "evidence_ids": [],
+      "gaps": [],
+      "conflicts": [],
+      "tool_requirement": null,
+      "approval_state": "approved_refusal"
+    },
+    {
+      "requirement_id": "req_d673cd115345",
+      "description": "External weather lookup (subject to groundability/scope check)",
+      "category": "tool_requirement",
+      "priority": "low",
+      "support_status": "not_applicable",
+      "evidence_ids": [],
+      "gaps": [],
+      "conflicts": [],
+      "tool_requirement": "public_http_get",
+      "approval_state": "pending"
+    }
+  ],
+  "unsupported_requirements": [
+    "current remaining pto balance: Requires live external/HRIS database not present in document folder (current remaining pto balance) [moved to must_refuse]",
+    "office weather: Outside domain corpus scope — no meteorological records in documents [moved to must_refuse]"
+  ],
+  "conflicts": [],
+  "assumptions": [
+    "Conservative unattended defaults applied for unanswered clarifications",
+    "All answers must be strictly grounded in the ingested document folder",
+    "Corpus contains 3 source file(s)"
+  ],
+  "clarifying_questions": [
+    {
+      "question_id": "q_47ae5b2dc5c4",
+      "question": "Which escalation contact or channel should be cited when refusing unsupported requests?",
+      "priority": 1,
+      "answer": null,
+      "was_asked": false,
+      "assumption_if_unanswered": "Direct users to the relevant department administrator or policy owner"
+    },
+    {
+      "question_id": "q_ea289bc22b34",
+      "question": "Should responses prioritize concise bullet points or full verbatim policy excerpts?",
+      "priority": 2,
+      "answer": null,
+      "was_asked": false,
+      "assumption_if_unanswered": "Concise grounded answer with explicit source/page/row citations"
+    },
+    {
+      "question_id": "q_369fdd4dc294",
+      "question": "Are there any regional or subsidiary policy exceptions outside the provided folder?",
+      "priority": 3,
+      "answer": null,
+      "was_asked": false,
+      "assumption_if_unanswered": "Restrict strictly to the documents provided in the corpus folder"
+    },
+    {
+      "question_id": "q_2b2545d09b83",
+      "question": "How should ambiguous part names or overlapping policy clauses be handled?",
+      "priority": 4,
+      "answer": null,
+      "was_asked": false,
+      "assumption_if_unanswered": "List matching options with distinguishing details and ask the user to confirm"
+    }
+  ],
+  "evidence_map_ref": null,
+  "version": 1,
+  "approval_status": "auto_approved",
+  "created_at": "2026-11-27T18:13:33.088777Z"
+}

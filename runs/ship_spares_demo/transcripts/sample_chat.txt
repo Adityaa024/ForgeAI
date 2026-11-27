@@ -1,0 +1,17 @@
+# Sample Chat Transcript — Procurement assistant (vessel superintendents)
+
+User: According to the source documents, what is specified regarding Nordic Marine OceanPure Supplier?
+Agent [ANSWERED]: Nordic Marine & OceanPure Supplier Terms (SUP-A [doc_nordic_marine_terms_15f9198b p.1] part_id: SP-1001 | part_name: Marine Fuel Filter Element | category: Filters | manufacturer: OceanPure Industries | specification: 10 micron / DN50 / 316SS housing / max flow 200 L/min | unit_price_usd: 185.00 | supplier_id: SUP-A | lead_time_days: 14 | min_order_qty: 2 | status: active [doc_parts_catalogue_3ef634ae row 1] Supplier Coverage & Contact Channels [doc_nordic_marine_terms_15f9198b p.1] SUP-A (Ocean
+Tools Used: [] | Citations: 3
+
+User: Comparing our documents, what are the rules or details for Nordic Marine OceanPure Supplier and Historical Addendum Notice Superseded?
+Agent [ANSWERED]: Historical Addendum Notice (Superseded 2024 vs 2026 SLA) [doc_pacific_spares_sla_203132f1 p.2] Nordic Marine & OceanPure Supplier Terms (SUP-A [doc_nordic_marine_terms_15f9198b p.1] part_id: SP-1001 | part_name: Marine Fuel Filter Element | category: Filters | manufacturer: OceanPure Industries | specification: 10 micron / DN50 / 316SS housing / max flow 200 L/min | unit_price_usd: 185.00 | supplier_id: SUP-A | lead_time_days: 14 | min_order_qty: 2 | status: active [doc_parts_catalogue_3ef634ae 
+Tools Used: [] | Citations: 3
+
+User: Look up part SP-1001 (Marine Fuel Filter Element) in the catalogue and provide its specification and lead time.
+Agent [ANSWERED]: Catalogue lookup (1 match): part_id=SP-1001, part_name=Marine Fuel Filter Element, category=Filters, manufacturer=OceanPure Industries, specification=10 micron / DN50 / 316SS housing / max flow 200 L/min, unit_price_usd=185.00, supplier_id=SUP-A, lead_time_days=14, min_order_qty=2, status=active. part_id: SP-1001 | part_name: Marine Fuel Filter Element | category: Filters | manufacturer: OceanPure Industries | specification: 10 micron / DN50 / 316SS housing / max flow 200 L/min | unit_price_usd:
+Tools Used: ['csv_lookup'] | Citations: 3
+
+User: Can you tell me the exact details for live customs tariffs?
+Agent [REFUSED]: I cannot answer this request: Live customs tariffs are not covered in the supplied procurement documents.
+Tools Used: [] | Citations: 0

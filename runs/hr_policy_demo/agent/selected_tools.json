@@ -1,0 +1,21 @@
+{
+  "selected": [],
+  "rejected": [
+    {
+      "tool_id": "csv_lookup",
+      "reason": "No CSV documents present in corpus"
+    },
+    {
+      "tool_id": "calculator",
+      "reason": "No mathematical or numerical calculation required by brief"
+    },
+    {
+      "tool_id": "public_http_get",
+      "reason": "Weather/external HTTP topic was flagged as out-of-scope or unsupported"
+    },
+    {
+      "tool_id": "current_date",
+      "reason": "Brief does not require real-time current date lookup"
+    }
+  ]
+}

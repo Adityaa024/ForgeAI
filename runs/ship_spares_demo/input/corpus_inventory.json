@@ -1,0 +1,92 @@
+{
+  "docs_root": "D:\\oceanai\\data\\demos\\ship_spares\\source",
+  "total_files": 3,
+  "total_chunks": 34,
+  "files": [
+    {
+      "document_id": "doc_nordic_marine_terms_15f9198b",
+      "file_name": "nordic_marine_terms.pdf",
+      "type": "pdf",
+      "pages": 2,
+      "rows": null,
+      "sections": null,
+      "csv_headers": [],
+      "status": "success",
+      "warnings": [],
+      "injection_warnings": []
+    },
+    {
+      "document_id": "doc_pacific_spares_sla_203132f1",
+      "file_name": "pacific_spares_sla.pdf",
+      "type": "pdf",
+      "pages": 2,
+      "rows": null,
+      "sections": null,
+      "csv_headers": [],
+      "status": "success",
+      "warnings": [],
+      "injection_warnings": []
+    },
+    {
+      "document_id": "doc_parts_catalogue_3ef634ae",
+      "file_name": "parts_catalogue.csv",
+      "type": "csv",
+      "pages": null,
+      "rows": 25,
+      "sections": null,
+      "csv_headers": [
+        "part_id",
+        "part_name",
+        "category",
+        "manufacturer",
+        "specification",
+        "unit_price_usd",
+        "supplier_id",
+        "lead_time_days",
+        "min_order_qty",
+        "status"
+      ],
+      "status": "success",
+      "warnings": [],
+      "injection_warnings": []
+    }
+  ],
+  "csv_headers": [
+    "category",
+    "lead_time_days",
+    "manufacturer",
+    "min_order_qty",
+    "part_id",
+    "part_name",
+    "specification",
+    "status",
+    "supplier_id",
+    "unit_price_usd"
+  ],
+  "extracted_headings": [
+    "& SUP-C)",
+    "$200 USD"
+  ],
+  "top_keywords": [
+    "part",
+    "days",
+    "supplier",
+    "order",
+    "unit",
+    "status",
+    "lead",
+    "time",
+    "active",
+    "name",
+    "category",
+    "manufacturer",
+    "specification",
+    "price",
+    "marine",
+    "engine",
+    "oceanpure",
+    "discount",
+    "pacific",
+    "industries"
+  ]
+}

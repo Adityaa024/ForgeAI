@@ -1,0 +1,57 @@
+{
+  "manifest_id": "manifest_6d60e637ec4a",
+  "docs_root": "D:\\oceanai\\data\\demos\\hr_policy\\source",
+  "documents": [
+    {
+      "document_id": "doc_remote_hybrid_policy_0cc9a54a",
+      "file_path": "remote_hybrid_policy.pdf",
+      "file_name": "remote_hybrid_policy.pdf",
+      "document_type": "pdf",
+      "content_hash": "0cc9a54a08dba97bd8ac50eb53163972ec30f2b565f162146656e684f321e888",
+      "file_size_bytes": 3124,
+      "parser_status": "success",
+      "warnings": [],
+      "injection_warnings": [],
+      "page_count": 2,
+      "row_count": null,
+      "section_count": null,
+      "csv_headers": [],
+      "ingestion_time": "2026-11-27T18:13:33.005896Z"
+    },
+    {
+      "document_id": "doc_shore_leave_policy_2026_db229324",
+      "file_path": "shore_leave_policy_2026.pdf",
+      "file_name": "shore_leave_policy_2026.pdf",
+      "document_type": "pdf",
+      "content_hash": "db229324c9226506ff9d99ce76270b6f23821a8594a1eb860030411d014f5908",
+      "file_size_bytes": 3787,
+      "parser_status": "success",
+      "warnings": [],
+      "injection_warnings": [],
+      "page_count": 2,
+      "row_count": null,
+      "section_count": null,
+      "csv_headers": [],
+      "ingestion_time": "2026-11-27T18:13:33.048119Z"
+    },
+    {
+      "document_id": "doc_travel_expense_handbook_8f4432d4",
+      "file_path": "travel_expense_handbook.pdf",
+      "file_name": "travel_expense_handbook.pdf",
+      "document_type": "pdf",
+      "content_hash": "8f4432d46ffcda9a3e74808b2471493f0908ff6e33a575f3b5011d16fce131dd",
+      "file_size_bytes": 3626,
+      "parser_status": "success",
+      "warnings": [],
+      "injection_warnings": [],
+      "page_count": 2,
+      "row_count": null,
+      "section_count": null,
+      "csv_headers": [],
+      "ingestion_time": "2026-11-27T18:13:33.083621Z"
+    }
+  ],
+  "total_chunks": 6,
+  "created_at": "2026-11-27T18:13:32.900434Z",
+  "warnings": []
+}

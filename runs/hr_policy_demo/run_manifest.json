@@ -1,0 +1,48 @@
+{
+  "run_id": "run_86bef00b5209",
+  "brief_hash": "c828abaf5ba9c90b7fc7149f2e13e49d87b28f0c72ea287cc122faf143da707f",
+  "source_manifest_hash": "manifest_6d60e637ec4a",
+  "config_snapshot": {
+    "provider": "offline",
+    "model": "gpt-4o-mini",
+    "judge_model": "gpt-4o-mini",
+    "max_tokens": 500000,
+    "max_minutes": 30.0
+  },
+  "provider_model": "gpt-4o-mini",
+  "execution_mode": "deterministic_offline_fallback",
+  "prompt_versions": {
+    "intake": "prompts/intake.md@v1",
+    "groundability": "prompts/groundability.md@v1",
+    "agent_generation": "prompts/agent_generation.md@v1",
+    "eval_generation": "prompts/eval_generation.md@v1",
+    "judge": "prompts/judge.md@v1",
+    "critic": "prompts/critic.md@v1"
+  },
+  "stages": {
+    "intake": "complete",
+    "groundability": "complete",
+    "checkpoint": "auto_unattended",
+    "generation": "complete",
+    "tournament": "complete",
+    "evaluation": "frozen",
+    "judging": "complete",
+    "optimization": "complete",
+    "reporting": "complete"
+  },
+  "artifact_paths": {
+    "brief": "input/brief.txt",
+    "source_manifest": "input/source_manifest.json",
+    "requirements": "requirements/requirements.json",
+    "groundability": "grounding/groundability_report.json",
+    "agent_json": "agent/agent_definition.json",
+    "agent_yaml": "agent/agent_definition.yaml",
+    "eval_set": "evaluation/eval_set.jsonl",
+    "final_report": "report/final_report.json",
+    "budget_ledger": "budget_ledger.json"
+  },
+  "errors": [],
+  "final_status": "pass_with_limitations",
+  "created_at": "2026-11-27T18:13:32.899273Z",
+  "completed_at": "2026-11-27T18:13:33.159736Z"
+}

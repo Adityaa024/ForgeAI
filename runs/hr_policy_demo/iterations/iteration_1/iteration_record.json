@@ -1,0 +1,152 @@
+{
+  "iteration": 1,
+  "failures_by_category": {
+    "retrieval_miss": 2
+  },
+  "diagnosis": "Dominant failure bucket: retrieval_miss (2 cases)",
+  "patch_target": "retrieval_config",
+  "patch_description": "Raised retrieval.top_k to 4, lowered min_score_threshold to 0.19, shifted hybrid_alpha to 0.4",
+  "patch_details": {
+    "category_targeted": "retrieval_miss",
+    "cases_affected": 2
+  },
+  "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_travel_expense_handbook_8f4432d4\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools: []\n rejected_tools:\n@@ -131,7 +131,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_5743b60d1ebb\n created_at: '2026-11-27T18:13:33.097343Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: false\n   tool_gatekeeper:",
+  "addressed_case_ids": [
+    "eval_b2eaa11ff11f",
+    "eval_4e0efba4c7eb"
+  ],
+  "fields_changed": [
+    "retrieval.top_k",
+    "retrieval.min_score_threshold",
+    "retrieval.hybrid_alpha"
+  ],
+  "rationale": "Targeting retrieval_miss (2 failing cases)",
+  "scorecard_before": {
+    "iteration": 0,
+    "total_cases": 24,
+    "total_passed": 22,
+    "total_failed": 2,
+    "overall_score": 0.9167,
+    "answerable_fact_coverage": 0.9444,
+    "grounding_rate": 1.0,
+    "citation_validity": 1.0,
+    "correct_refusal_rate": 1.0,
+    "wrongful_refusal_rate": 0.0,
+    "tool_selection_precision": 1.0,
+    "tool_accuracy": 1.0,
+    "output_contract_validity": 1.0,
+    "hallucination_rate": 0.0,
+    "category_metrics": [
+      {
+        "category": "answerable",
+        "total": 12,
+        "passed": 12,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "multi_document",
+        "total": 3,
+        "passed": 1,
+        "failed": 2,
+        "rate": 0.3333333333333333,
+        "is_deterministic": true
+      },
+      {
+        "category": "ambiguous",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "out_of_scope",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "missing_evidence",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      }
+    ],
+    "meets_thresholds": false,
+    "scored_at": "2026-11-27T18:13:33.129075Z"
+  },
+  "scorecard_after": {
+    "iteration": 1,
+    "total_cases": 24,
+    "total_passed": 24,
+    "total_failed": 0,
+    "overall_score": 1.0,
+    "answerable_fact_coverage": 1.0,
+    "grounding_rate": 1.0,
+    "citation_validity": 1.0,
+    "correct_refusal_rate": 1.0,
+    "wrongful_refusal_rate": 0.0,
+    "tool_selection_precision": 1.0,
+    "tool_accuracy": 1.0,
+    "output_contract_validity": 1.0,
+    "hallucination_rate": 0.0,
+    "category_metrics": [
+      {
+        "category": "answerable",
+        "total": 12,
+        "passed": 12,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "multi_document",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "ambiguous",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "out_of_scope",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      },
+      {
+        "category": "missing_evidence",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
+        "is_deterministic": true
+      }
+    ],
+    "meets_thresholds": true,
+    "scored_at": "2026-11-27T18:13:33.148066Z"
+  },
+  "accepted": true,
+  "rolled_back": false,
+  "rollback_reason": null,
+  "regressions": [],
+  "improvements": [
+    "Overall score improved 91.7% -> 100.0%"
+  ],
+  "stop_reason": null
+}
