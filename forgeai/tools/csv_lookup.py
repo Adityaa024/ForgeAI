@@ -51,15 +51,10 @@ def csv_lookup_tool(
     max_rows = max(1, min(max_rows, 100))
 
     raw_bytes = path.read_bytes()
-    text = None
-    for enc in ("utf-8-sig", "utf-8", "latin-1"):
-        try:
-            text = raw_bytes.decode(enc)
-            break
-        except UnicodeDecodeError:
-            continue
-    if text is None:
-        text = raw_bytes.decode("utf-8", errors="replace")
+    try:
+        text = raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw_bytes.decode("latin-1", errors="replace")
 
     import io
     reader = csv.DictReader(io.StringIO(text))

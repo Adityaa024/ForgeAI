@@ -2,10 +2,10 @@
   {
     "iteration": 0,
     "total_cases": 27,
-    "total_passed": 23,
-    "total_failed": 4,
-    "overall_score": 0.8519,
-    "answerable_fact_coverage": 0.881,
+    "total_passed": 24,
+    "total_failed": 3,
+    "overall_score": 0.8889,
+    "answerable_fact_coverage": 0.9286,
     "grounding_rate": 1.0,
     "citation_validity": 1.0,
     "correct_refusal_rate": 1.0,
@@ -34,9 +34,9 @@
       {
         "category": "tool_required",
         "total": 3,
-        "passed": 2,
-        "failed": 1,
-        "rate": 0.6666666666666666,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
         "is_deterministic": true
       },
       {
@@ -65,15 +65,15 @@
       }
     ],
     "meets_thresholds": false,
-    "scored_at": "2026-11-27T18:13:36.591039Z"
+    "scored_at": "2026-11-27T21:42:42.445285Z"
   },
   {
     "iteration": 1,
     "total_cases": 27,
-    "total_passed": 26,
-    "total_failed": 1,
-    "overall_score": 0.963,
-    "answerable_fact_coverage": 0.9524,
+    "total_passed": 27,
+    "total_failed": 0,
+    "overall_score": 1.0,
+    "answerable_fact_coverage": 1.0,
     "grounding_rate": 1.0,
     "citation_validity": 1.0,
     "correct_refusal_rate": 1.0,
@@ -102,9 +102,9 @@
       {
         "category": "tool_required",
         "total": 3,
-        "passed": 2,
-        "failed": 1,
-        "rate": 0.6666666666666666,
+        "passed": 3,
+        "failed": 0,
+        "rate": 1.0,
         "is_deterministic": true
       },
       {
@@ -133,6 +133,6 @@
       }
     ],
     "meets_thresholds": true,
-    "scored_at": "2026-11-27T18:13:36.630264Z"
+    "scored_at": "2026-11-27T21:42:42.519813Z"
   }
 ]

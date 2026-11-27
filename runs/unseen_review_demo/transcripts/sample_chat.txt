@@ -1,6 +1,6 @@
 # Sample Chat Transcript — IT helpdesk assistant (new engineers)
 
-User: What are the specifications and supplier details for HW-101 ProBook 16 Dev Edition?
+User: What are all documented details, cost, and terms for HW-101 ProBook 16 Dev Edition?
 Agent [ANSWERED]: sku: HW-101 | device_name: ProBook 16 Dev Edition | category: Laptop | cost_usd: 2200 | lead_days: 5 [doc_approved_hardware_588820d2 row 1] sku: HW-103 | device_name: UltraSharp 27 4K | category: Monitor | cost_usd: 380 | lead_days: 4 [doc_approved_hardware_588820d2 row 3] sku: HW-102 | device_name: YubiKey 5C NFC | category: Security Key | cost_usd: 55 | lead_days: 2 [doc_approved_hardware_588820d2 row 2]
 Tools Used: [] | Citations: 3
 
@@ -12,6 +12,6 @@ User: Can you tell me the exact details for personal payroll tax questions?
 Agent [REFUSED]: I cannot answer this request: Topic 'personal payroll tax questions' is explicitly excluded from agent scope.
 Tools Used: [] | Citations: 0
 
-User: Look up the cost, lead time, and category for HW-102 YubiKey 5C NFC?
+User: Look up the full row specifications, pricing, and lead time for HW-102 YubiKey 5C NFC?
 Agent [ANSWERED]: sku: HW-102 | device_name: YubiKey 5C NFC | category: Security Key | cost_usd: 55 | lead_days: 2 [doc_approved_hardware_588820d2 row 2] sku: HW-103 | device_name: UltraSharp 27 4K | category: Monitor | cost_usd: 380 | lead_days: 4 [doc_approved_hardware_588820d2 row 3] sku: HW-101 | device_name: ProBook 16 Dev Edition | category: Laptop | cost_usd: 2200 | lead_days: 5 [doc_approved_hardware_588820d2 row 1]
 Tools Used: [] | Citations: 3

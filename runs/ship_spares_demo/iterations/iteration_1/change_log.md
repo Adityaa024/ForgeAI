@@ -17,8 +17,8 @@ Targeting retrieval_miss (3 failing cases)
 - `retrieval.min_score_threshold`
 - `retrieval.hybrid_alpha`
 
-## Score Before: 85.2%
-## Score After: 96.3%
+## Score Before: 88.9%
+## Score After: 100.0%
 
 ## Unified Diff
 ```diff
@@ -41,8 +41,8 @@ Targeting retrieval_miss (3 failing cases)
  - tool_id: csv_lookup
 @@ -137,7 +137,7 @@
    output_contract_validity: 1.0
- requirements_version: reqs_17085a45bca9
- created_at: '2026-11-27T18:13:36.517012Z'
+ requirements_version: reqs_f12a1e302b5b
+ created_at: '2026-11-27T21:42:42.280584Z'
 -version: 1
 +version: 2
  generation_trace:

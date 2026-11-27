@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "agent_id": "agent_f607eb0f1d62",
+  "agent_id": "agent_160a5fadf765",
   "agent_name": "Procurement assistant (vessel superintendents)",
   "purpose": "I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.",
   "audience": "vessel superintendents",
@@ -34,21 +34,21 @@
       "tool_id": "csv_lookup",
       "justification": "CSV documents present and brief requires structured catalogue lookup",
       "requirement_ids": [
-        "req_03530f9c5bf4"
+        "req_6a38a2975a04"
       ]
     },
     {
       "tool_id": "calculator",
       "justification": "Brief requires arithmetic / discount / total cost calculation",
       "requirement_ids": [
-        "req_306b4f45f498"
+        "req_9515e0a11bcc"
       ]
     },
     {
       "tool_id": "current_date",
       "justification": "Brief requires current date verification for active contract validity",
       "requirement_ids": [
-        "req_b78dfe39d0fc"
+        "req_aa02b8703048"
       ]
     }
   ],
@@ -67,7 +67,7 @@
     "require_citations_on_answer": true,
     "max_answer_length": 2000
   },
-  "model_id": "gpt-4o-mini",
+  "model_id": "gemini-flash-lite-latest",
   "temperature": 0.0,
   "max_response_tokens": 1024,
   "eval_thresholds": {
@@ -76,8 +76,8 @@
     "citation_validity": 0.95,
     "output_contract_validity": 1.0
   },
-  "requirements_version": "reqs_17085a45bca9",
-  "created_at": "2026-11-27T18:13:36.517012Z",
+  "requirements_version": "reqs_f12a1e302b5b",
+  "created_at": "2026-11-27T21:42:42.280584Z",
   "version": 2,
   "generation_trace": {
     "has_csv": true,

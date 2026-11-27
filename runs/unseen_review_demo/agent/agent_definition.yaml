@@ -1,5 +1,5 @@
 schema_version: '1.0'
-agent_id: agent_fd98395a886a
+agent_id: agent_60f864d0cb3e
 agent_name: IT helpdesk assistant (new engineers)
 purpose: I need an IT helpdesk assistant for new engineers covering laptop provisioning,
   MFA setup, and hardware stipend rules from our onboarding docs. Refuse personal
@@ -98,7 +98,7 @@ rejected_tools:
 - tool_id: calculator
   reason: No mathematical or numerical calculation required by brief
 - tool_id: public_http_get
-  reason: Weather/external HTTP topic was flagged as out-of-scope or unsupported
+  reason: Brief does not require external HTTP API or weather lookups
 - tool_id: current_date
   reason: Brief does not require real-time current date lookup
 output_contract:
@@ -109,7 +109,7 @@ output_contract:
   tool_trace_field: tool_trace
   require_citations_on_answer: true
   max_answer_length: 2000
-model_id: gpt-4o-mini
+model_id: gemini-flash-lite-latest
 temperature: 0.0
 max_response_tokens: 1024
 eval_thresholds:
@@ -117,8 +117,8 @@ eval_thresholds:
   correct_refusal: 0.9
   citation_validity: 0.95
   output_contract_validity: 1.0
-requirements_version: reqs_48a2b0710e34
-created_at: '2026-11-27T18:13:39.947748Z'
+requirements_version: reqs_2d5ec09abc67
+created_at: '2026-11-27T21:42:42.563529Z'
 version: 2
 generation_trace:
   has_csv: true
@@ -130,7 +130,7 @@ generation_trace:
     - tool_id: calculator
       reason: No mathematical or numerical calculation required by brief
     - tool_id: public_http_get
-      reason: Weather/external HTTP topic was flagged as out-of-scope or unsupported
+      reason: Brief does not require external HTTP API or weather lookups
     - tool_id: current_date
       reason: Brief does not require real-time current date lookup
   tournament_winner: A_strict_extractive

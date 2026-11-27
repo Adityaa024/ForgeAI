@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 class LLMConfig(BaseModel):
     """LLM provider configuration."""
-    provider: str = Field(default="auto", description="LLM provider: auto, openai, ollama, openrouter, offline")
+    provider: str = Field(default="auto", description="LLM provider: auto, openai, gemini, groq, ollama, openrouter, offline")
     api_key: Optional[str] = Field(default=None, description="API key (from env)")
     base_url: str = Field(default="https://api.openai.com/v1", description="API base URL")
     ollama_base_url: str = Field(default="http://localhost:11434", description="Ollama server URL")
@@ -23,6 +23,7 @@ class LLMConfig(BaseModel):
     timeout: int = Field(default=60, ge=5, le=300)
     max_tokens: int = Field(default=4096, ge=256, le=16384)
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    fallback_endpoints: list[dict[str, str]] = Field(default_factory=list, description="Ordered backup OpenAI-compatible endpoints")
 
 
 class RetrievalConfig(BaseModel):
@@ -93,6 +94,25 @@ class ForgeAIConfig(BaseModel):
             else "https://api.openai.com/v1"
         )
         default_model = "gemini-flash-lite-latest" if is_gemini else "gpt-4o-mini"
+        fallbacks: list[dict[str, str]] = []
+        gem_bk = os.getenv("GEMINI_BACKUP_KEY", "")
+        if gem_bk and gem_bk != api_key and not gem_bk.startswith("your-"):
+            fallbacks.append({
+                "name": "gemini_backup",
+                "api_key": gem_bk,
+                "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+                "model": os.getenv("FORGEAI_LLM_MODEL", "gemini-flash-lite-latest"),
+                "judge_model": os.getenv("FORGEAI_JUDGE_MODEL", "gemini-3.1-flash-lite-preview"),
+            })
+        groq_bk = os.getenv("GROQ_BACKUP_KEY") or os.getenv("GROQ_API_KEY") or ""
+        if groq_bk and groq_bk != api_key and not groq_bk.startswith("your-"):
+            fallbacks.append({
+                "name": "groq_backup",
+                "api_key": groq_bk,
+                "base_url": "https://api.groq.com/openai/v1",
+                "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
+                "judge_model": os.getenv("GROQ_JUDGE_MODEL", "openai/gpt-oss-120b"),
+            })
         llm = LLMConfig(
             provider=provider,
             api_key=api_key,
@@ -105,6 +125,7 @@ class ForgeAIConfig(BaseModel):
             max_retries=int(os.getenv("FORGEAI_MAX_RETRIES", "3")),
             timeout=int(os.getenv("FORGEAI_TIMEOUT", "60")),
             max_tokens=int(os.getenv("FORGEAI_MAX_TOKENS", "4096")),
+            fallback_endpoints=fallbacks,
         )
         budget = BudgetConfig(
             max_tokens=int(os.getenv("FORGEAI_BUDGET_MAX_TOKENS", "500000")),

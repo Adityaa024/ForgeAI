@@ -11,7 +11,7 @@
       "status": "partially_supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_acb204e10be9",
+          "chunk_id": "chk_ecffcd594907",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 0,
@@ -19,7 +19,7 @@
           "content_preview": "CSV File parts_catalogue.csv Headers: part_id, part_name, category, manufacturer, specification, unit_price_usd, supplier_id, lead_time_days, min_order_qty, status"
         },
         {
-          "chunk_id": "chk_f8b11406d103",
+          "chunk_id": "chk_0d651d05329c",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 17,
@@ -27,7 +27,7 @@
           "content_preview": "part_id: SP-1017 | part_name: Marine VHF Radio | category: Electrical | manufacturer: MarineElectric Corp | specification: 25W / DSC capable / GMDSS approved / waterproof IPX7 | unit_price_usd: 650.00"
         },
         {
-          "chunk_id": "chk_ce4743317974",
+          "chunk_id": "chk_9fb9ef21deb6",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 22,
@@ -35,7 +35,7 @@
           "content_preview": "part_id: SP-1022 | part_name: Generator AVR Module | category: Electrical | manufacturer: MarineElectric Corp | specification: Automatic voltage regulator / for 500kW generator / digital | unit_price_"
         },
         {
-          "chunk_id": "chk_b41cbd37e9ed",
+          "chunk_id": "chk_abf35c0efa7e",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 16,
@@ -43,7 +43,7 @@
           "content_preview": "part_id: SP-1016 | part_name: Hydraulic Steering Cylinder | category: Hydraulics | manufacturer: HydroMarine Systems | specification: Double acting / 160mm bore / 800mm stroke / 250 bar | unit_price_u"
         },
         {
-          "chunk_id": "chk_92aa6e7411e5",
+          "chunk_id": "chk_8f39a09c08cb",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 2,
@@ -65,7 +65,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_404ad664318d",
+          "chunk_id": "chk_388278d01bbc",
           "document_id": "doc_nordic_marine_terms_15f9198b",
           "page": 2,
           "row": null,
@@ -73,7 +73,7 @@
           "content_preview": "2. Warranty, Returns & Explicit Exclusions\nAll SUP-A and SUP-C spares carry a 12-month warranty against manufacturing defects from delivery\ndate. Non-defective returns within 30 days incur a 15% resto"
         },
         {
-          "chunk_id": "chk_d437e7be279f",
+          "chunk_id": "chk_7fbbf27c2c3f",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 12,
@@ -81,7 +81,7 @@
           "content_preview": "part_id: SP-1012 | part_name: Oily Water Separator Element | category: Environmental | manufacturer: OceanPure Industries | specification: Coalescing type / 15 ppm rated / for OWS-500 unit | unit_pric"
         },
         {
-          "chunk_id": "chk_a7c8e9e93814",
+          "chunk_id": "chk_39a24d217346",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 5,
@@ -89,7 +89,7 @@
           "content_preview": "part_id: SP-1005 | part_name: Hydraulic Pump Unit | category: Hydraulics | manufacturer: HydroMarine Systems | specification: Axial piston / 280 bar max / 60 L/min / SAE flange | unit_price_usd: 3200."
         },
         {
-          "chunk_id": "chk_b2ba242450bc",
+          "chunk_id": "chk_22c75579b8c4",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 21,
@@ -97,7 +97,7 @@
           "content_preview": "part_id: SP-1021 | part_name: Sewage Treatment Plant Media | category: Environmental | manufacturer: OceanPure Industries | specification: Bio-contact media / 200L bag / for STP-50 unit | unit_price_u"
         },
         {
-          "chunk_id": "chk_acb204e10be9",
+          "chunk_id": "chk_ecffcd594907",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 0,
@@ -117,7 +117,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_4e969161d099",
+          "chunk_id": "chk_ce4ea3d0b6b9",
           "document_id": "doc_pacific_spares_sla_203132f1",
           "page": 1,
           "row": null,
@@ -125,7 +125,7 @@
           "content_preview": "acificmarine-eng.example.com | +81 3 5555 2002.\nComponent Group\nStandard Lead Time\nWarranty\nBulk Discount (10+ units)\nPiston Rings & Nozzles\n20 - 25 days\n12 months\n6% discount\nTurbocharger Bearings\n25"
         },
         {
-          "chunk_id": "chk_6bf9fef873dd",
+          "chunk_id": "chk_7bf303078ddd",
           "document_id": "doc_nordic_marine_terms_15f9198b",
           "page": 1,
           "row": null,
@@ -133,7 +133,7 @@
           "content_preview": "65 6555 1001. Certifications:\nISO 9001:2015, DNV Type Approved.\nSUP-C (SealTech Maritime / HydroMarine Systems, Southampton UK) supplies seals, hydraulic\npumps, steering cylinders, deck gear, and SOLA"
         },
         {
-          "chunk_id": "chk_a981171513dc",
+          "chunk_id": "chk_f50e3cf2208e",
           "document_id": "doc_nordic_marine_terms_15f9198b",
           "page": 1,
           "row": null,
@@ -141,7 +141,7 @@
           "content_preview": "45 days\n$200 USD\n4% off for 5+ units\n5-7 days (+35% surcharge)\n\n[source: nordic_marine_terms.pdf | page: 1 | block: table_1]\n| Supplier ID | Payment Terms | Min Order | Bulk Discount Tier | Emergency "
         },
         {
-          "chunk_id": "chk_acb204e10be9",
+          "chunk_id": "chk_ecffcd594907",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 0,
@@ -149,7 +149,7 @@
           "content_preview": "CSV File parts_catalogue.csv Headers: part_id, part_name, category, manufacturer, specification, unit_price_usd, supplier_id, lead_time_days, min_order_qty, status"
         },
         {
-          "chunk_id": "chk_f8b11406d103",
+          "chunk_id": "chk_0d651d05329c",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 17,
@@ -169,7 +169,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_a6717fa19042",
+          "chunk_id": "chk_91b80d4bba78",
           "document_id": "doc_pacific_spares_sla_203132f1",
           "page": 1,
           "row": null,
@@ -177,7 +177,7 @@
           "content_preview": "y.\n\n[source: pacific_spares_sla.pdf | page: 1 | block: table_1]\n| Component Group | Standard Lead Time | Warranty | Bulk Discount (10+ units) |\n| --- | --- | --- | --- |\n| Piston Rings & Nozzles | 20 "
         },
         {
-          "chunk_id": "chk_4e969161d099",
+          "chunk_id": "chk_ce4ea3d0b6b9",
           "document_id": "doc_pacific_spares_sla_203132f1",
           "page": 1,
           "row": null,
@@ -185,7 +185,7 @@
           "content_preview": "acificmarine-eng.example.com | +81 3 5555 2002.\nComponent Group\nStandard Lead Time\nWarranty\nBulk Discount (10+ units)\nPiston Rings & Nozzles\n20 - 25 days\n12 months\n6% discount\nTurbocharger Bearings\n25"
         },
         {
-          "chunk_id": "chk_acb204e10be9",
+          "chunk_id": "chk_ecffcd594907",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 0,
@@ -193,7 +193,7 @@
           "content_preview": "CSV File parts_catalogue.csv Headers: part_id, part_name, category, manufacturer, specification, unit_price_usd, supplier_id, lead_time_days, min_order_qty, status"
         },
         {
-          "chunk_id": "chk_f8b11406d103",
+          "chunk_id": "chk_0d651d05329c",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 17,
@@ -201,7 +201,7 @@
           "content_preview": "part_id: SP-1017 | part_name: Marine VHF Radio | category: Electrical | manufacturer: MarineElectric Corp | specification: 25W / DSC capable / GMDSS approved / waterproof IPX7 | unit_price_usd: 650.00"
         },
         {
-          "chunk_id": "chk_ce4743317974",
+          "chunk_id": "chk_9fb9ef21deb6",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 22,

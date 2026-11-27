@@ -1,15 +1,15 @@
 {
-  "run_id": "run_1cbac3a4c964",
+  "run_id": "run_3c694816adfe",
   "brief_hash": "d7521d20c3a0b52f07df5a6796665b95ec20b85361576e5b75f8185164314bae",
-  "source_manifest_hash": "manifest_9f98f9e0334b",
+  "source_manifest_hash": "manifest_6e2f42d951c8",
   "config_snapshot": {
     "provider": "offline",
-    "model": "gpt-4o-mini",
-    "judge_model": "gpt-4o-mini",
+    "model": "gemini-flash-lite-latest",
+    "judge_model": "gemini-3.1-flash-lite-preview",
     "max_tokens": 500000,
     "max_minutes": 30.0
   },
-  "provider_model": "gpt-4o-mini",
+  "provider_model": "gemini-flash-lite-latest",
   "execution_mode": "deterministic_offline_fallback",
   "prompt_versions": {
     "intake": "prompts/intake.md@v1",
@@ -43,6 +43,6 @@
   },
   "errors": [],
   "final_status": "pass_with_limitations",
-  "created_at": "2026-11-27T18:13:39.925609Z",
-  "completed_at": "2026-11-27T18:13:39.999511Z"
+  "created_at": "2026-11-27T21:42:42.545072Z",
+  "completed_at": "2026-11-27T21:42:42.616903Z"
 }

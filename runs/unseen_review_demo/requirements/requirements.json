@@ -1,5 +1,5 @@
 {
-  "requirements_id": "reqs_48a2b0710e34",
+  "requirements_id": "reqs_2d5ec09abc67",
   "purpose": "I need an IT helpdesk assistant for new engineers covering laptop provisioning, MFA setup, and hardware stipend rules from our onboarding docs. Refuse personal payroll tax questions and weather.",
   "audience": "new engineers covering laptop provisioning",
   "tone": "Professional, concise, evidence-grounded",
@@ -20,14 +20,14 @@
   ],
   "requirements": [
     {
-      "requirement_id": "req_881177c12e27",
+      "requirement_id": "req_b6b1426bfb3f",
       "description": "Answer questions about laptop provisioning",
       "category": "must_answer",
       "priority": "high",
       "support_status": "supported",
       "evidence_ids": [
-        "chk_01b1c0b94877",
-        "chk_9898b2d531c4"
+        "chk_f5dde3255f75",
+        "chk_6edbb69f2d7d"
       ],
       "gaps": [],
       "conflicts": [],
@@ -35,7 +35,7 @@
       "approval_state": "approved"
     },
     {
-      "requirement_id": "req_8c30b9902b49",
+      "requirement_id": "req_d7397fe4f5c8",
       "description": "Answer questions about mfa setup",
       "category": "must_refuse",
       "priority": "high",
@@ -49,17 +49,17 @@
       "approval_state": "blocked_unsupported"
     },
     {
-      "requirement_id": "req_5cd7f8e5979b",
+      "requirement_id": "req_2a0a316d29d1",
       "description": "Answer questions about hardware stipend rules",
       "category": "must_answer",
       "priority": "high",
       "support_status": "supported",
       "evidence_ids": [
-        "chk_753bf87c6ddc",
-        "chk_a6be4b0aafe6",
-        "chk_2ea948e95ce3",
-        "chk_01b1c0b94877",
-        "chk_976a3d22bd8b"
+        "chk_c51360869a3b",
+        "chk_25cc8a189ca5",
+        "chk_a7edc3fc6ff2",
+        "chk_f5dde3255f75",
+        "chk_70ff95b56d09"
       ],
       "gaps": [],
       "conflicts": [],
@@ -67,7 +67,7 @@
       "approval_state": "approved"
     },
     {
-      "requirement_id": "req_f4d6cf59b6b5",
+      "requirement_id": "req_c0bcba8da81d",
       "description": "Refuse questions about personal payroll tax questions",
       "category": "must_refuse",
       "priority": "high",
@@ -79,7 +79,7 @@
       "approval_state": "approved_refusal"
     },
     {
-      "requirement_id": "req_140329db052c",
+      "requirement_id": "req_562e45826291",
       "description": "Refuse questions about weather",
       "category": "must_refuse",
       "priority": "high",
@@ -91,7 +91,7 @@
       "approval_state": "approved_refusal"
     },
     {
-      "requirement_id": "req_280deb040d32",
+      "requirement_id": "req_a370a66b6bf1",
       "description": "External weather lookup (subject to groundability/scope check)",
       "category": "tool_requirement",
       "priority": "low",
@@ -114,7 +114,7 @@
   ],
   "clarifying_questions": [
     {
-      "question_id": "q_3e046ec88667",
+      "question_id": "q_7c66158653c1",
       "question": "Which escalation contact or channel should be cited when refusing unsupported requests?",
       "priority": 1,
       "answer": null,
@@ -122,7 +122,7 @@
       "assumption_if_unanswered": "Direct users to the relevant department administrator or policy owner"
     },
     {
-      "question_id": "q_2ce877103a24",
+      "question_id": "q_447f696f399e",
       "question": "Should responses prioritize concise bullet points or full verbatim policy excerpts?",
       "priority": 2,
       "answer": null,
@@ -130,7 +130,7 @@
       "assumption_if_unanswered": "Concise grounded answer with explicit source/page/row citations"
     },
     {
-      "question_id": "q_f022dab98ae4",
+      "question_id": "q_b5edc8d88d06",
       "question": "Are there any regional or subsidiary policy exceptions outside the provided folder?",
       "priority": 3,
       "answer": null,
@@ -138,7 +138,7 @@
       "assumption_if_unanswered": "Restrict strictly to the documents provided in the corpus folder"
     },
     {
-      "question_id": "q_ff0f31e9c026",
+      "question_id": "q_5d0415efe3fa",
       "question": "How should ambiguous part names or overlapping policy clauses be handled?",
       "priority": 4,
       "answer": null,
@@ -149,5 +149,5 @@
   "evidence_map_ref": null,
   "version": 1,
   "approval_status": "auto_approved",
-  "created_at": "2026-11-27T18:13:39.943613Z"
+  "created_at": "2026-11-27T21:42:42.559288Z"
 }

@@ -93,17 +93,17 @@ class ToolGatekeeper:
             return False, "CSV exists but brief does not request tabular/catalogue lookup"
 
         if tool_id == "calculator":
-            if any(w in in_scope_text for w in ["calculate", "calculation", "total cost", "discount", "math", "arithmetic", "sum", "prorate", "formula"]):
+            if any(w in in_scope_text for w in ["calculate", "calculation", "calculator", "comput", "multiply", "allowance", "total cost", "discount", "math", "arithmetic", "sum", "prorate", "formula"]):
                 return True, "In-scope requirements call for arithmetic or cost/discount calculations"
             return False, "No mathematical or numerical calculation required by brief"
 
         if tool_id == "public_http_get":
             # Must explicitly appear in approved must_answer/purpose AND not be a rejected weather trap
             refuse_blob = " ".join(requirements.must_refuse_topics + requirements.exclusions).lower()
-            weather_words = ["weather", "forecast", "meteorolog", "wind speed", "temperature"]
+            weather_words = ["weather forecast", "office weather", "local weather", "current weather", "meteorolog"]
             if any(w in refuse_blob for w in weather_words):
                 return False, "Weather/external HTTP topic was flagged as out-of-scope or unsupported"
-            if any(w in in_scope_text for w in ["weather", "forecast", "meteorolog", "open-meteo", "external http", "public api"]):
+            if any(w in in_scope_text for w in ["weather forecast", "office weather", "local weather", "current weather", "meteorolog", "open-meteo", "external http", "public api"]):
                 return True, "Brief explicitly requires keyless public HTTP/weather data in scope"
             return False, "Brief does not require external HTTP API or weather lookups"
 

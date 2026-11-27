@@ -29,7 +29,7 @@
         <select id="active-run-select" aria-label="Select Factory Run"></select>
       </div>
 
-      <button id="theme-toggle" type="button" class="btn btn-ghost" aria-label="Toggle color theme">
+      <button id="theme-toggle" type="button" class="btn btn-ghost" aria-pressed="true">
         Theme: Dark
       </button>
     </div>
@@ -74,7 +74,7 @@
             <div class="field">
               <label for="custom-files">Or Upload Custom Unseen Corpus (PDF, CSV, TXT, MD)</label>
               <input id="custom-files" type="file" multiple accept=".pdf,.csv,.txt,.md,.markdown" />
-              <div id="upload-status" class="help-text"></div>
+              <div id="upload-status" class="help-text" role="status" aria-live="polite"></div>
             </div>
 
             <div class="field">
@@ -143,9 +143,22 @@
             </div>
           </div>
 
-          <div id="checkpoint-drawer" class="checkpoint-drawer hidden" aria-live="assertive">
-            <h3>Human Checkpoint — Review Groundability Before Generation</h3>
+          <div id="checkpoint-drawer" class="checkpoint-drawer hidden" role="dialog" aria-labelledby="ckpt-heading" aria-live="assertive">
+            <h3 id="ckpt-heading">Human Checkpoint — Intake Questions &amp; Requirements Review</h3>
             <p id="checkpoint-summary" class="help-text"></p>
+            <div id="ckpt-questions-list" class="stack-sm mt-md"></div>
+            <div class="field">
+              <label for="ckpt-scope">Scope</label>
+              <input id="ckpt-scope" type="text" placeholder="Agent boundary and corpus scope" />
+            </div>
+            <div class="field">
+              <label for="ckpt-audience">Target Audience</label>
+              <input id="ckpt-audience" type="text" placeholder="Target users" />
+            </div>
+            <div class="field">
+              <label for="ckpt-must-answer">Must-Answer Topics (comma-separated)</label>
+              <input id="ckpt-must-answer" type="text" placeholder="e.g. annual leave, carry forward" />
+            </div>
             <div class="field">
               <label for="ckpt-tone">Adjust Agent Tone</label>
               <input id="ckpt-tone" type="text" placeholder="e.g. Concise, formal, policy-strict" />
@@ -190,8 +203,14 @@
           <div id="tool-ledger-list" class="stack-sm"></div>
 
           <div class="sub-panel">
-            <h3>Declarative Agent Definition (JSON)</h3>
-            <pre id="agent-def-preview" class="code-block"></pre>
+            <div class="item-box-head">
+              <h3>Declarative Agent Definition (JSON)</h3>
+              <div class="actions-row">
+                <button type="button" id="dl-agent-btn" class="btn btn-secondary btn-sm">Download agent_definition.json</button>
+                <button type="button" id="dl-reqs-btn" class="btn btn-secondary btn-sm">Download requirements.json</button>
+              </div>
+            </div>
+            <pre id="agent-def-preview" class="code-block" tabindex="0" role="region" aria-label="Declarative Agent Definition JSON"></pre>
           </div>
         </article>
       </div>
@@ -204,6 +223,10 @@
           <div class="card-header">
             <h2>Scorecard Progression (Frozen Eval Set)</h2>
             <span id="eval-hash-badge" class="badge badge-cyan">--</span>
+          </div>
+          <div class="actions-row">
+            <button type="button" id="dl-evals-btn" class="btn btn-secondary btn-sm">Download eval_dataset.json</button>
+            <button type="button" id="dl-scorecard-btn" class="btn btn-secondary btn-sm">Download scorecard.json</button>
           </div>
           <div id="scorecard-chart-wrap" class="chart-wrap" aria-label="Score Progression Chart"></div>
           <div id="metric-bars-wrap" class="stack-sm mt-md"></div>
@@ -232,7 +255,7 @@
           </div>
         </div>
         <div id="case-detail-drawer" class="case-detail-drawer hidden" aria-live="polite"></div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Evaluation cases table">
           <table class="data-table">
             <thead>
               <tr>
@@ -257,9 +280,12 @@
         <article class="card">
           <div class="card-header">
             <h2>Honest Quality Report</h2>
-            <span id="report-status-badge" class="badge badge-amber">--</span>
+            <div class="actions-row">
+              <button type="button" id="dl-report-btn" class="btn btn-secondary btn-sm">Download final_report.md</button>
+              <span id="report-status-badge" class="badge badge-amber">--</span>
+            </div>
           </div>
-          <div id="final-report-md" class="markdown-rendered"></div>
+          <div id="final-report-md" class="markdown-rendered" tabindex="0" role="region" aria-label="Honest quality report markdown"></div>
         </article>
 
         <article class="card">
@@ -267,7 +293,7 @@
             <h2>Factory vs. Human Baseline (Demo A)</h2>
             <span class="badge badge-cyan">Identical Frozen Eval</span>
           </div>
-          <div id="baseline-comparison-view" class="markdown-rendered"></div>
+          <div id="baseline-comparison-view" class="markdown-rendered" tabindex="0" role="region" aria-label="Factory versus human baseline comparison"></div>
         </article>
       </div>
     </section>
@@ -282,7 +308,7 @@
           </div>
           <p class="help-text">Loads the selected run's declarative <code>agent_definition.json</code> with its exact retrieval parameters and whitelisted tools.</p>
 
-          <div id="chat-history" class="chat-history" aria-live="polite"></div>
+          <div id="chat-history" class="chat-history" tabindex="0" role="region" aria-label="Agent conversation history" aria-live="polite"></div>
 
           <form id="chat-form" class="chat-form">
             <label for="chat-input" class="sr-only">Ask the generated agent a question</label>

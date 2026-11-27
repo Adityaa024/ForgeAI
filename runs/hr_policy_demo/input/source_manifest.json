@@ -1,5 +1,5 @@
 {
-  "manifest_id": "manifest_6d60e637ec4a",
+  "manifest_id": "manifest_92bcc7a5ef25",
   "docs_root": "D:\\oceanai\\data\\demos\\hr_policy\\source",
   "documents": [
     {
@@ -16,7 +16,7 @@
       "row_count": null,
       "section_count": null,
       "csv_headers": [],
-      "ingestion_time": "2026-11-27T18:13:33.005896Z"
+      "ingestion_time": "2026-11-27T21:42:41.993993Z"
     },
     {
       "document_id": "doc_shore_leave_policy_2026_db229324",
@@ -32,7 +32,7 @@
       "row_count": null,
       "section_count": null,
       "csv_headers": [],
-      "ingestion_time": "2026-11-27T18:13:33.048119Z"
+      "ingestion_time": "2026-11-27T21:42:42.044277Z"
     },
     {
       "document_id": "doc_travel_expense_handbook_8f4432d4",
@@ -48,10 +48,10 @@
       "row_count": null,
       "section_count": null,
       "csv_headers": [],
-      "ingestion_time": "2026-11-27T18:13:33.083621Z"
+      "ingestion_time": "2026-11-27T21:42:42.090698Z"
     }
   ],
   "total_chunks": 6,
-  "created_at": "2026-11-27T18:13:32.900434Z",
+  "created_at": "2026-11-27T21:42:41.863530Z",
   "warnings": []
 }

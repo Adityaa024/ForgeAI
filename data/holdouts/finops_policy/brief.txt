@@ -1,0 +1,2 @@
+Build a Financial Operations Policy Assistant for regional controllers that answers invoice approval thresholds, vendor payment terms from our tier catalogue, computes total multi-day travel per diem allowances with calculator precision, and answers questions about corporate cryptocurrency treasury staking rules.
+

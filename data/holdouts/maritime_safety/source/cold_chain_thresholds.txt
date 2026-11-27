@@ -1,0 +1,6 @@
+Cold-Chain Container Alarm Procedure
+
+- Reefer containers carrying biological cargo must maintain +2 C to +8 C continuously; frozen pharma compartments require -20 C or colder.
+- Excursion above +8 C lasting longer than 20 minutes activates Bridge Red Alarm and requires Reefers Engineer log verification using today's UTC date.
+- Power loss exceeding 45 minutes must be cross-reported under Hazmat Form HC-02 if adjacent to Class 3 containers.
+

@@ -41,8 +41,8 @@ Targeting retrieval_miss (2 failing cases)
  rejected_tools:
 @@ -131,7 +131,7 @@
    output_contract_validity: 1.0
- requirements_version: reqs_5743b60d1ebb
- created_at: '2026-11-27T18:13:33.097343Z'
+ requirements_version: reqs_4e9aebedd1dd
+ created_at: '2026-11-27T21:42:42.109345Z'
 -version: 1
 +version: 2
  generation_trace:

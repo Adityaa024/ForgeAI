@@ -11,7 +11,7 @@
     },
     {
       "tool_id": "public_http_get",
-      "reason": "Weather/external HTTP topic was flagged as out-of-scope or unsupported"
+      "reason": "Brief does not require external HTTP API or weather lookups"
     },
     {
       "tool_id": "current_date",

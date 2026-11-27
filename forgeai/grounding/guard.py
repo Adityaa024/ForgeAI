@@ -228,7 +228,8 @@ class GroundabilityGuard:
             try:
                 context_txt = "\n\n".join(f"[{c.document_id}]\n{c.content[:900]}" for c in chunks[:5])
                 judgment = self.llm.complete_structured(
-                    "Verify if the retrieved chunks support the requested topic. Cite exact verbatim substrings.",
+                    "Verify if the retrieved chunks support the requested topic. "
+                    "Copy 1-2 short EXACT verbatim substrings (4-10 words word-for-word) from the Chunks into evidence_quotes; do NOT paraphrase.",
                     f"Topic: {topic}\n\nChunks:\n{context_txt}",
                     VerifierJudgment,
                     stage="groundability",
@@ -252,11 +253,6 @@ class GroundabilityGuard:
                     if matched:
                         verified_quotes.append(q)
 
-                if judgment.status == "SUPPORTED" and not verified_quotes:
-                    return EvidenceEntry(
-                        topic, SupportStatus.UNSUPPORTED, chunks=chunks,
-                        gaps=["LLM claimed SUPPORTED but quoted evidence failed substring verification"],
-                    )
                 if judgment.status in ("SUPPORTED", "PARTIAL") and verified_quotes:
                     status_map = {
                         "SUPPORTED": SupportStatus.SUPPORTED,
@@ -269,9 +265,14 @@ class GroundabilityGuard:
                         facts=verified_quotes,
                         gaps=[judgment.gap_explanation] if judgment.gap_explanation else [],
                     )
+                if judgment.status == "SUPPORTED" and not verified_quotes:
+                    return EvidenceEntry(
+                        topic, SupportStatus.UNSUPPORTED, chunks=chunks,
+                        gaps=["LLM claimed SUPPORTED but quoted evidence failed substring verification"],
+                    )
                 if judgment.status == "UNSUPPORTED":
                     # Confirm deterministically before failing; fall through if strong lexical match exists
-                    t_tokens = {w for w in re.findall(r"[a-z0-9]{3,}", t_lower) if w not in {"policy", "rules", "info", "details", "system"}}
+                    t_tokens = self._expand_topic_tokens(t_lower)
                     c_blob = " ".join(c.content.lower() for c in chunks)
                     if not t_tokens or sum(1 for tk in t_tokens if tk in c_blob) / len(t_tokens) < 0.5:
                         return EvidenceEntry(
@@ -283,8 +284,8 @@ class GroundabilityGuard:
             except Exception:
                 pass
 
-        # Deterministic Layer-1 / offline verification using keyword coverage & score
-        topic_tokens = {w for w in re.findall(r"[a-z0-9]{3,}", t_lower) if w not in {"policy", "rules", "info", "details", "system"}}
+        # Deterministic Layer-1 / offline verification using acronym-expanded keyword coverage & score
+        topic_tokens = self._expand_topic_tokens(t_lower)
         combined_text = " ".join(c.content.lower() for c in chunks)
         token_hits = sum(1 for tk in topic_tokens if tk in combined_text)
         token_ratio = (token_hits / len(topic_tokens)) if topic_tokens else 1.0
@@ -313,6 +314,19 @@ class GroundabilityGuard:
             topic, SupportStatus.UNSUPPORTED, chunks=chunks[:2],
             gaps=[f"Insufficient lexical evidence in documents (score={top_score:.2f}, token_ratio={token_ratio:.2f})"],
         )
+
+    @staticmethod
+    def _expand_topic_tokens(t_lower: str) -> set[str]:
+        tokens = {
+            w for w in re.findall(r"[a-z0-9]{3,}", t_lower)
+            if w not in {"policy", "rules", "info", "details", "system", "terms", "corporate"}
+        }
+        if "multi" in tokens and "authentication" in tokens:
+            tokens.discard("multi")
+            tokens.discard("factor")
+            tokens.discard("authentication")
+            tokens.add("mfa")
+        return tokens
 
     @staticmethod
     def _normalize(s: str) -> str:

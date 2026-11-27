@@ -1,0 +1,5 @@
+vendor_tier,description,payment_terms_days,early_pay_discount_pct
+TIER-A,Strategic Marine Supplier,45,2.0
+TIER-B,Approved Regional Vendor,30,1.0
+TIER-C,Ad-Hoc One-Time Vendor,15,0.0
+

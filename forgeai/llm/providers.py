@@ -34,6 +34,7 @@ class LLMProvider:
         timeout: int = 60,
         is_thinking_model: bool = False,
         budget: BudgetTracker | None = None,
+        fallback_endpoints: list[dict[str, str]] | None = None,
     ):
         self.provider = provider
         self.model = model
@@ -57,36 +58,49 @@ class LLMProvider:
             base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
         self._base_url = base_url
         self._ollama_base_url = ollama_base_url.rstrip("/")
+        self._fallback_endpoints = [dict(ep) for ep in (fallback_endpoints or []) if self._is_valid_key(ep.get("api_key", ""))]
+        self._active_ep_idx = 0
+        self.failover_events: list[dict[str, str]] = []
         self._resolved_mode: Optional[str] = None
 
     @classmethod
     def from_env(cls, budget: BudgetTracker | None = None) -> "LLMProvider":
         """Create provider from environment variables (and local .env outside pytest)."""
-        if not os.getenv("PYTEST_CURRENT_TEST"):
-            load_dotenv(override=False)
-        provider = os.getenv("FORGEAI_LLM_PROVIDER", "auto")
-        is_gemini = provider.lower() == "gemini" or (
-            os.getenv("GEMINI_API_KEY") and not os.getenv("OPENAI_API_KEY")
-        )
-        default_base = (
-            "https://generativelanguage.googleapis.com/v1beta/openai/"
-            if is_gemini
-            else "https://api.openai.com/v1"
-        )
-        default_model = "gemini-flash-lite-latest" if is_gemini else "gpt-4o-mini"
+        from forgeai.config import ForgeAIConfig
+        cfg = ForgeAIConfig.from_env().llm
         return cls(
-            provider=provider,
-            api_key=os.getenv("FORGEAI_LLM_API_KEY") or os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY"),
-            base_url=os.getenv("FORGEAI_LLM_BASE_URL", default_base),
-            ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
-            model=os.getenv("FORGEAI_LLM_MODEL", default_model),
-            temperature=float(os.getenv("FORGEAI_LLM_TEMPERATURE", "0.0")),
-            max_tokens=int(os.getenv("FORGEAI_MAX_TOKENS", "4096")),
-            max_retries=int(os.getenv("FORGEAI_MAX_RETRIES", "3")),
-            timeout=int(os.getenv("FORGEAI_TIMEOUT", "60")),
-            is_thinking_model=os.getenv("FORGEAI_THINKING_MODEL", "false").lower() == "true",
+            provider=cfg.provider,
+            api_key=cfg.api_key,
+            base_url=cfg.base_url,
+            ollama_base_url=cfg.ollama_base_url,
+            model=cfg.model,
+            temperature=cfg.temperature,
+            max_tokens=cfg.max_tokens,
+            max_retries=cfg.max_retries,
+            timeout=cfg.timeout,
+            is_thinking_model=cfg.is_thinking_model,
             budget=budget,
+            fallback_endpoints=cfg.fallback_endpoints,
         )
+
+    def _endpoint_pool(self) -> list[dict[str, str]]:
+        """Build ordered list of live OpenAI-compatible endpoints (primary + backups)."""
+        pool: list[dict[str, str]] = []
+        if self._is_valid_key(self._api_key):
+            pool.append({
+                "name": "primary",
+                "api_key": self._api_key,
+                "base_url": self._base_url,
+                "model": self.model,
+                "judge_model": self.model,
+            })
+        seen_keys = {e["api_key"] for e in pool}
+        for ep in self._fallback_endpoints:
+            k = ep.get("api_key", "")
+            if self._is_valid_key(k) and k not in seen_keys:
+                pool.append(ep)
+                seen_keys.add(k)
+        return pool
 
     def resolve_mode(self) -> str:
         """Determine effective backend mode: 'openai', 'ollama', or 'offline'."""
@@ -100,12 +114,13 @@ class LLMProvider:
         if p == "ollama":
             self._resolved_mode = "ollama" if self._ping_ollama() else "offline"
             return self._resolved_mode
-        if p in ("openai", "openrouter", "gemini"):
-            self._resolved_mode = "openai" if self._is_valid_key(self._api_key) else "offline"
+        has_live_ep = bool(self._endpoint_pool())
+        if p in ("openai", "openrouter", "gemini", "groq"):
+            self._resolved_mode = "openai" if has_live_ep else "offline"
             return self._resolved_mode
 
         # auto detection
-        if self._is_valid_key(self._api_key):
+        if has_live_ep:
             self._resolved_mode = "openai"
         elif self._ping_ollama():
             self._resolved_mode = "ollama"
@@ -132,7 +147,23 @@ class LLMProvider:
 
     def _get_client(self):
         from openai import OpenAI
-        return OpenAI(api_key=self._api_key, base_url=self._base_url, timeout=self.timeout)
+        return OpenAI(api_key=self._api_key, base_url=self._base_url, timeout=self.timeout, max_retries=0)
+
+    def _get_client_for(self, endpoint: dict[str, str]):
+        if endpoint["api_key"] == self._api_key and endpoint["base_url"] == self._base_url:
+            return self._get_client()
+        from openai import OpenAI
+        return OpenAI(api_key=endpoint["api_key"], base_url=endpoint["base_url"], timeout=self.timeout, max_retries=0)
+
+    @staticmethod
+    def _select_model_for_endpoint(endpoint: dict[str, str], requested_model: str, stage: str) -> str:
+        ep_base = endpoint.get("base_url", "").lower()
+        req_low = requested_model.lower()
+        if "groq.com" in ep_base and ("gemini" in req_low or "gpt-4o" in req_low):
+            return endpoint.get("judge_model" if stage == "judge" else "model", "qwen/qwen3.8-27b")
+        if "generativelanguage.googleapis.com" in ep_base and "gemini" not in req_low:
+            return endpoint.get("judge_model" if stage == "judge" else "model", "gemini-flash-lite-latest")
+        return requested_model
 
     def complete(
         self,
@@ -145,7 +176,7 @@ class LLMProvider:
         json_schema: dict[str, Any] | None = None,
         keep_alive: int | str | None = None,
     ) -> str:
-        """Get a text completion from OpenAI-compatible or Ollama backend."""
+        """Get a text completion from OpenAI-compatible (with automatic backup failover) or Ollama backend."""
         mode = self.resolve_mode()
         if mode == "offline":
             raise RuntimeError("No live LLM provider configured; offline deterministic fallback active.")
@@ -162,39 +193,48 @@ class LLMProvider:
             self.budget.record(stage, pt, ct, time.monotonic() - t0, estimated=(pt == 0))
             return text
 
-        client = self._get_client()
-        for attempt in range(self.max_retries):
-            try:
-                kwargs: dict[str, Any] = {
-                    "model": mdl,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_prompt},
-                    ],
-                    "temperature": temp,
-                    "max_tokens": mtok,
-                }
-                if json_schema is not None:
-                    kwargs["response_format"] = {"type": "json_object"}
-                response = client.chat.completions.create(**kwargs)
-                raw_text = response.choices[0].message.content or ""
-                text = re.sub(r"<thought>[\s\S]*?</thought>", "", raw_text).strip()
-                usage = getattr(response, "usage", None)
-                pt = getattr(usage, "prompt_tokens", 0) or BudgetTracker.estimate_tokens(system_prompt + user_prompt)
-                ct = getattr(usage, "completion_tokens", 0) or BudgetTracker.estimate_tokens(text)
-                self.budget.record(stage, pt, ct, time.monotonic() - t0, estimated=(usage is None))
-                return text
-            except Exception as e:
-                err_s = str(e)
-                logger.warning(f"LLM attempt {attempt + 1}/{self.max_retries} failed: {err_s}")
-                if attempt == self.max_retries - 1 or "GenerateRequestsPerDay" in err_s:
-                    raise RuntimeError(f"LLM call failed after {self.max_retries} retries: {err_s}") from e
-                if ("429" in err_s or "rate" in err_s.lower()) and not os.getenv("PYTEST_CURRENT_TEST"):
+        pool = self._endpoint_pool()
+        last_err: Exception | None = None
+        for round_idx in range(self.max_retries):
+            for offset in range(len(pool)):
+                idx = (self._active_ep_idx + offset) % len(pool)
+                ep = pool[idx]
+                call_model = self._select_model_for_endpoint(ep, mdl, stage)
+                try:
+                    client = self._get_client_for(ep)
+                    kwargs: dict[str, Any] = {
+                        "model": call_model,
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        "temperature": temp,
+                        "max_tokens": min(mtok, 900) if ("groq.com" in ep.get("base_url", "") and "qwen" in call_model) else mtok,
+                    }
+                    if json_schema is not None:
+                        kwargs["response_format"] = {"type": "json_object"}
+                    response = client.chat.completions.create(**kwargs)
+                    raw_text = response.choices[0].message.content or ""
+                    text = re.sub(r"<thought>[\s\S]*?</thought>", "", raw_text).strip()
+                    usage = getattr(response, "usage", None)
+                    pt = getattr(usage, "prompt_tokens", 0) or BudgetTracker.estimate_tokens(system_prompt + user_prompt)
+                    ct = getattr(usage, "completion_tokens", 0) or BudgetTracker.estimate_tokens(text)
+                    self.budget.record(stage, pt, ct, time.monotonic() - t0, estimated=(usage is None))
+                    self._active_ep_idx = idx
+                    return text
+                except Exception as e:
+                    last_err = e
+                    err_s = str(e)
+                    ep_name = ep.get("name", f"ep_{idx}")
+                    logger.warning(f"LLM endpoint '{ep_name}' failed (round {round_idx + 1}/{self.max_retries}): {err_s}")
+                    self.failover_events.append({"endpoint": ep_name, "stage": stage, "error": err_s[:200]})
+            if round_idx < self.max_retries - 1 and last_err is not None:
+                err_s = str(last_err)
+                if ("429" in err_s or "rate" in err_s.lower()) and "GenerateRequestsPerDay" not in err_s and not os.getenv("PYTEST_CURRENT_TEST"):
                     m_delay = re.search(r"retry\s*(?:in|delay['\":\s]+)\s*(\d+(?:\.\d+)?)\s*s", err_s, re.I)
                     wait_s = min(float(m_delay.group(1)) + 1.5, 65.0) if m_delay else 15.0
-                    logger.info(f"Rate limit hit; backing off {wait_s:.1f}s before retry.")
                     time.sleep(wait_s)
-        return ""
+        raise RuntimeError(f"LLM call failed after {self.max_retries} retries across {len(pool)} endpoint(s): {last_err}") from last_err
 
     def _call_ollama(
         self,
@@ -236,7 +276,7 @@ class LLMProvider:
                 logger.warning(f"Ollama attempt {attempt + 1}/{self.max_retries} failed: {e}")
                 if attempt == self.max_retries - 1:
                     raise RuntimeError(f"Ollama call failed after {self.max_retries} retries: {e}") from e
-        return "", 0, 0
+        raise RuntimeError("Ollama call failed: max_retries exhausted")
 
     def complete_json(
         self,
@@ -289,9 +329,7 @@ class LLMProvider:
         """Parse JSON from LLM output with bounded repair."""
         text = raw.strip()
         if text.startswith("```"):
-            lines = text.split("\n")
-            if lines[0].startswith("```"):
-                lines = lines[1:]
+            lines = text.split("\n")[1:]
             if lines and lines[-1].strip() == "```":
                 lines = lines[:-1]
             text = "\n".join(lines).strip()

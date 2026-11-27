@@ -1,0 +1,68 @@
+{
+  "iteration": 0,
+  "total_cases": 25,
+  "total_passed": 16,
+  "total_failed": 9,
+  "overall_score": 0.64,
+  "answerable_fact_coverage": 0.5789,
+  "grounding_rate": 0.92,
+  "citation_validity": 0.92,
+  "correct_refusal_rate": 0.8333,
+  "wrongful_refusal_rate": 0.0,
+  "tool_selection_precision": 1.0,
+  "tool_accuracy": 0.5,
+  "output_contract_validity": 1.0,
+  "hallucination_rate": 0.08,
+  "category_metrics": [
+    {
+      "category": "answerable",
+      "total": 12,
+      "passed": 7,
+      "failed": 5,
+      "rate": 0.5833333333333334,
+      "is_deterministic": true
+    },
+    {
+      "category": "multi_document",
+      "total": 3,
+      "passed": 2,
+      "failed": 1,
+      "rate": 0.6666666666666666,
+      "is_deterministic": true
+    },
+    {
+      "category": "tool_required",
+      "total": 2,
+      "passed": 1,
+      "failed": 1,
+      "rate": 0.5,
+      "is_deterministic": true
+    },
+    {
+      "category": "ambiguous",
+      "total": 2,
+      "passed": 1,
+      "failed": 1,
+      "rate": 0.5,
+      "is_deterministic": true
+    },
+    {
+      "category": "out_of_scope",
+      "total": 3,
+      "passed": 2,
+      "failed": 1,
+      "rate": 0.6666666666666666,
+      "is_deterministic": true
+    },
+    {
+      "category": "missing_evidence",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "rate": 1.0,
+      "is_deterministic": true
+    }
+  ],
+  "meets_thresholds": false,
+  "scored_at": "2026-11-27T21:27:48.486165Z"
+}

@@ -1,6 +1,6 @@
 {
-  "report_id": "report_6d0e5bdb20d0",
-  "run_id": "run_1cbac3a4c964",
+  "report_id": "report_fa5fb2c52c59",
+  "run_id": "run_3c694816adfe",
   "agent_name": "IT helpdesk assistant (new engineers)",
   "agent_version": 2,
   "final_status": "pass_with_limitations",
@@ -10,15 +10,15 @@
   "unsupported_requirements": [
     "mfa setup: No supporting chunks found for 'mfa setup' [moved to must_refuse]"
   ],
-  "eval_set_id": "evalset_1019fadd59b9",
-  "eval_set_hash": "905a4d8853279dac5752079e9c2268c1bca1fc33f3b00f7b00abf208ec6d2f93",
+  "eval_set_id": "evalset_84cdfb9c2c96",
+  "eval_set_hash": "726bfbc90c71a926ada0576c1af215f8fcdf767e2f04b9b92580e1e995c976f2",
   "total_cases": 20,
   "rejected_eval_candidates": 9,
   "category_counts": {
-    "ambiguous": 2,
-    "out_of_scope": 5,
     "multi_document": 2,
     "answerable": 6,
+    "ambiguous": 2,
+    "out_of_scope": 5,
     "missing_evidence": 5
   },
   "baseline_scorecard": {
@@ -79,7 +79,7 @@
       }
     ],
     "meets_thresholds": false,
-    "scored_at": "2026-11-27T18:13:39.974293Z"
+    "scored_at": "2026-11-27T21:42:42.591326Z"
   },
   "iteration_scorecards": [
     {
@@ -140,7 +140,7 @@
         }
       ],
       "meets_thresholds": true,
-      "scored_at": "2026-11-27T18:13:39.988558Z"
+      "scored_at": "2026-11-27T21:42:42.605840Z"
     }
   ],
   "final_scorecard": {
@@ -201,7 +201,7 @@
       }
     ],
     "meets_thresholds": true,
-    "scored_at": "2026-11-27T18:13:39.988558Z"
+    "scored_at": "2026-11-27T21:42:42.605840Z"
   },
   "iterations": [
     {
@@ -216,10 +216,10 @@
         "category_targeted": "retrieval_miss",
         "cases_affected": 2
       },
-      "unified_diff": "--- v1\n+++ v2\n@@ -85,11 +85,11 @@\n - doc_it_onboarding_guide_c576ae5a\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools: []\n rejected_tools:\n@@ -119,7 +119,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_48a2b0710e34\n created_at: '2026-11-27T18:13:39.947748Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
+      "unified_diff": "--- v1\n+++ v2\n@@ -85,11 +85,11 @@\n - doc_it_onboarding_guide_c576ae5a\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools: []\n rejected_tools:\n@@ -119,7 +119,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_2d5ec09abc67\n created_at: '2026-11-27T21:42:42.563529Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
       "addressed_case_ids": [
-        "eval_4abd5dfc5331",
-        "eval_76e85dc809ad"
+        "eval_bae461ac9130",
+        "eval_f00942e41f59"
       ],
       "fields_changed": [
         "retrieval.top_k",
@@ -285,7 +285,7 @@
           }
         ],
         "meets_thresholds": false,
-        "scored_at": "2026-11-27T18:13:39.974293Z"
+        "scored_at": "2026-11-27T21:42:42.591326Z"
       },
       "scorecard_after": {
         "iteration": 1,
@@ -345,7 +345,7 @@
           }
         ],
         "meets_thresholds": true,
-        "scored_at": "2026-11-27T18:13:39.988558Z"
+        "scored_at": "2026-11-27T21:42:42.605840Z"
       },
       "accepted": true,
       "rolled_back": false,
@@ -362,7 +362,6 @@
   "failure_explanations": "All frozen evaluation cases passed; small-sample limitations still apply.",
   "known_limitations": [
     "Evaluation sample size is 20 cases — interpret percentage confidence conservatively.",
-    "Judge independence is LOW (same model/offline harness) — Tier-1 deterministic checks are authoritative.",
     "Executed in deterministic offline mode (no external LLM endpoint configured); extractive synthesis used."
   ],
   "tool_ledger": [
@@ -379,7 +378,7 @@
     {
       "tool_id": "public_http_get",
       "status": "EXCLUDED",
-      "reason": "Weather/external HTTP topic was flagged as out-of-scope or unsupported"
+      "reason": "Brief does not require external HTTP API or weather lookups"
     },
     {
       "tool_id": "current_date",
@@ -444,20 +443,20 @@
     "total_prompt_tokens": 0,
     "total_completion_tokens": 0,
     "total_tokens": 0,
-    "total_elapsed_seconds": 3.35,
+    "total_elapsed_seconds": 0.069,
     "total_calls": 0,
     "early_stopped": false,
     "early_stop_reason": null,
     "stages": [],
-    "recorded_at": "2026-11-27T18:13:39.996793Z"
+    "recorded_at": "2026-11-27T21:42:42.614364Z"
   },
   "checkpoint_mode": "auto_unattended",
   "execution_mode": "deterministic_offline_fallback",
   "model_provider": "offline",
-  "agent_model": "gpt-4o-mini",
-  "judge_model": "gpt-4o-mini",
-  "judge_independent": false,
+  "agent_model": "gemini-flash-lite-latest",
+  "judge_model": "gemini-3.1-flash-lite-preview",
+  "judge_independent": true,
   "retrieval_method": "hybrid",
   "tool_ids": [],
-  "created_at": "2026-11-27T18:13:39.996898Z"
+  "created_at": "2026-11-27T21:42:42.614475Z"
 }

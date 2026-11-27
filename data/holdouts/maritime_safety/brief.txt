@@ -1,0 +1,2 @@
+Create a Maritime Hazardous Cargo & Cold-Chain Operations Assistant for deck officers that answers IMDG hazardous stowage segregation rules, cold-chain temperature alarm escalation procedures, includes current date checklist verification, and handles port tugboat tariff scheduling requests.
+

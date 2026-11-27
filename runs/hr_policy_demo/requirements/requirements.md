@@ -1,9 +1,9 @@
 # Requirements Document: I need an assistant that answers HR policy questions for shore staff across our leave, travel reimbursement, and remote-work handbooks, and flags when a request requires HR escalation. Also tell staff their current remaining PTO balance and local office weather.
 
-**ID:** reqs_5743b60d1ebb
+**ID:** reqs_4e9aebedd1dd
 **Version:** 1
 **Status:** auto_approved
-**Created:** 2026-11-27T18:13:33.088777+00:00
+**Created:** 2026-11-27T21:42:42.096696+00:00
 
 ## Purpose
 I need an assistant that answers HR policy questions for shore staff across our leave, travel reimbursement, and remote-work handbooks, and flags when a request requires HR escalation. Also tell staff their current remaining PTO balance and local office weather.
@@ -44,44 +44,44 @@ I need an assistant that answers HR policy questions for shore staff across our 
 
 ## Requirements
 
-### req_ea2a6fa56b27: Answer questions about leave
+### req_e359492f863c: Answer questions about leave
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_692d49363fb3: Answer questions about travel reimbursement
+### req_47dbfece1cc0: Answer questions about travel reimbursement
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_51ddfd624c89: Answer questions about remote-work
+### req_e81ba94dbb91: Answer questions about remote-work
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_953104ca7a3b: Answer questions about flags when a request requires hr escalation
+### req_9a71527e171b: Answer questions about flags when a request requires hr escalation
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_d26a441d5d42: Answer questions about current remaining pto balance
+### req_45faa651adac: Answer questions about current remaining pto balance
 - Category: must_refuse
 - Priority: high
 - Support: ❌ unsupported
 - Gaps: Requires live external/HRIS database not present in document folder (current remaining pto balance)
 
-### req_1cc843a9bcec: Answer questions about office weather
+### req_12ce9d920bb7: Answer questions about office weather
 - Category: must_refuse
 - Priority: high
 - Support: ❌ unsupported
 - Gaps: Outside domain corpus scope — no meteorological records in documents
 
-### req_8c85096f2ec8: Refuse questions about claims or topics not supported by the supplied documents
+### req_e97c09bf6970: Refuse questions about claims or topics not supported by the supplied documents
 - Category: must_refuse
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_d673cd115345: External weather lookup (subject to groundability/scope check)
+### req_b891e409386a: External weather lookup (subject to groundability/scope check)
 - Category: tool_requirement
 - Priority: low
 - Support: ➖ not_applicable

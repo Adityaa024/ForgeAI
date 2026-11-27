@@ -13,7 +13,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_01b1c0b94877",
+          "chunk_id": "chk_f5dde3255f75",
           "document_id": "doc_approved_hardware_588820d2",
           "page": null,
           "row": 1,
@@ -21,7 +21,7 @@
           "content_preview": "sku: HW-101 | device_name: ProBook 16 Dev Edition | category: Laptop | cost_usd: 2200 | lead_days: 5"
         },
         {
-          "chunk_id": "chk_9898b2d531c4",
+          "chunk_id": "chk_6edbb69f2d7d",
           "document_id": "doc_it_onboarding_guide_c576ae5a",
           "page": null,
           "row": null,
@@ -49,7 +49,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_753bf87c6ddc",
+          "chunk_id": "chk_c51360869a3b",
           "document_id": "doc_it_onboarding_guide_c576ae5a",
           "page": null,
           "row": null,
@@ -57,7 +57,7 @@
           "content_preview": "Hardware FIDO2 security keys are mandatory for production SSH and VPN access within 48 hours of onboarding."
         },
         {
-          "chunk_id": "chk_a6be4b0aafe6",
+          "chunk_id": "chk_25cc8a189ca5",
           "document_id": "doc_approved_hardware_588820d2",
           "page": null,
           "row": 0,
@@ -65,7 +65,7 @@
           "content_preview": "CSV File approved_hardware.csv Headers: sku, device_name, category, cost_usd, lead_days"
         },
         {
-          "chunk_id": "chk_2ea948e95ce3",
+          "chunk_id": "chk_a7edc3fc6ff2",
           "document_id": "doc_approved_hardware_588820d2",
           "page": null,
           "row": 3,
@@ -73,7 +73,7 @@
           "content_preview": "sku: HW-103 | device_name: UltraSharp 27 4K | category: Monitor | cost_usd: 380 | lead_days: 4"
         },
         {
-          "chunk_id": "chk_01b1c0b94877",
+          "chunk_id": "chk_f5dde3255f75",
           "document_id": "doc_approved_hardware_588820d2",
           "page": null,
           "row": 1,
@@ -81,7 +81,7 @@
           "content_preview": "sku: HW-101 | device_name: ProBook 16 Dev Edition | category: Laptop | cost_usd: 2200 | lead_days: 5"
         },
         {
-          "chunk_id": "chk_976a3d22bd8b",
+          "chunk_id": "chk_70ff95b56d09",
           "document_id": "doc_approved_hardware_588820d2",
           "page": null,
           "row": 2,

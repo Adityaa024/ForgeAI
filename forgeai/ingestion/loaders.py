@@ -66,12 +66,10 @@ def _sanitize_content(text: str) -> str:
 def _read_text_with_fallback(path: Path) -> str:
     """Read text file with UTF-8-SIG first, falling back to Latin-1."""
     raw_bytes = path.read_bytes()
-    for enc in ("utf-8-sig", "utf-8", "latin-1"):
-        try:
-            return raw_bytes.decode(enc)
-        except UnicodeDecodeError:
-            continue
-    return raw_bytes.decode("utf-8", errors="replace")
+    try:
+        return raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw_bytes.decode("latin-1", errors="replace")
 
 
 def _split_into_sections(content: str, doc_type: DocumentType) -> list[tuple[str, str]]:

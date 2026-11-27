@@ -346,6 +346,9 @@ class AgentRunner:
             )
             contract.used_tools = used_tools  # Deterministic truth override
             contract.tool_trace = tool_traces
+            if contract.status == "REFUSED":
+                contract.abstained = True
+            contract.citations = [c for c in contract.citations if isinstance(c, dict) and c.get("document_id")]
             if not contract.citations and not contract.abstained:
                 contract.citations = citations
             out = contract.model_dump()

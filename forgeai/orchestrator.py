@@ -72,6 +72,7 @@ def run_factory(
         timeout=config.llm.timeout,
         is_thinking_model=config.llm.is_thinking_model,
         budget=budget,
+        fallback_endpoints=config.llm.fallback_endpoints,
     )
     exec_mode = llm.resolve_mode()
     mode_label = "live_llm_" + exec_mode if llm.is_live else "deterministic_offline_fallback"
@@ -268,8 +269,11 @@ def run_factory(
             early_stop_reason = budget_reason
             break
 
-        if iteration >= max_iterations or scorecard.meets_thresholds:
+        if scorecard.meets_thresholds:
             break
+
+        if iteration >= max_iterations:
+            continue
 
         if not optimizer.should_continue(iteration, scorecard):
             break

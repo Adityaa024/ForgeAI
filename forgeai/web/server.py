@@ -84,6 +84,10 @@ class StartRunRequest(BaseModel):
 class CheckpointActionRequest(BaseModel):
     action: str = Field(default="approve", pattern="^(approve|edit|abort)$")
     tone: Optional[str] = None
+    scope: Optional[str] = None
+    audience: Optional[str] = None
+    must_answer_topics: Optional[list[str]] = None
+    clarifying_answers: dict[str, str] = Field(default_factory=dict)
     add_must_refuse: list[str] = Field(default_factory=list)
 
 
@@ -143,6 +147,17 @@ def list_demos() -> list[dict[str, Any]]:
     return demos
 
 
+_ALLOWED_UPLOAD_EXTS = {".pdf", ".csv", ".txt", ".md", ".markdown"}
+_MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+_DOWNLOADABLE_ARTIFACTS: dict[str, tuple[str, str]] = {
+    "agent_definition.json": ("agent/agent_definition.json", "application/json"),
+    "requirements.json": ("requirements/requirements.json", "application/json"),
+    "eval_dataset.json": ("evaluation/eval_dataset.json", "application/json"),
+    "scorecard.json": ("report/scorecard.json", "application/json"),
+    "final_report.md": ("report/final_report.md", "text/markdown"),
+}
+
+
 @app.post("/api/uploads")
 async def upload_corpus(files: list[UploadFile] = File(...)) -> dict[str, Any]:
     """Upload custom documents for an unseen-brief run inside Foundry Workbench."""
@@ -151,13 +166,19 @@ async def upload_corpus(files: list[UploadFile] = File(...)) -> dict[str, Any]:
     target_dir.mkdir(parents=True, exist_ok=True)
     saved = []
     for f in files:
-        safe_name = Path(f.filename or "doc.txt").name
+        raw_name = Path((f.filename or "doc.txt").replace("\\", "/")).name
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_name)
         if not safe_name or safe_name.startswith("."):
             continue
+        ext = Path(safe_name).suffix.lower()
+        if ext not in _ALLOWED_UPLOAD_EXTS:
+            raise HTTPException(status_code=400, detail=f"Unsupported file type '{ext}' for '{safe_name}'. Allowed: PDF, CSV, TXT, MD.")
         dest = (target_dir / safe_name).resolve()
         if not dest.is_relative_to(target_dir.resolve()):
             raise HTTPException(status_code=400, detail="Invalid filename")
         data = await f.read()
+        if len(data) == 0 or len(data) > _MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=400, detail=f"File '{safe_name}' is empty or exceeds 10 MB limit ({len(data)} bytes).")
         dest.write_bytes(data)
         saved.append(safe_name)
     if not saved:
@@ -234,15 +255,15 @@ def start_run(req: StartRunRequest) -> dict[str, Any]:
     slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", (req.run_name or req.source_preset or "run")).strip("_")[:30]
     run_id = f"{slug}_{uuid.uuid4().hex[:6]}"
     run_dir = _safe_run_dir(run_id)
-    run_dir.mkdir(parents=True, exist_ok=True)
 
-    # Resolve documents source
+    # Resolve documents source before creating any run directory
     if req.source_preset.startswith("upload_"):
         docs_dir = (BASE_DIR / ".tmp" / "uploads" / req.source_preset).resolve()
     else:
         docs_dir = (DEMOS_DIR / req.source_preset / "source").resolve()
     if not docs_dir.exists():
         raise HTTPException(status_code=400, detail=f"Document folder not found for preset '{req.source_preset}'")
+    run_dir.mkdir(parents=True, exist_ok=True)
 
     brief_path = run_dir / "brief_input.txt"
     brief_path.write_text(req.brief_text, encoding="utf-8")
@@ -384,3 +405,17 @@ def get_baseline_comparison() -> dict[str, Any]:
     comp_json = _read_json(base_dir / "baseline_comparison.json")
     comp_md = (base_dir / "baseline_comparison.md").read_text(encoding="utf-8") if (base_dir / "baseline_comparison.md").exists() else ""
     return {"comparison": comp_json, "markdown": comp_md}
+
+
+@app.get("/api/runs/{run_id}/download/{artifact_name}")
+def download_artifact(run_id: str, artifact_name: str) -> FileResponse:
+    """Securely download a whitelisted run artifact."""
+    run_dir = _safe_run_dir(run_id)
+    spec = _DOWNLOADABLE_ARTIFACTS.get(artifact_name)
+    if not spec:
+        raise HTTPException(status_code=404, detail=f"Artifact '{artifact_name}' not downloadable")
+    rel_path, media_type = spec
+    target = (run_dir / rel_path).resolve()
+    if not target.exists():
+        raise HTTPException(status_code=404, detail=f"Artifact '{artifact_name}' missing for run '{run_id}'")
+    return FileResponse(path=target, media_type=media_type, filename=artifact_name)

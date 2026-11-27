@@ -1,9 +1,9 @@
 # Requirements Document: I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.
 
-**ID:** reqs_17085a45bca9
+**ID:** reqs_f12a1e302b5b
 **Version:** 1
 **Status:** auto_approved
-**Created:** 2026-11-27T18:13:36.510347+00:00
+**Created:** 2026-11-27T21:42:42.274512+00:00
 
 ## Purpose
 I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.
@@ -43,53 +43,53 @@ I need a procurement assistant for vessel superintendents to look up spare parts
 
 ## Requirements
 
-### req_2e695b7b9c93: Answer questions about spare parts
+### req_618efc27aea9: Answer questions about spare parts
 - Category: must_answer
 - Priority: high
 - Support: ⚠️ partially_supported
 - Gaps: Partial match (score=0.28, token_ratio=0.50)
 
-### req_9d28a1ba32d9: Answer questions about unit prices
+### req_516fa2ed07df: Answer questions about unit prices
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_870e288efeb3: Answer questions about minimum order quantities
+### req_672038233dbf: Answer questions about minimum order quantities
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_1daaa284d5cd: Answer questions about lead times
+### req_114360bc885f: Answer questions about lead times
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_ecbbe6c2950a: Refuse questions about live customs tariffs
+### req_f925a00f37fe: Refuse questions about live customs tariffs
 - Category: must_refuse
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_a769a45cbe80: Refuse questions about live stock levels
+### req_457802932f72: Refuse questions about live stock levels
 - Category: must_refuse
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_5e1c536b032f: Refuse questions about compatibility guarantees
+### req_456d3fd93f04: Refuse questions about compatibility guarantees
 - Category: must_refuse
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_03530f9c5bf4: Structured CSV catalogue lookup
+### req_6a38a2975a04: Structured CSV catalogue lookup
 - Category: tool_requirement
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_306b4f45f498: Arithmetic calculation for totals/discounts
+### req_9515e0a11bcc: Arithmetic calculation for totals/discounts
 - Category: tool_requirement
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_b78dfe39d0fc: Current date verification for contract/policy validity
+### req_aa02b8703048: Current date verification for contract/policy validity
 - Category: tool_requirement
 - Priority: medium
 - Support: ➖ not_applicable

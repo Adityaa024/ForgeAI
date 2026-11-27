@@ -5,10 +5,10 @@
   "total_prompt_tokens": 0,
   "total_completion_tokens": 0,
   "total_tokens": 0,
-  "total_elapsed_seconds": 3.35,
+  "total_elapsed_seconds": 0.069,
   "total_calls": 0,
   "early_stopped": false,
   "early_stop_reason": null,
   "stages": [],
-  "recorded_at": "2026-11-27T18:13:39.996545Z"
+  "recorded_at": "2026-11-27T21:42:42.614153Z"
 }

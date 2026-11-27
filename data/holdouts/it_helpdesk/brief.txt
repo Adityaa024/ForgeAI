@@ -1,0 +1,2 @@
+I need an internal IT Helpdesk Knowledge Assistant for remote employees that answers questions about VPN connectivity, multi-factor authentication resets, corporate laptop warranty terms, calculates device replacement costs from our hardware warranty CSV, and clearly handles requests to reimburse personal home fiber internet bills.
+

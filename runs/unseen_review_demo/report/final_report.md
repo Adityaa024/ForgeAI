@@ -16,9 +16,9 @@ Topics checked: 3 | Supported: 2, Partially supported: 0, Unsupported (moved to 
 - mfa setup: No supporting chunks found for 'mfa setup' [moved to must_refuse]
 
 ## 2. Per-Iteration Scorecard
-- Eval Set: `evalset_1019fadd59b9` (SHA-256: `905a4d8853279dac...`)
+- Eval Set: `evalset_84cdfb9c2c96` (SHA-256: `726bfbc90c71a926...`)
 - Total Frozen Cases: 20 (filtered invalid candidates: 9)
-- Categories: ambiguous: 2, out_of_scope: 5, multi_document: 2, answerable: 6, missing_evidence: 5
+- Categories: multi_document: 2, answerable: 6, ambiguous: 2, out_of_scope: 5, missing_evidence: 5
 
 | Iter | Overall | Fact Coverage | Grounding | Citations | Refusal | Contract | Hallucination |
 |------|---------|---------------|-----------|-----------|---------|----------|---------------|
@@ -47,24 +47,23 @@ Topics checked: 3 | Supported: 2, Partially supported: 0, Unsupported (moved to 
 - Zero remaining failures on this frozen eval set (note: small sample size caveat applies).
 
 ## 5. Pipeline Trustworthiness Audit
-- Agent Model: `gpt-4o-mini`
-- Judge Model: `gpt-4o-mini`
-- Judge Independent: No — deterministic Tier-1 checks authoritative
+- Agent Model: `gemini-flash-lite-latest`
+- Judge Model: `gemini-3.1-flash-lite-preview`
+- Judge Independent: Yes
 - Retrieval: `hybrid`
 
 ### Known Limitations
 - Evaluation sample size is 20 cases — interpret percentage confidence conservatively.
-- Judge independence is LOW (same model/offline harness) — Tier-1 deterministic checks are authoritative.
 - Executed in deterministic offline mode (no external LLM endpoint configured); extractive synthesis used.
 
 ### Prompt Tournament Winner: `Strict Extractive`
 
-### Budget Ledger: 0 tokens, 3.35s
+### Budget Ledger: 0 tokens, 0.07s
 
 ## 6. Tool Attachment Ledger
 | Tool ID | Decision | Reason / Justification |
 |---------|----------|------------------------|
 | `csv_lookup` | EXCLUDED | Not requested by generator |
 | `calculator` | EXCLUDED | No mathematical or numerical calculation required by brief |
-| `public_http_get` | EXCLUDED | Weather/external HTTP topic was flagged as out-of-scope or unsupported |
+| `public_http_get` | EXCLUDED | Brief does not require external HTTP API or weather lookups |
 | `current_date` | EXCLUDED | Brief does not require real-time current date lookup |

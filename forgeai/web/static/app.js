@@ -132,6 +132,7 @@
     const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
     html.setAttribute("data-theme", next);
     themeBtn.textContent = next === "dark" ? "Theme: Dark" : "Theme: Light";
+    themeBtn.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
   });
 
   // Accessible Tabs + Arrow Navigation
@@ -165,6 +166,14 @@
         const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
         prev.focus();
         activateTab(prev);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        tabs[0].focus();
+        activateTab(tabs[0]);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        tabs[tabs.length - 1].focus();
+        activateTab(tabs[tabs.length - 1]);
       }
     });
   });
@@ -455,7 +464,11 @@
       box.appendChild(el("div", "help-text", it.diagnosis));
       box.appendChild(el("div", null, it.patch_description));
       if (it.unified_diff) {
-        box.appendChild(el("pre", "code-block", it.unified_diff));
+        const pre = el("pre", "code-block", it.unified_diff);
+        pre.tabIndex = 0;
+        pre.setAttribute("role", "region");
+        pre.setAttribute("aria-label", `Iteration ${it.iteration} patch unified diff`);
+        box.appendChild(pre);
       }
       list.appendChild(box);
     });
@@ -476,29 +489,40 @@
       if (filter === "failed" && passed) return;
 
       const tr = el("tr");
-      tr.appendChild(el("td", null, c.case_id));
-      tr.appendChild(el("td", null, c.category));
-      tr.appendChild(el("td", null, c.question));
-      tr.appendChild(el("td", null, jr.retrieval_hit === true ? "HIT" : (jr.retrieval_hit === false ? "MISS" : "-")));
-      const verdictTd = el("td");
-      verdictTd.appendChild(el("span", `badge ${passed ? "badge-pass" : "badge-fail"}`, passed ? "PASS" : "FAIL"));
-      tr.appendChild(verdictTd);
-      tr.appendChild(el("td", null, jr.failure_category || "-"));
-      const inspectTd = el("td");
+      const addCell = (label, text, child) => {
+        const td = el("td", null, child ? undefined : text);
+        td.setAttribute("data-label", label);
+        if (child) td.appendChild(child);
+        tr.appendChild(td);
+      };
+      addCell("Case ID", c.case_id);
+      addCell("Category", c.category);
+      addCell("Question", c.question);
+      addCell("Retrieval", jr.retrieval_hit === true ? "HIT" : (jr.retrieval_hit === false ? "MISS" : "-"));
+      addCell("Verdict", null, el("span", `badge ${passed ? "badge-pass" : "badge-fail"}`, passed ? "PASS" : "FAIL"));
+      addCell("Failure", jr.failure_category || "-");
       const inspectBtn = el("button", "btn btn-secondary btn-sm", "Inspect");
       inspectBtn.type = "button";
-      inspectBtn.addEventListener("click", () => showCaseDetail(c, jr));
-      inspectTd.appendChild(inspectBtn);
-      tr.appendChild(inspectTd);
+      inspectBtn.addEventListener("click", () => showCaseDetail(c, jr, inspectBtn));
+      addCell("Inspect", null, inspectBtn);
       tbody.appendChild(tr);
     });
   }
 
-  function showCaseDetail(c, jr) {
+  let lastInspectBtn = null;
+  function showCaseDetail(c, jr, triggerBtn) {
+    lastInspectBtn = triggerBtn || null;
     const drawer = document.getElementById("case-detail-drawer");
     clear(drawer);
     drawer.classList.remove("hidden");
-    drawer.appendChild(el("h3", null, `Case Autopsy: ${c.case_id} (${c.category})`));
+    const headRow = el("div", "item-box-head");
+    headRow.appendChild(el("h3", null, `Case Autopsy: ${c.case_id} (${c.category})`));
+    const closeBtn = el("button", "btn btn-secondary btn-sm", "Close Autopsy");
+    closeBtn.type = "button";
+    closeBtn.id = "close-autopsy-btn";
+    closeBtn.addEventListener("click", closeCaseDetail);
+    headRow.appendChild(closeBtn);
+    drawer.appendChild(headRow);
     drawer.appendChild(el("p", null, `Question: ${c.question}`));
     drawer.appendChild(el("p", "help-text", `Expected Facts: ${(c.expected_facts || []).join(" | ") || "N/A (Refusal case)"}`));
     drawer.appendChild(el("p", null, `Agent Answer: ${jr.agent_answer || "N/A"}`));
@@ -510,24 +534,60 @@
       );
     });
     drawer.appendChild(checksWrap);
+    closeBtn.focus();
   }
+
+  function closeCaseDetail() {
+    const drawer = document.getElementById("case-detail-drawer");
+    drawer.classList.add("hidden");
+    if (lastInspectBtn && typeof lastInspectBtn.focus === "function") lastInspectBtn.focus();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const drawer = document.getElementById("case-detail-drawer");
+      if (drawer && !drawer.classList.contains("hidden")) {
+        e.preventDefault();
+        closeCaseDetail();
+      }
+    }
+  });
 
   document.getElementById("case-filter-select").addEventListener("change", () => {
     if (state.currentRun) renderEvalCases(state.currentRun.eval_cases || [], state.currentRun.judge_results || []);
   });
 
-  // Upload unseen documents
+  // Upload unseen documents (with client + server extension & size guard)
+  const ALLOWED_EXTS = [".pdf", ".csv", ".txt", ".md", ".markdown"];
+  const MAX_FILE_BYTES = 10 * 1024 * 1024;
   document.getElementById("custom-files").addEventListener("change", async (e) => {
     const files = e.target.files;
+    const statusEl = document.getElementById("upload-status");
+    statusEl.classList.remove("error-text");
     if (!files || !files.length) return;
     const fd = new FormData();
-    for (const f of files) fd.append("files", f);
+    for (const f of files) {
+      const lower = (f.name || "").toLowerCase();
+      if (!ALLOWED_EXTS.some((ext) => lower.endsWith(ext))) {
+        statusEl.classList.add("error-text");
+        statusEl.textContent = `Rejected '${f.name}': only PDF, CSV, TXT, MD files are supported.`;
+        return;
+      }
+      if (f.size === 0 || f.size > MAX_FILE_BYTES) {
+        statusEl.classList.add("error-text");
+        statusEl.textContent = `Rejected '${f.name}': file is empty or exceeds 10 MB limit.`;
+        return;
+      }
+      fd.append("files", f);
+    }
+    statusEl.textContent = "Uploading corpus files...";
     try {
       const res = await api("/api/uploads", { method: "POST", body: fd });
       state.uploadedPreset = res.upload_id;
-      document.getElementById("upload-status").textContent = `Uploaded ${res.files.length} file(s): ${res.files.join(", ")}`;
+      statusEl.textContent = `Uploaded ${res.files.length} file(s): ${res.files.join(", ")}`;
     } catch (err) {
-      document.getElementById("upload-status").textContent = `Upload failed: ${err.message}`;
+      statusEl.classList.add("error-text");
+      statusEl.textContent = `Upload failed: ${err.message}`;
     }
   });
 
@@ -536,6 +596,7 @@
     e.preventDefault();
     const btn = document.getElementById("launch-btn");
     btn.disabled = true;
+    btn.textContent = "Building & Verifying...";
     setStatus("Starting factory pipeline...");
 
     const payload = {
@@ -559,11 +620,38 @@
     } catch (err) {
       setStatus(`Launch failed: ${err.message}`);
       btn.disabled = false;
+      btn.textContent = "Build & Verify Agent";
     }
   });
 
+  function populateCheckpointFields(reqs) {
+    document.getElementById("ckpt-scope").value = reqs.scope || "";
+    document.getElementById("ckpt-audience").value = reqs.audience || "";
+    document.getElementById("ckpt-must-answer").value = (reqs.must_answer_topics || []).join(", ");
+    document.getElementById("ckpt-tone").value = reqs.tone || "";
+    document.getElementById("ckpt-refuse").value = "";
+    const qList = document.getElementById("ckpt-questions-list");
+    clear(qList);
+    (reqs.clarifying_questions || []).forEach((q, idx) => {
+      const wrap = el("div", "field");
+      const qInputId = `ckpt-q-${idx}`;
+      const lbl = el("label", null, `Q${idx + 1}: ${q.question}`);
+      lbl.setAttribute("for", qInputId);
+      const inp = el("input");
+      inp.type = "text";
+      inp.id = qInputId;
+      inp.dataset.qid = q.question_id || `q_${idx}`;
+      inp.placeholder = q.assumption_if_unanswered ? `Default assumption: ${q.assumption_if_unanswered}` : "Provide clarification (optional)";
+      if (q.answer) inp.value = q.answer;
+      wrap.appendChild(lbl);
+      wrap.appendChild(inp);
+      qList.appendChild(wrap);
+    });
+  }
+
   function pollRun(runId) {
     if (state.pollTimer) clearInterval(state.pollTimer);
+    let ckptInitializedFor = null;
     state.pollTimer = setInterval(async () => {
       try {
         const st = await api(`/api/runs/${encodeURIComponent(runId)}/status`);
@@ -573,6 +661,11 @@
           const reqs = st.checkpoint_payload.requirements || {};
           document.getElementById("checkpoint-summary").textContent =
             `Must-Answer: ${(reqs.must_answer_topics || []).join(", ")} | Unsupported Flagged: ${(reqs.unsupported_requirements || []).length}`;
+          if (ckptInitializedFor !== runId) {
+            ckptInitializedFor = runId;
+            populateCheckpointFields(reqs);
+            document.getElementById("ckpt-tone").focus();
+          }
           state.pendingCheckpointRun = runId;
           setStatus(`Run '${runId}' paused at Human Checkpoint awaiting approval.`);
         } else {
@@ -582,9 +675,11 @@
         if (st.status && st.status !== "running" && st.status !== "in_progress") {
           clearInterval(state.pollTimer);
           state.pollTimer = null;
-          document.getElementById("launch-btn").disabled = false;
-          setStatus(`Run '${runId}' completed with status: ${st.status}`);
-          await loadRuns(runId);
+          const btn = document.getElementById("launch-btn");
+          await loadRuns(st.status === "failed" ? state.currentRunId : runId);
+          btn.disabled = false;
+          btn.textContent = "Build & Verify Agent";
+          setStatus(st.error ? `Run '${runId}' stopped (${st.status}): ${st.error}` : `Run '${runId}' completed with status: ${st.status}`);
         }
       } catch (_) {}
     }, 800);
@@ -594,12 +689,28 @@
     const runId = state.pendingCheckpointRun;
     if (!runId) return;
     const tone = document.getElementById("ckpt-tone").value.trim() || null;
+    const scope = document.getElementById("ckpt-scope").value.trim() || null;
+    const audience = document.getElementById("ckpt-audience").value.trim() || null;
+    const mustRaw = document.getElementById("ckpt-must-answer").value.trim();
+    const mustAnswerTopics = mustRaw ? mustRaw.split(",").map((s) => s.trim()).filter(Boolean) : null;
     const refuseRaw = document.getElementById("ckpt-refuse").value.trim();
     const addRefuse = refuseRaw ? refuseRaw.split(",").map((s) => s.trim()).filter(Boolean) : [];
+    const clarifyingAnswers = {};
+    document.querySelectorAll("#ckpt-questions-list input[data-qid]").forEach((inp) => {
+      if (inp.value.trim()) clarifyingAnswers[inp.dataset.qid] = inp.value.trim();
+    });
     await api(`/api/runs/${encodeURIComponent(runId)}/checkpoint`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, tone, add_must_refuse: addRefuse }),
+      body: JSON.stringify({
+        action,
+        tone,
+        scope,
+        audience,
+        must_answer_topics: mustAnswerTopics,
+        clarifying_answers: clarifyingAnswers,
+        add_must_refuse: addRefuse,
+      }),
     });
     document.getElementById("checkpoint-drawer").classList.add("hidden");
     setStatus(`Checkpoint '${action}' submitted for '${runId}'. Resuming pipeline...`);
@@ -625,9 +736,12 @@
     e.preventDefault();
     if (!state.currentRunId) return;
     const input = document.getElementById("chat-input");
+    const sendBtn = document.getElementById("chat-send-btn");
     const q = input.value.trim();
     if (!q) return;
     input.value = "";
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Sending...";
 
     const hist = document.getElementById("chat-history");
     const uMsg = el("div", "chat-msg user");
@@ -663,8 +777,32 @@
       hist.scrollTop = hist.scrollHeight;
     } catch (err) {
       hist.appendChild(el("div", "chat-msg agent", `Error: ${err.message}`));
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Send";
     }
   });
+
+  // Real artifact downloads
+  function wireDownload(btnId, artifactName) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      if (!state.currentRunId) return;
+      const a = document.createElement("a");
+      a.href = `/api/runs/${encodeURIComponent(state.currentRunId)}/download/${encodeURIComponent(artifactName)}`;
+      a.download = artifactName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setStatus(`Downloaded ${artifactName} for '${state.currentRunId}'.`);
+    });
+  }
+  wireDownload("dl-agent-btn", "agent_definition.json");
+  wireDownload("dl-reqs-btn", "requirements.json");
+  wireDownload("dl-evals-btn", "eval_dataset.json");
+  wireDownload("dl-scorecard-btn", "scorecard.json");
+  wireDownload("dl-report-btn", "final_report.md");
 
   // Regression Mode
   document.getElementById("run-regress-btn").addEventListener("click", async () => {

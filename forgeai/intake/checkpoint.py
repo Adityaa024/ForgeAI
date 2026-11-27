@@ -89,10 +89,18 @@ class HumanCheckpoint:
             updated.tone = str(edits["tone"])
         if edits.get("scope"):
             updated.scope = str(edits["scope"])
+        if edits.get("audience"):
+            updated.audience = str(edits["audience"])
         if edits.get("must_answer_topics") is not None:
             updated.must_answer_topics = list(edits["must_answer_topics"])
         if edits.get("must_refuse_topics") is not None:
             updated.must_refuse_topics = list(edits["must_refuse_topics"])
+        if edits.get("clarifying_answers"):
+            ans_map = edits["clarifying_answers"]
+            for q in updated.clarifying_questions:
+                if q.question_id in ans_map and str(ans_map[q.question_id]).strip():
+                    q.answer = str(ans_map[q.question_id]).strip()
+                    q.was_asked = True
         for extra in edits.get("add_must_refuse", []):
             if extra not in updated.must_refuse_topics:
                 updated.must_refuse_topics.append(extra)

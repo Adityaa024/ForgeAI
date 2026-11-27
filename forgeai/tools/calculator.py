@@ -50,9 +50,6 @@ class SafeEvaluator(ast.NodeVisitor):
             return node.value
         raise ValueError(f"Unsupported constant: {node.value}")
 
-    def visit_Num(self, node):
-        return float(node.n)
-
     def visit_BinOp(self, node):
         op_type = type(node.op)
         if op_type not in SAFE_OPS:
@@ -75,7 +72,6 @@ class SafeEvaluator(ast.NodeVisitor):
             if callable(func):
                 args = [self.visit(a) for a in node.args]
                 return float(func(*args))
-            return float(func)
         raise ValueError(f"Unknown function: {getattr(node.func, 'id', '?')}")
 
     def visit_Name(self, node):

@@ -19,9 +19,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
           python -m playwright install chromium
-      - name: Run full test suite with coverage gate
+          npm install --no-save --prefix .tmp/axe axe-core
+      - name: Run full test suite with 100% coverage gate
         run: |
-          pytest tests/ -v --cov=forgeai --cov-branch --cov-report=term-missing --cov-fail-under=92
+          pytest tests/ -v --cov=forgeai --cov-branch --cov-report=term-missing --cov-fail-under=100
+      - name: Run frontend, responsive, security & WCAG 2.2 AA browser suite
+        run: |
+          pytest tests/e2e/ -v
       - name: Validate committed demo artifacts
         run: |
           python -m forgeai.cli validate --run-dir runs/hr_policy_demo

@@ -223,11 +223,7 @@ class EvalGenerator:
                     sentence_pool.append((ch, s))
 
         answerable_target = min(12, max(8, needed))
-        for idx in range(offset, offset + len(sentence_pool) + 12):
-            if len(cases) >= answerable_target:
-                break
-            if not sentence_pool:
-                break
+        for idx in range(offset, offset + answerable_target):
             chunk, fact_sent = sentence_pool[idx % len(sentence_pool)]
             q = self._formulate_question_from_sentence(fact_sent, chunk, variant=idx)
             cases.append(EvalCase(
@@ -406,12 +402,13 @@ class EvalGenerator:
     def _formulate_question_from_sentence(sentence: str, chunk: Chunk, variant: int = 0) -> str:
         if chunk.metadata.get("source_type") == "csv" and chunk.metadata.get("row_data"):
             row = chunk.metadata["row_data"]
-            pid = row.get("part_id") or row.get("sku") or row.get("id") or ""
-            pname = row.get("part_name") or row.get("device_name") or row.get("name") or ""
+            id_col, name_col, _ = infer_csv_columns(row)
+            pid = str(row.get(id_col or "") or "").strip()
+            pname = str(row.get(name_col or "") or "").strip()
             if pid or pname:
                 templates = [
-                    f"What are the specifications and supplier details for {pid} {pname}?".strip(),
-                    f"Look up the cost, lead time, and category for {pid} {pname}?".strip(),
+                    f"What are all documented details, cost, and terms for {pid} {pname}?".strip(),
+                    f"Look up the full row specifications, pricing, and lead time for {pid} {pname}?".strip(),
                 ]
                 return templates[variant % len(templates)]
         phrase = EvalGenerator._top_phrase(sentence)

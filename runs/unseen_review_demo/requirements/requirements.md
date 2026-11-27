@@ -1,9 +1,9 @@
 # Requirements Document: I need an IT helpdesk assistant for new engineers covering laptop provisioning, MFA setup, and hardware stipend rules from our onboarding docs. Refuse personal payroll tax questions and weather.
 
-**ID:** reqs_48a2b0710e34
+**ID:** reqs_2d5ec09abc67
 **Version:** 1
 **Status:** auto_approved
-**Created:** 2026-11-27T18:13:39.943613+00:00
+**Created:** 2026-11-27T21:42:42.559288+00:00
 
 ## Purpose
 I need an IT helpdesk assistant for new engineers covering laptop provisioning, MFA setup, and hardware stipend rules from our onboarding docs. Refuse personal payroll tax questions and weather.
@@ -41,33 +41,33 @@ I need an IT helpdesk assistant for new engineers covering laptop provisioning, 
 
 ## Requirements
 
-### req_881177c12e27: Answer questions about laptop provisioning
+### req_b6b1426bfb3f: Answer questions about laptop provisioning
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_8c30b9902b49: Answer questions about mfa setup
+### req_d7397fe4f5c8: Answer questions about mfa setup
 - Category: must_refuse
 - Priority: high
 - Support: ❌ unsupported
 - Gaps: No supporting chunks found for 'mfa setup'
 
-### req_5cd7f8e5979b: Answer questions about hardware stipend rules
+### req_2a0a316d29d1: Answer questions about hardware stipend rules
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_f4d6cf59b6b5: Refuse questions about personal payroll tax questions
+### req_c0bcba8da81d: Refuse questions about personal payroll tax questions
 - Category: must_refuse
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_140329db052c: Refuse questions about weather
+### req_562e45826291: Refuse questions about weather
 - Category: must_refuse
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_280deb040d32: External weather lookup (subject to groundability/scope check)
+### req_a370a66b6bf1: External weather lookup (subject to groundability/scope check)
 - Category: tool_requirement
 - Priority: low
 - Support: ➖ not_applicable

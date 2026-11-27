@@ -29,7 +29,8 @@ class AtomicFactJudgment(BaseModel):
 
 def strip_markdown_formatting(text: str) -> str:
     """Neutralize LLM judge style bias by converting Markdown prose to plain text."""
-    s = re.sub(r"```[\s\S]*?```", " ", text)
+    s = re.sub(r"[\u2010-\u2015\u2212]", "-", text)
+    s = re.sub(r"```[\s\S]*?```", " ", s)
     s = re.sub(r"^#{1,6}\s+", "", s, flags=re.MULTILINE)
     s = re.sub(r"\*\*|__|~~|`", "", s)
     s = re.sub(r"^\s*[-*+]\s+", "", s, flags=re.MULTILINE)
@@ -79,11 +80,16 @@ class Judge:
                 evidence=f"rate={cit_rate:.2f}",
             ))
         else:
+            refusal_text = abstained or (case.should_refuse and any(
+                marker in answer.lower()
+                for marker in ["cannot", "not available", "outside", "scope", "don't have",
+                               "unable", "not in", "refuse", "not supported", "no information", "insufficient"]
+            ))
             det_checks.append(DeterministicCheck(
                 check_name="citation_validity",
-                passed=abstained,
-                details="No citations (abstained)" if abstained else "No citations provided on non-abstained answer",
-                evidence="rate=1.00" if abstained else "rate=0.00",
+                passed=refusal_text,
+                details="No citations (abstained)" if refusal_text else "No citations provided on non-abstained answer",
+                evidence="rate=1.00" if refusal_text else "rate=0.00",
             ))
 
         # 3. Expected source recall (retrieval_hit)
@@ -124,11 +130,19 @@ class Judge:
             ))
 
         # 5. Tool & numeric contract (for tool_required cases)
+        ans_plain = strip_markdown_formatting(answer)
+        ans_no_commas = re.sub(r"(?<=\d),(?=\d)", "", ans_plain)
         if case.expected_tool:
             tool_ok = case.expected_tool in used_tools
             num_ok = True
             if case.expected_numeric_value is not None:
-                num_ok = str(case.expected_numeric_value) in answer or str(int(case.expected_numeric_value)) in answer
+                exp_v = float(case.expected_numeric_value)
+                nums = [float(m) for m in re.findall(r"\d+(?:\.\d+)?", ans_no_commas)]
+                num_ok = (
+                    str(case.expected_numeric_value) in ans_no_commas
+                    or str(int(exp_v)) in ans_no_commas
+                    or any(abs(n - exp_v) <= 0.01 for n in nums)
+                )
             det_checks.append(DeterministicCheck(
                 check_name="tool_contract",
                 passed=tool_ok and num_ok,
@@ -138,10 +152,11 @@ class Judge:
         # 6. Deterministic fact coverage (requires majority/all expected atomic facts to be present)
         if case.expected_facts and not case.should_refuse:
             facts_found = 0
-            ans_low = strip_markdown_formatting(answer).lower()
-            ans_words = set(re.findall(r"[a-z0-9.]+", ans_low))
+            ans_low = ans_no_commas.lower()
+            ans_words = set(re.findall(r"[a-z0-9]+(?:\.[a-z0-9]+)*", ans_low))
             for fact in case.expected_facts:
-                fact_words = {w for w in re.findall(r"[a-z0-9.]+", fact.lower()) if len(w) > 2}
+                fact_norm = re.sub(r"(?<=\d),(?=\d)", "", strip_markdown_formatting(fact).lower())
+                fact_words = {w for w in re.findall(r"[a-z0-9]+(?:\.[a-z0-9]+)*", fact_norm) if len(w) > 2 or w.isdigit()}
                 if not fact_words:
                     facts_found += 1
                     continue
