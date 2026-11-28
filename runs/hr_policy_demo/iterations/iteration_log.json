@@ -11,10 +11,10 @@
       "category_targeted": "retrieval_miss",
       "cases_affected": 2
     },
-    "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_travel_expense_handbook_8f4432d4\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools: []\n rejected_tools:\n@@ -131,7 +131,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_4e9aebedd1dd\n created_at: '2026-11-27T21:42:42.109345Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: false\n   tool_gatekeeper:",
+    "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_travel_expense_handbook_8f4432d4\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools: []\n rejected_tools:\n@@ -131,7 +131,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_dd76b6e8a979\n created_at: '2026-11-28T07:15:06.726357Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: false\n   tool_gatekeeper:",
     "addressed_case_ids": [
-      "eval_3a81af49ea9b",
-      "eval_b69de7e77bfe"
+      "eval_ab8a49fc383e",
+      "eval_974dc05fad18"
     ],
     "fields_changed": [
       "retrieval.top_k",
@@ -80,7 +80,7 @@
         }
       ],
       "meets_thresholds": false,
-      "scored_at": "2026-11-27T21:42:42.151797Z"
+      "scored_at": "2026-11-28T07:15:06.811527Z"
     },
     "scorecard_after": {
       "iteration": 1,
@@ -140,7 +140,7 @@
         }
       ],
       "meets_thresholds": true,
-      "scored_at": "2026-11-27T21:42:42.173568Z"
+      "scored_at": "2026-11-28T07:15:06.847601Z"
     },
     "accepted": true,
     "rolled_back": false,

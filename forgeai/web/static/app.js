@@ -186,9 +186,64 @@
     } catch (err) {
       document.getElementById("health-text").textContent = `Offline (${err.message})`;
     }
+    await loadProviderHealth(false);
     await loadDemos();
     await loadRuns();
     await loadBaseline();
+  }
+
+  async function loadProviderHealth(recheck) {
+    const tbody = document.getElementById("provider-health-tbody");
+    if (!tbody) return;
+    try {
+      const snap = await api(`/api/providers/health${recheck ? "?recheck=true" : ""}`);
+      const modeBadge = document.getElementById("provider-mode-badge");
+      modeBadge.textContent = snap.is_live ? `LIVE (${snap.execution_mode})` : `OFFLINE (${snap.execution_mode})`;
+      modeBadge.className = `badge ${snap.is_live ? "badge-pass" : "badge-amber"}`;
+      document.getElementById("provider-fallback-badge").textContent = snap.active_fallback_provider
+        ? `Fallback: ${snap.active_fallback_provider}`
+        : "Primary Active";
+      document.getElementById("provider-pool-meta").textContent =
+        `Concurrency: ${snap.concurrency_limit} | Cache hits: ${snap.cache_hits} / ${(snap.cache_hits || 0) + (snap.cache_misses || 0)} lookups`;
+
+      clear(tbody);
+      const list = snap.providers || [];
+      if (!list.length) {
+        const tr = el("tr");
+        const td = el("td", null, "No live external credentials active (deterministic offline mode).");
+        td.colSpan = 9;
+        td.setAttribute("data-label", "Mode");
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      list.forEach((p) => {
+        const tr = el("tr");
+        const addCell = (lbl, txt, child) => {
+          const td = el("td", null, child ? undefined : txt);
+          td.setAttribute("data-label", lbl);
+          if (child) td.appendChild(child);
+          tr.appendChild(td);
+        };
+        const stCls = p.status === "Healthy" ? "badge-pass" : (p.status === "Unavailable" ? "badge-fail" : "badge-amber");
+        addCell("Provider", p.provider);
+        addCell("Alias", p.credential_alias);
+        addCell("Project/Org", p.project_alias);
+        addCell("Model", p.model);
+        addCell("Status", null, el("span", `badge ${stCls}`, p.status));
+        addCell("RPM", `${p.rpm_used}/${p.rpm_limit}`);
+        addCell("Tokens", `${p.total_tokens} (${p.quota_source})`);
+        addCell("RPD", `${p.rpd_used}/${p.rpd_limit}`);
+        const errTxt = p.last_error ? `${p.last_error_category || "err"}${p.retry_delay_s ? ` (${p.retry_delay_s}s)` : ""}` : "None";
+        addCell("Last Error", errTxt);
+        tbody.appendChild(tr);
+      });
+    } catch (_) {}
+  }
+
+  const recheckBtn = document.getElementById("recheck-providers-btn");
+  if (recheckBtn) {
+    recheckBtn.addEventListener("click", () => loadProviderHealth(true));
   }
 
   async function loadDemos() {
@@ -677,6 +732,7 @@
           state.pollTimer = null;
           const btn = document.getElementById("launch-btn");
           await loadRuns(st.status === "failed" ? state.currentRunId : runId);
+          await loadProviderHealth(false);
           btn.disabled = false;
           btn.textContent = "Build & Verify Agent";
           setStatus(st.error ? `Run '${runId}' stopped (${st.status}): ${st.error}` : `Run '${runId}' completed with status: ${st.status}`);

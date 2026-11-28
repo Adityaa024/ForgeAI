@@ -23,8 +23,8 @@
 **Status:** supported
 **Supporting facts:**
 - OceanShore Travel & Expense Reimbursement
-- All business travel must be pre-approved by the employee's line manager at least 7 days prior to
 - Confirmed hybrid employees receive a one-time $500 ergonomic equipment reimbursement during
+- calendar year and must also satisfy dual VP + HR Compliance sign-off when paired with travel under
 
 ### remote-work
 **Status:** supported
@@ -36,9 +36,9 @@
 ### flags when a request requires hr escalation
 **Status:** supported
 **Supporting facts:**
-- HR Escalation Rule: Any single hotel charge exceeding the regional cap by more than 20% requires
 - HR Escalation Rule: Requests for unpaid sabbatical exceeding 30 days, disputed medical certificates,
-- post-trip VP justification and HR Finance escalation.
+- HR Escalation Rule: Any single hotel charge exceeding the regional cap by more than 20% requires
+- or accommodation exceptions must be escalated directly to hr-escalations@oceanshore.example.com.
 
 ### current remaining pto balance
 **Status:** unsupported

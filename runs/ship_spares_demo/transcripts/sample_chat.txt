@@ -1,7 +1,7 @@
 # Sample Chat Transcript — Procurement assistant (vessel superintendents)
 
 User: According to the source documents, what is specified regarding Nordic Marine OceanPure Supplier?
-Agent [ANSWERED]: Nordic Marine & OceanPure Supplier Terms (SUP-A [doc_nordic_marine_terms_15f9198b p.1] part_id: SP-1001 | part_name: Marine Fuel Filter Element | category: Filters | manufacturer: OceanPure Industries | specification: 10 micron / DN50 / 316SS housing / max flow 200 L/min | unit_price_usd: 185.00 | supplier_id: SUP-A | lead_time_days: 14 | min_order_qty: 2 | status: active [doc_parts_catalogue_3ef634ae row 1] Supplier Coverage & Contact Channels [doc_nordic_marine_terms_15f9198b p.1] SUP-A (Ocean
+Agent [ANSWERED]: Nordic Marine & OceanPure Supplier Terms (SUP-A [doc_nordic_marine_terms_15f9198b p.1] part_id: SP-1001 | part_name: Marine Fuel Filter Element | category: Filters | manufacturer: OceanPure Industries | specification: 10 micron / DN50 / 316SS housing / max flow 200 L/min | unit_price_usd: 185.00 | supplier_id: SUP-A | lead_time_days: 14 | min_order_qty: 2 | status: active [doc_parts_catalogue_3ef634ae row 1] part_id: SP-1012 | part_name: Oily Water Separator Element | category: Environmental | m
 Tools Used: [] | Citations: 3
 
 User: Comparing our documents, what are the rules or details for Nordic Marine OceanPure Supplier and Historical Addendum Notice Superseded?

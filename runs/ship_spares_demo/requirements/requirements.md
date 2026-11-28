@@ -1,9 +1,9 @@
 # Requirements Document: I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.
 
-**ID:** reqs_f12a1e302b5b
+**ID:** reqs_6a22248de463
 **Version:** 1
 **Status:** auto_approved
-**Created:** 2026-11-27T21:42:42.274512+00:00
+**Created:** 2026-11-28T07:15:06.966427+00:00
 
 ## Purpose
 I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.
@@ -33,9 +33,6 @@ I need a procurement assistant for vessel superintendents to look up spare parts
 - live stock levels
 - compatibility guarantees
 
-## ⚠️ Unsupported Requirements (Flagged)
-- ❌ spare parts: Partial match (score=0.28, token_ratio=0.50)
-
 ## Assumptions
 - Conservative unattended defaults applied for unanswered clarifications
 - All answers must be strictly grounded in the ingested document folder
@@ -43,53 +40,52 @@ I need a procurement assistant for vessel superintendents to look up spare parts
 
 ## Requirements
 
-### req_618efc27aea9: Answer questions about spare parts
-- Category: must_answer
-- Priority: high
-- Support: ⚠️ partially_supported
-- Gaps: Partial match (score=0.28, token_ratio=0.50)
-
-### req_516fa2ed07df: Answer questions about unit prices
+### req_37cf6b05ddc8: Answer questions about spare parts
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_672038233dbf: Answer questions about minimum order quantities
+### req_bda95152edd7: Answer questions about unit prices
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_114360bc885f: Answer questions about lead times
+### req_73a6e3b91024: Answer questions about minimum order quantities
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_f925a00f37fe: Refuse questions about live customs tariffs
+### req_698b6faba377: Answer questions about lead times
+- Category: must_answer
+- Priority: high
+- Support: ✅ supported
+
+### req_889c6da4d4e2: Refuse questions about live customs tariffs
 - Category: must_refuse
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_457802932f72: Refuse questions about live stock levels
+### req_9f4cb4364d16: Refuse questions about live stock levels
 - Category: must_refuse
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_456d3fd93f04: Refuse questions about compatibility guarantees
+### req_bc86cd3b4b86: Refuse questions about compatibility guarantees
 - Category: must_refuse
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_6a38a2975a04: Structured CSV catalogue lookup
+### req_3bd64f7f82cf: Structured CSV catalogue lookup
 - Category: tool_requirement
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_9515e0a11bcc: Arithmetic calculation for totals/discounts
+### req_41deee3c8610: Arithmetic calculation for totals/discounts
 - Category: tool_requirement
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_aa02b8703048: Current date verification for contract/policy validity
+### req_8c6526c5b60a: Current date verification for contract/policy validity
 - Category: tool_requirement
 - Priority: medium
 - Support: ➖ not_applicable

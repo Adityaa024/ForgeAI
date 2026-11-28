@@ -1,6 +1,6 @@
 [
   {
-    "question_id": "q_27854b34935c",
+    "question_id": "q_aadc1ab4958a",
     "question": "Which escalation contact or channel should be cited when refusing unsupported requests?",
     "priority": 1,
     "answer": null,
@@ -8,7 +8,7 @@
     "assumption_if_unanswered": "Direct users to the relevant department administrator or policy owner"
   },
   {
-    "question_id": "q_dea66c3d9b3c",
+    "question_id": "q_18fb2e974b77",
     "question": "Should responses prioritize concise bullet points or full verbatim policy excerpts?",
     "priority": 2,
     "answer": null,
@@ -16,7 +16,7 @@
     "assumption_if_unanswered": "Concise grounded answer with explicit source/page/row citations"
   },
   {
-    "question_id": "q_a8d1c212bd87",
+    "question_id": "q_7ea266a3867e",
     "question": "Are there any regional or subsidiary policy exceptions outside the provided folder?",
     "priority": 3,
     "answer": null,
@@ -24,7 +24,7 @@
     "assumption_if_unanswered": "Restrict strictly to the documents provided in the corpus folder"
   },
   {
-    "question_id": "q_1245ada76f95",
+    "question_id": "q_e9340ce8bc97",
     "question": "How should ambiguous part names or overlapping policy clauses be handled?",
     "priority": 4,
     "answer": null,

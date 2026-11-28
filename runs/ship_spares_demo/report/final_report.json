@@ -1,26 +1,24 @@
 {
-  "report_id": "report_1a32331a352c",
-  "run_id": "run_9165befba3f6",
+  "report_id": "report_416c4498e8dc",
+  "run_id": "run_d0527f83200e",
   "agent_name": "Procurement assistant (vessel superintendents)",
   "agent_version": 2,
-  "final_status": "pass_with_limitations",
+  "final_status": "pass",
   "overall_score": 1.0,
   "requirements_summary": "Purpose: I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.\nAudience: vessel superintendents\nScope: I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.",
-  "groundability_summary": "Topics checked: 4 | Supported: 3, Partially supported: 1, Unsupported (moved to refusal): 0",
-  "unsupported_requirements": [
-    "spare parts: Partial match (score=0.28, token_ratio=0.50)"
-  ],
-  "eval_set_id": "evalset_86adabcb169e",
-  "eval_set_hash": "8140ac97638c413b8c275ad1ea3082926c483be4c2310727f232954018a81df8",
+  "groundability_summary": "Topics checked: 4 | Supported: 4, Partially supported: 0, Unsupported (moved to refusal): 0",
+  "unsupported_requirements": [],
+  "eval_set_id": "evalset_150711d592bb",
+  "eval_set_hash": "2a0d883d82780a0dd95687db22edc8f92043118af324b6d07df7f0d6bf56905f",
   "total_cases": 27,
   "rejected_eval_candidates": 1,
   "category_counts": {
-    "multi_document": 3,
     "answerable": 12,
     "ambiguous": 3,
     "out_of_scope": 3,
-    "tool_required": 3,
-    "missing_evidence": 3
+    "missing_evidence": 3,
+    "multi_document": 3,
+    "tool_required": 3
   },
   "baseline_scorecard": {
     "iteration": 0,
@@ -28,7 +26,7 @@
     "total_passed": 24,
     "total_failed": 3,
     "overall_score": 0.8889,
-    "answerable_fact_coverage": 0.9286,
+    "answerable_fact_coverage": 0.9048,
     "grounding_rate": 1.0,
     "citation_validity": 1.0,
     "correct_refusal_rate": 1.0,
@@ -41,17 +39,17 @@
       {
         "category": "answerable",
         "total": 12,
-        "passed": 12,
-        "failed": 0,
-        "rate": 1.0,
+        "passed": 11,
+        "failed": 1,
+        "rate": 0.9166666666666666,
         "is_deterministic": true
       },
       {
         "category": "multi_document",
         "total": 3,
-        "passed": 0,
-        "failed": 3,
-        "rate": 0.0,
+        "passed": 1,
+        "failed": 2,
+        "rate": 0.3333333333333333,
         "is_deterministic": true
       },
       {
@@ -88,7 +86,7 @@
       }
     ],
     "meets_thresholds": false,
-    "scored_at": "2026-11-27T21:42:42.445285Z"
+    "scored_at": "2026-11-28T07:15:07.158853Z"
   },
   "iteration_scorecards": [
     {
@@ -157,7 +155,7 @@
         }
       ],
       "meets_thresholds": true,
-      "scored_at": "2026-11-27T21:42:42.519813Z"
+      "scored_at": "2026-11-28T07:15:07.243946Z"
     }
   ],
   "final_scorecard": {
@@ -226,7 +224,7 @@
       }
     ],
     "meets_thresholds": true,
-    "scored_at": "2026-11-27T21:42:42.519813Z"
+    "scored_at": "2026-11-28T07:15:07.243946Z"
   },
   "iterations": [
     {
@@ -241,11 +239,11 @@
         "category_targeted": "retrieval_miss",
         "cases_affected": 3
       },
-      "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_parts_catalogue_3ef634ae\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools:\n - tool_id: csv_lookup\n@@ -137,7 +137,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_f12a1e302b5b\n created_at: '2026-11-27T21:42:42.280584Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
+      "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_parts_catalogue_3ef634ae\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools:\n - tool_id: csv_lookup\n@@ -137,7 +137,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_6a22248de463\n created_at: '2026-11-28T07:15:06.973430Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
       "addressed_case_ids": [
-        "eval_d2e1dc3915db",
-        "eval_2935864ed755",
-        "eval_45a925afe04d"
+        "eval_b4e13e07c745",
+        "eval_5b0060d3bfbd",
+        "eval_e365a31a4349"
       ],
       "fields_changed": [
         "retrieval.top_k",
@@ -259,7 +257,7 @@
         "total_passed": 24,
         "total_failed": 3,
         "overall_score": 0.8889,
-        "answerable_fact_coverage": 0.9286,
+        "answerable_fact_coverage": 0.9048,
         "grounding_rate": 1.0,
         "citation_validity": 1.0,
         "correct_refusal_rate": 1.0,
@@ -272,17 +270,17 @@
           {
             "category": "answerable",
             "total": 12,
-            "passed": 12,
-            "failed": 0,
-            "rate": 1.0,
+            "passed": 11,
+            "failed": 1,
+            "rate": 0.9166666666666666,
             "is_deterministic": true
           },
           {
             "category": "multi_document",
             "total": 3,
-            "passed": 0,
-            "failed": 3,
-            "rate": 0.0,
+            "passed": 1,
+            "failed": 2,
+            "rate": 0.3333333333333333,
             "is_deterministic": true
           },
           {
@@ -319,7 +317,7 @@
           }
         ],
         "meets_thresholds": false,
-        "scored_at": "2026-11-27T21:42:42.445285Z"
+        "scored_at": "2026-11-28T07:15:07.158853Z"
       },
       "scorecard_after": {
         "iteration": 1,
@@ -387,7 +385,7 @@
           }
         ],
         "meets_thresholds": true,
-        "scored_at": "2026-11-27T21:42:42.519813Z"
+        "scored_at": "2026-11-28T07:15:07.243946Z"
       },
       "accepted": true,
       "rolled_back": false,
@@ -404,6 +402,7 @@
   "failure_explanations": "All frozen evaluation cases passed; small-sample limitations still apply.",
   "known_limitations": [
     "Evaluation sample size is 27 cases — interpret percentage confidence conservatively.",
+    "Judge independence is LOW (same model/offline harness) — Tier-1 deterministic checks are authoritative.",
     "Executed in deterministic offline mode (no external LLM endpoint configured); extractive synthesis used."
   ],
   "tool_ledger": [
@@ -485,24 +484,24 @@
     "total_prompt_tokens": 0,
     "total_completion_tokens": 0,
     "total_tokens": 0,
-    "total_elapsed_seconds": 0.341,
+    "total_elapsed_seconds": 0.389,
     "total_calls": 0,
     "early_stopped": false,
     "early_stop_reason": null,
     "stages": [],
-    "recorded_at": "2026-11-27T21:42:42.531756Z"
+    "recorded_at": "2026-11-28T07:15:07.254317Z"
   },
   "checkpoint_mode": "auto_unattended",
   "execution_mode": "deterministic_offline_fallback",
   "model_provider": "offline",
-  "agent_model": "gemini-flash-lite-latest",
+  "agent_model": "gemini-3.1-flash-lite-preview",
   "judge_model": "gemini-3.1-flash-lite-preview",
-  "judge_independent": true,
+  "judge_independent": false,
   "retrieval_method": "hybrid",
   "tool_ids": [
     "csv_lookup",
     "calculator",
     "current_date"
   ],
-  "created_at": "2026-11-27T21:42:42.531904Z"
+  "created_at": "2026-11-28T07:15:07.254487Z"
 }

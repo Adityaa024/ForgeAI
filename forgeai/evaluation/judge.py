@@ -37,6 +37,19 @@ def strip_markdown_formatting(text: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def decompose_atomic_facts(facts: list[str]) -> list[str]:
+    """Split long compound semicolon clauses into distinct atomic expected facts."""
+    atomic: list[str] = []
+    for fact in facts:
+        if ";" in fact and len(fact.split()) >= 10 and "|" not in fact:
+            parts = [p.strip(" .") for p in fact.split(";") if len(p.strip()) >= 12]
+            if len(parts) >= 2:
+                atomic.extend(parts)
+                continue
+        atomic.append(fact)
+    return atomic
+
+
 class Judge:
     """Evaluates agent responses using Tier-1 deterministic checks + Tier-2 debiased judge."""
 
@@ -149,12 +162,13 @@ class Judge:
                 details=f"expected_tool={case.expected_tool}, used={used_tools}, numeric_ok={num_ok}",
             ))
 
-        # 6. Deterministic fact coverage (requires majority/all expected atomic facts to be present)
+        # 6. Deterministic fact coverage (atomic decomposition + majority fact overlap)
         if case.expected_facts and not case.should_refuse:
+            atomic_facts = decompose_atomic_facts(case.expected_facts)
             facts_found = 0
             ans_low = ans_no_commas.lower()
             ans_words = set(re.findall(r"[a-z0-9]+(?:\.[a-z0-9]+)*", ans_low))
-            for fact in case.expected_facts:
+            for fact in atomic_facts:
                 fact_norm = re.sub(r"(?<=\d),(?=\d)", "", strip_markdown_formatting(fact).lower())
                 fact_words = {w for w in re.findall(r"[a-z0-9]+(?:\.[a-z0-9]+)*", fact_norm) if len(w) > 2 or w.isdigit()}
                 if not fact_words:
@@ -163,11 +177,11 @@ class Judge:
                 overlap = len(fact_words & ans_words) / len(fact_words)
                 if overlap >= 0.55:
                     facts_found += 1
-            fact_cov = facts_found / len(case.expected_facts)
+            fact_cov = facts_found / len(atomic_facts)
             det_checks.append(DeterministicCheck(
                 check_name="fact_coverage",
                 passed=fact_cov >= 0.75,
-                details=f"{facts_found}/{len(case.expected_facts)} expected facts covered (coverage={fact_cov:.2f})",
+                details=f"{facts_found}/{len(atomic_facts)} expected facts covered (coverage={fact_cov:.2f})",
                 evidence=f"rate={fact_cov:.2f}",
             ))
 

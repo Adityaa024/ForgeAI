@@ -13,12 +13,12 @@ Scope: I need an IT helpdesk assistant for new engineers covering laptop provisi
 Topics checked: 3 | Supported: 2, Partially supported: 0, Unsupported (moved to refusal): 1
 
 ### ⚠️ Unsupported Requirements Flagged Before Generation
-- mfa setup: No supporting chunks found for 'mfa setup' [moved to must_refuse]
+- mfa setup: Insufficient lexical evidence in documents (score=0.37, token_ratio=0.00) [moved to must_refuse]
 
 ## 2. Per-Iteration Scorecard
-- Eval Set: `evalset_84cdfb9c2c96` (SHA-256: `726bfbc90c71a926...`)
+- Eval Set: `evalset_b6749041cb81` (SHA-256: `68db9a0b5e7753a0...`)
 - Total Frozen Cases: 20 (filtered invalid candidates: 9)
-- Categories: multi_document: 2, answerable: 6, ambiguous: 2, out_of_scope: 5, missing_evidence: 5
+- Categories: answerable: 6, ambiguous: 2, out_of_scope: 5, missing_evidence: 5, multi_document: 2
 
 | Iter | Overall | Fact Coverage | Grounding | Citations | Refusal | Contract | Hallucination |
 |------|---------|---------------|-----------|-----------|---------|----------|---------------|
@@ -47,18 +47,19 @@ Topics checked: 3 | Supported: 2, Partially supported: 0, Unsupported (moved to 
 - Zero remaining failures on this frozen eval set (note: small sample size caveat applies).
 
 ## 5. Pipeline Trustworthiness Audit
-- Agent Model: `gemini-flash-lite-latest`
+- Agent Model: `gemini-3.1-flash-lite-preview`
 - Judge Model: `gemini-3.1-flash-lite-preview`
-- Judge Independent: Yes
+- Judge Independent: No — deterministic Tier-1 checks authoritative
 - Retrieval: `hybrid`
 
 ### Known Limitations
 - Evaluation sample size is 20 cases — interpret percentage confidence conservatively.
+- Judge independence is LOW (same model/offline harness) — Tier-1 deterministic checks are authoritative.
 - Executed in deterministic offline mode (no external LLM endpoint configured); extractive synthesis used.
 
 ### Prompt Tournament Winner: `Strict Extractive`
 
-### Budget Ledger: 0 tokens, 0.07s
+### Budget Ledger: 0 tokens, 0.15s
 
 ## 6. Tool Attachment Ledger
 | Tool ID | Decision | Reason / Justification |

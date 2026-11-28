@@ -1,6 +1,6 @@
 {
-  "report_id": "report_eefb12dab3c0",
-  "run_id": "run_5c0ddf54d5c3",
+  "report_id": "report_02ff4cebb38f",
+  "run_id": "run_c447cee6363b",
   "agent_name": "HR policy questions Assistant",
   "agent_version": 2,
   "final_status": "pass_with_limitations",
@@ -11,16 +11,16 @@
     "current remaining pto balance: Requires live external/HRIS database not present in document folder (current remaining pto balance) [moved to must_refuse]",
     "office weather: Outside domain corpus scope — no meteorological records in documents [moved to must_refuse]"
   ],
-  "eval_set_id": "evalset_0332eafaf466",
-  "eval_set_hash": "ba92e9fb9bfa087254cdf69e4f033e1d414cfbe21aa1a10965a63ed415260ef5",
+  "eval_set_id": "evalset_d7ede63bdeea",
+  "eval_set_hash": "9fa2fe1daa393c291602de23575e623169a742b734dba29de271f458ed50890b",
   "total_cases": 24,
   "rejected_eval_candidates": 1,
   "category_counts": {
-    "multi_document": 3,
     "answerable": 12,
     "ambiguous": 3,
     "out_of_scope": 3,
-    "missing_evidence": 3
+    "missing_evidence": 3,
+    "multi_document": 3
   },
   "baseline_scorecard": {
     "iteration": 0,
@@ -80,7 +80,7 @@
       }
     ],
     "meets_thresholds": false,
-    "scored_at": "2026-11-27T21:42:42.151797Z"
+    "scored_at": "2026-11-28T07:15:06.811527Z"
   },
   "iteration_scorecards": [
     {
@@ -141,7 +141,7 @@
         }
       ],
       "meets_thresholds": true,
-      "scored_at": "2026-11-27T21:42:42.173568Z"
+      "scored_at": "2026-11-28T07:15:06.847601Z"
     }
   ],
   "final_scorecard": {
@@ -202,7 +202,7 @@
       }
     ],
     "meets_thresholds": true,
-    "scored_at": "2026-11-27T21:42:42.173568Z"
+    "scored_at": "2026-11-28T07:15:06.847601Z"
   },
   "iterations": [
     {
@@ -217,10 +217,10 @@
         "category_targeted": "retrieval_miss",
         "cases_affected": 2
       },
-      "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_travel_expense_handbook_8f4432d4\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools: []\n rejected_tools:\n@@ -131,7 +131,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_4e9aebedd1dd\n created_at: '2026-11-27T21:42:42.109345Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: false\n   tool_gatekeeper:",
+      "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_travel_expense_handbook_8f4432d4\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools: []\n rejected_tools:\n@@ -131,7 +131,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_dd76b6e8a979\n created_at: '2026-11-28T07:15:06.726357Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: false\n   tool_gatekeeper:",
       "addressed_case_ids": [
-        "eval_3a81af49ea9b",
-        "eval_b69de7e77bfe"
+        "eval_ab8a49fc383e",
+        "eval_974dc05fad18"
       ],
       "fields_changed": [
         "retrieval.top_k",
@@ -286,7 +286,7 @@
           }
         ],
         "meets_thresholds": false,
-        "scored_at": "2026-11-27T21:42:42.151797Z"
+        "scored_at": "2026-11-28T07:15:06.811527Z"
       },
       "scorecard_after": {
         "iteration": 1,
@@ -346,7 +346,7 @@
           }
         ],
         "meets_thresholds": true,
-        "scored_at": "2026-11-27T21:42:42.173568Z"
+        "scored_at": "2026-11-28T07:15:06.847601Z"
       },
       "accepted": true,
       "rolled_back": false,
@@ -363,6 +363,7 @@
   "failure_explanations": "All frozen evaluation cases passed; small-sample limitations still apply.",
   "known_limitations": [
     "Evaluation sample size is 24 cases — interpret percentage confidence conservatively.",
+    "Judge independence is LOW (same model/offline harness) — Tier-1 deterministic checks are authoritative.",
     "Executed in deterministic offline mode (no external LLM endpoint configured); extractive synthesis used."
   ],
   "tool_ledger": [
@@ -444,20 +445,20 @@
     "total_prompt_tokens": 0,
     "total_completion_tokens": 0,
     "total_tokens": 0,
-    "total_elapsed_seconds": 0.322,
+    "total_elapsed_seconds": 0.429,
     "total_calls": 0,
     "early_stopped": false,
     "early_stop_reason": null,
     "stages": [],
-    "recorded_at": "2026-11-27T21:42:42.183925Z"
+    "recorded_at": "2026-11-28T07:15:06.857491Z"
   },
   "checkpoint_mode": "auto_unattended",
   "execution_mode": "deterministic_offline_fallback",
   "model_provider": "offline",
-  "agent_model": "gemini-flash-lite-latest",
+  "agent_model": "gemini-3.1-flash-lite-preview",
   "judge_model": "gemini-3.1-flash-lite-preview",
-  "judge_independent": true,
+  "judge_independent": false,
   "retrieval_method": "hybrid",
   "tool_ids": [],
-  "created_at": "2026-11-27T21:42:42.184058Z"
+  "created_at": "2026-11-28T07:15:06.857607Z"
 }

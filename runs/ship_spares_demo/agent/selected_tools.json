@@ -4,21 +4,21 @@
       "tool_id": "csv_lookup",
       "justification": "CSV documents present and brief requires structured catalogue lookup",
       "requirement_ids": [
-        "req_6a38a2975a04"
+        "req_3bd64f7f82cf"
       ]
     },
     {
       "tool_id": "calculator",
       "justification": "Brief requires arithmetic / discount / total cost calculation",
       "requirement_ids": [
-        "req_9515e0a11bcc"
+        "req_41deee3c8610"
       ]
     },
     {
       "tool_id": "current_date",
       "justification": "Brief requires current date verification for active contract validity",
       "requirement_ids": [
-        "req_aa02b8703048"
+        "req_8c6526c5b60a"
       ]
     }
   ],

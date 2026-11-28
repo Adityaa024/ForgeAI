@@ -1,17 +1,17 @@
 {
   "topics_checked": 4,
-  "supported": 3,
-  "partially_supported": 1,
+  "supported": 4,
+  "partially_supported": 0,
   "unsupported": 0,
   "moved_to_refuse": [],
   "corpus_warnings": [],
   "entries": {
     "spare parts": {
       "topic": "spare parts",
-      "status": "partially_supported",
+      "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_ecffcd594907",
+          "chunk_id": "chk_40446d7357e0",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 0,
@@ -19,61 +19,23 @@
           "content_preview": "CSV File parts_catalogue.csv Headers: part_id, part_name, category, manufacturer, specification, unit_price_usd, supplier_id, lead_time_days, min_order_qty, status"
         },
         {
-          "chunk_id": "chk_0d651d05329c",
-          "document_id": "doc_parts_catalogue_3ef634ae",
-          "page": null,
-          "row": 17,
-          "section": null,
-          "content_preview": "part_id: SP-1017 | part_name: Marine VHF Radio | category: Electrical | manufacturer: MarineElectric Corp | specification: 25W / DSC capable / GMDSS approved / waterproof IPX7 | unit_price_usd: 650.00"
-        },
-        {
-          "chunk_id": "chk_9fb9ef21deb6",
-          "document_id": "doc_parts_catalogue_3ef634ae",
-          "page": null,
-          "row": 22,
-          "section": null,
-          "content_preview": "part_id: SP-1022 | part_name: Generator AVR Module | category: Electrical | manufacturer: MarineElectric Corp | specification: Automatic voltage regulator / for 500kW generator / digital | unit_price_"
-        },
-        {
-          "chunk_id": "chk_abf35c0efa7e",
-          "document_id": "doc_parts_catalogue_3ef634ae",
-          "page": null,
-          "row": 16,
-          "section": null,
-          "content_preview": "part_id: SP-1016 | part_name: Hydraulic Steering Cylinder | category: Hydraulics | manufacturer: HydroMarine Systems | specification: Double acting / 160mm bore / 800mm stroke / 250 bar | unit_price_u"
-        },
-        {
-          "chunk_id": "chk_8f39a09c08cb",
+          "chunk_id": "chk_dc2fa223b424",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 2,
           "section": null,
           "content_preview": "part_id: SP-1002 | part_name: Lube Oil Filter Cartridge | category: Filters | manufacturer: OceanPure Industries | specification: 25 micron / standard cartridge / fits LP-200 series | unit_price_usd: "
-        }
-      ],
-      "facts": [
-        "part_id: SP-1017 | part_name: Marine VHF Radio | category: Electrical | manufacturer: MarineElectric Corp | specification: 25W / DSC capable / GMDSS approved / waterproof IPX7 | unit_price_usd: 650.00",
-        "part_id: SP-1022 | part_name: Generator AVR Module | category: Electrical | manufacturer: MarineElectric Corp | specification: Automatic voltage regulator / for 500kW generator / digital | unit_price_",
-        "part_id: SP-1016 | part_name: Hydraulic Steering Cylinder | category: Hydraulics | manufacturer: HydroMarine Systems | specification: Double acting / 160mm bore / 800mm stroke / 250 bar | unit_price_u"
-      ],
-      "gaps": [
-        "Partial match (score=0.28, token_ratio=0.50)"
-      ]
-    },
-    "unit prices": {
-      "topic": "unit prices",
-      "status": "supported",
-      "supporting_chunks": [
-        {
-          "chunk_id": "chk_388278d01bbc",
-          "document_id": "doc_nordic_marine_terms_15f9198b",
-          "page": 2,
-          "row": null,
-          "section": null,
-          "content_preview": "2. Warranty, Returns & Explicit Exclusions\nAll SUP-A and SUP-C spares carry a 12-month warranty against manufacturing defects from delivery\ndate. Non-defective returns within 30 days incur a 15% resto"
         },
         {
-          "chunk_id": "chk_7fbbf27c2c3f",
+          "chunk_id": "chk_7a716aaba77e",
+          "document_id": "doc_parts_catalogue_3ef634ae",
+          "page": null,
+          "row": 23,
+          "section": null,
+          "content_preview": "part_id: SP-1023 | part_name: Provision Crane Wire Rope | category: Deck Equipment | manufacturer: SealTech Maritime | specification: 12mm diameter / 6x19 construction / galvanized / 50m length | unit"
+        },
+        {
+          "chunk_id": "chk_9c4e694c818c",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 12,
@@ -81,15 +43,43 @@
           "content_preview": "part_id: SP-1012 | part_name: Oily Water Separator Element | category: Environmental | manufacturer: OceanPure Industries | specification: Coalescing type / 15 ppm rated / for OWS-500 unit | unit_pric"
         },
         {
-          "chunk_id": "chk_39a24d217346",
+          "chunk_id": "chk_213062f4b94f",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
-          "row": 5,
+          "row": 9,
           "section": null,
-          "content_preview": "part_id: SP-1005 | part_name: Hydraulic Pump Unit | category: Hydraulics | manufacturer: HydroMarine Systems | specification: Axial piston / 280 bar max / 60 L/min / SAE flange | unit_price_usd: 3200."
+          "content_preview": "part_id: SP-1009 | part_name: Fire Damper Actuator | category: Safety Equipment | manufacturer: MarineElectric Corp | specification: 24V DC / spring return / SOLAS approved / 200mm duct size | unit_pr"
+        }
+      ],
+      "facts": [
+        "part_id: SP-1002 | part_name: Lube Oil Filter Cartridge | category: Filters | manufacturer: OceanPure Industries | specification: 25 micron / standard cartridge / fits LP-200 series | unit_price_usd: ",
+        "part_id: SP-1023 | part_name: Provision Crane Wire Rope | category: Deck Equipment | manufacturer: SealTech Maritime | specification: 12mm diameter / 6x19 construction / galvanized / 50m length | unit",
+        "part_id: SP-1012 | part_name: Oily Water Separator Element | category: Environmental | manufacturer: OceanPure Industries | specification: Coalescing type / 15 ppm rated / for OWS-500 unit | unit_pric"
+      ],
+      "gaps": []
+    },
+    "unit prices": {
+      "topic": "unit prices",
+      "status": "supported",
+      "supporting_chunks": [
+        {
+          "chunk_id": "chk_226474b232f1",
+          "document_id": "doc_nordic_marine_terms_15f9198b",
+          "page": 2,
+          "row": null,
+          "section": null,
+          "content_preview": "2. Warranty, Returns & Explicit Exclusions\nAll SUP-A and SUP-C spares carry a 12-month warranty against manufacturing defects from delivery\ndate. Non-defective returns within 30 days incur a 15% resto"
         },
         {
-          "chunk_id": "chk_22c75579b8c4",
+          "chunk_id": "chk_9c4e694c818c",
+          "document_id": "doc_parts_catalogue_3ef634ae",
+          "page": null,
+          "row": 12,
+          "section": null,
+          "content_preview": "part_id: SP-1012 | part_name: Oily Water Separator Element | category: Environmental | manufacturer: OceanPure Industries | specification: Coalescing type / 15 ppm rated / for OWS-500 unit | unit_pric"
+        },
+        {
+          "chunk_id": "chk_ac6c610eae66",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 21,
@@ -97,7 +87,15 @@
           "content_preview": "part_id: SP-1021 | part_name: Sewage Treatment Plant Media | category: Environmental | manufacturer: OceanPure Industries | specification: Bio-contact media / 200L bag / for STP-50 unit | unit_price_u"
         },
         {
-          "chunk_id": "chk_ecffcd594907",
+          "chunk_id": "chk_0c9bdbea3eb3",
+          "document_id": "doc_parts_catalogue_3ef634ae",
+          "page": null,
+          "row": 5,
+          "section": null,
+          "content_preview": "part_id: SP-1005 | part_name: Hydraulic Pump Unit | category: Hydraulics | manufacturer: HydroMarine Systems | specification: Axial piston / 280 bar max / 60 L/min / SAE flange | unit_price_usd: 3200."
+        },
+        {
+          "chunk_id": "chk_40446d7357e0",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 0,
@@ -108,7 +106,7 @@
       "facts": [
         "IMPORTANT EXCLUSIONS: Catalogue prices are static reference USD prices only.",
         "part_id: SP-1012 | part_name: Oily Water Separator Element | category: Environmental | manufacturer: OceanPure Industries | specification: Coalescing type / 15 ppm rated / for OWS-500 unit | unit_pric",
-        "part_id: SP-1005 | part_name: Hydraulic Pump Unit | category: Hydraulics | manufacturer: HydroMarine Systems | specification: Axial piston / 280 bar max / 60 L/min / SAE flange | unit_price_usd: 3200."
+        "part_id: SP-1021 | part_name: Sewage Treatment Plant Media | category: Environmental | manufacturer: OceanPure Industries | specification: Bio-contact media / 200L bag / for STP-50 unit | unit_price_u"
       ],
       "gaps": []
     },
@@ -117,7 +115,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_ce4ea3d0b6b9",
+          "chunk_id": "chk_4fd2898675af",
           "document_id": "doc_pacific_spares_sla_203132f1",
           "page": 1,
           "row": null,
@@ -125,7 +123,23 @@
           "content_preview": "acificmarine-eng.example.com | +81 3 5555 2002.\nComponent Group\nStandard Lead Time\nWarranty\nBulk Discount (10+ units)\nPiston Rings & Nozzles\n20 - 25 days\n12 months\n6% discount\nTurbocharger Bearings\n25"
         },
         {
-          "chunk_id": "chk_7bf303078ddd",
+          "chunk_id": "chk_244611c2d52c",
+          "document_id": "doc_parts_catalogue_3ef634ae",
+          "page": null,
+          "row": 14,
+          "section": null,
+          "content_preview": "part_id: SP-1014 | part_name: Freshwater Generator Plate Pack | category: Environmental | manufacturer: OceanPure Industries | specification: Titanium plates / 10 m3/day capacity / for FWG-10T | unit_"
+        },
+        {
+          "chunk_id": "chk_dc2fa223b424",
+          "document_id": "doc_parts_catalogue_3ef634ae",
+          "page": null,
+          "row": 2,
+          "section": null,
+          "content_preview": "part_id: SP-1002 | part_name: Lube Oil Filter Cartridge | category: Filters | manufacturer: OceanPure Industries | specification: 25 micron / standard cartridge / fits LP-200 series | unit_price_usd: "
+        },
+        {
+          "chunk_id": "chk_138808d64561",
           "document_id": "doc_nordic_marine_terms_15f9198b",
           "page": 1,
           "row": null,
@@ -133,34 +147,18 @@
           "content_preview": "65 6555 1001. Certifications:\nISO 9001:2015, DNV Type Approved.\nSUP-C (SealTech Maritime / HydroMarine Systems, Southampton UK) supplies seals, hydraulic\npumps, steering cylinders, deck gear, and SOLA"
         },
         {
-          "chunk_id": "chk_f50e3cf2208e",
-          "document_id": "doc_nordic_marine_terms_15f9198b",
-          "page": 1,
-          "row": null,
-          "section": null,
-          "content_preview": "45 days\n$200 USD\n4% off for 5+ units\n5-7 days (+35% surcharge)\n\n[source: nordic_marine_terms.pdf | page: 1 | block: table_1]\n| Supplier ID | Payment Terms | Min Order | Bulk Discount Tier | Emergency "
-        },
-        {
-          "chunk_id": "chk_ecffcd594907",
+          "chunk_id": "chk_ac6c610eae66",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
-          "row": 0,
+          "row": 21,
           "section": null,
-          "content_preview": "CSV File parts_catalogue.csv Headers: part_id, part_name, category, manufacturer, specification, unit_price_usd, supplier_id, lead_time_days, min_order_qty, status"
-        },
-        {
-          "chunk_id": "chk_0d651d05329c",
-          "document_id": "doc_parts_catalogue_3ef634ae",
-          "page": null,
-          "row": 17,
-          "section": null,
-          "content_preview": "part_id: SP-1017 | part_name: Marine VHF Radio | category: Electrical | manufacturer: MarineElectric Corp | specification: 25W / DSC capable / GMDSS approved / waterproof IPX7 | unit_price_usd: 650.00"
+          "content_preview": "part_id: SP-1021 | part_name: Sewage Treatment Plant Media | category: Environmental | manufacturer: OceanPure Industries | specification: Bio-contact media / 200L bag / for STP-50 unit | unit_price_u"
         }
       ],
       "facts": [
         "Minimum order for SUP-B is USD 500 per purchase order.",
-        "orders@sealtech-hydro.example.com | +44 23 8055 3003.",
-        "| Supplier ID | Payment Terms | Min Order | Bulk Discount Tier | Emergency Dispatch |"
+        "part_id: SP-1014 | part_name: Freshwater Generator Plate Pack | category: Environmental | manufacturer: OceanPure Industries | specification: Titanium plates / 10 m3/day capacity / for FWG-10T | unit_",
+        "part_id: SP-1002 | part_name: Lube Oil Filter Cartridge | category: Filters | manufacturer: OceanPure Industries | specification: 25 micron / standard cartridge / fits LP-200 series | unit_price_usd: "
       ],
       "gaps": []
     },
@@ -169,23 +167,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_91b80d4bba78",
-          "document_id": "doc_pacific_spares_sla_203132f1",
-          "page": 1,
-          "row": null,
-          "section": null,
-          "content_preview": "y.\n\n[source: pacific_spares_sla.pdf | page: 1 | block: table_1]\n| Component Group | Standard Lead Time | Warranty | Bulk Discount (10+ units) |\n| --- | --- | --- | --- |\n| Piston Rings & Nozzles | 20 "
-        },
-        {
-          "chunk_id": "chk_ce4ea3d0b6b9",
-          "document_id": "doc_pacific_spares_sla_203132f1",
-          "page": 1,
-          "row": null,
-          "section": null,
-          "content_preview": "acificmarine-eng.example.com | +81 3 5555 2002.\nComponent Group\nStandard Lead Time\nWarranty\nBulk Discount (10+ units)\nPiston Rings & Nozzles\n20 - 25 days\n12 months\n6% discount\nTurbocharger Bearings\n25"
-        },
-        {
-          "chunk_id": "chk_ecffcd594907",
+          "chunk_id": "chk_40446d7357e0",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 0,
@@ -193,26 +175,42 @@
           "content_preview": "CSV File parts_catalogue.csv Headers: part_id, part_name, category, manufacturer, specification, unit_price_usd, supplier_id, lead_time_days, min_order_qty, status"
         },
         {
-          "chunk_id": "chk_0d651d05329c",
+          "chunk_id": "chk_63c4f77a3d17",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
-          "row": 17,
+          "row": 13,
           "section": null,
-          "content_preview": "part_id: SP-1017 | part_name: Marine VHF Radio | category: Electrical | manufacturer: MarineElectric Corp | specification: 25W / DSC capable / GMDSS approved / waterproof IPX7 | unit_price_usd: 650.00"
+          "content_preview": "part_id: SP-1013 | part_name: Lifeboat Release Hook | category: Safety Equipment | manufacturer: SealTech Maritime | specification: SOLAS 2017 compliant / load tested 100kN / annual service required |"
         },
         {
-          "chunk_id": "chk_9fb9ef21deb6",
+          "chunk_id": "chk_244611c2d52c",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
-          "row": 22,
+          "row": 14,
           "section": null,
-          "content_preview": "part_id: SP-1022 | part_name: Generator AVR Module | category: Electrical | manufacturer: MarineElectric Corp | specification: Automatic voltage regulator / for 500kW generator / digital | unit_price_"
+          "content_preview": "part_id: SP-1014 | part_name: Freshwater Generator Plate Pack | category: Environmental | manufacturer: OceanPure Industries | specification: Titanium plates / 10 m3/day capacity / for FWG-10T | unit_"
+        },
+        {
+          "chunk_id": "chk_7a716aaba77e",
+          "document_id": "doc_parts_catalogue_3ef634ae",
+          "page": null,
+          "row": 23,
+          "section": null,
+          "content_preview": "part_id: SP-1023 | part_name: Provision Crane Wire Rope | category: Deck Equipment | manufacturer: SealTech Maritime | specification: 12mm diameter / 6x19 construction / galvanized / 50m length | unit"
+        },
+        {
+          "chunk_id": "chk_8f78fcfbb9d4",
+          "document_id": "doc_pacific_spares_sla_203132f1",
+          "page": 1,
+          "row": null,
+          "section": null,
+          "content_preview": "y.\n\n[source: pacific_spares_sla.pdf | page: 1 | block: table_1]\n| Component Group | Standard Lead Time | Warranty | Bulk Discount (10+ units) |\n| --- | --- | --- | --- |\n| Piston Rings & Nozzles | 20 "
         }
       ],
       "facts": [
-        "| Component Group | Standard Lead Time | Warranty | Bulk Discount (10+ units) |",
-        "part_id: SP-1017 | part_name: Marine VHF Radio | category: Electrical | manufacturer: MarineElectric Corp | specification: 25W / DSC capable / GMDSS approved / waterproof IPX7 | unit_price_usd: 650.00",
-        "| Piston Rings & Nozzles | 20 - 25 days | 12 months | 6% discount |"
+        "part_id: SP-1013 | part_name: Lifeboat Release Hook | category: Safety Equipment | manufacturer: SealTech Maritime | specification: SOLAS 2017 compliant / load tested 100kN / annual service required |",
+        "part_id: SP-1014 | part_name: Freshwater Generator Plate Pack | category: Environmental | manufacturer: OceanPure Industries | specification: Titanium plates / 10 m3/day capacity / for FWG-10T | unit_",
+        "part_id: SP-1023 | part_name: Provision Crane Wire Rope | category: Deck Equipment | manufacturer: SealTech Maritime | specification: 12mm diameter / 6x19 construction / galvanized / 50m length | unit"
       ],
       "gaps": []
     }

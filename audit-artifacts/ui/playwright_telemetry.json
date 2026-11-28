@@ -168,19 +168,19 @@
     "J20_regression": "PASSED"
   },
   "downloads": {
-    "agent_definition.json": 5486,
-    "requirements.json": 7665,
+    "agent_definition.json": 5446,
+    "requirements.json": 7522,
     "eval_dataset.json": 23622,
-    "scorecard.json": 3234,
-    "final_report.md": 3905
+    "scorecard.json": 3264,
+    "final_report.md": 3918
   },
   "js_coverage": {
-    "bytes_total": 34554,
-    "bytes_covered": 34453,
-    "byte_coverage_pct": 99.71,
-    "functions_total": 78,
-    "functions_covered": 75,
-    "function_coverage_pct": 96.15
+    "bytes_total": 37165,
+    "bytes_covered": 37064,
+    "byte_coverage_pct": 99.73,
+    "functions_total": 81,
+    "functions_covered": 77,
+    "function_coverage_pct": 95.06
   },
   "console_errors": [],
   "page_errors": [],

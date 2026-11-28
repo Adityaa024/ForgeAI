@@ -123,6 +123,18 @@ def _format_table_markdown(rows: list[list[str | None]], source_name: str, page_
     return "\n".join(lines)
 
 
+def _ocr_pdf_page(page) -> str:
+    """Attempt local OCR on an image-only PDF page using PyMuPDF pixmap + pytesseract."""
+    try:
+        from PIL import Image
+        import pytesseract
+        pix = page.get_pixmap(dpi=200)
+        img = Image.open(io.BytesIO(pix.tobytes("png")))
+        return (pytesseract.image_to_string(img) or "").strip()
+    except Exception:
+        return ""
+
+
 def load_pdf(path: Path, docs_root: Path) -> tuple[DocumentManifestEntry, list[Chunk]]:
     """Load a PDF page-by-page using PyMuPDF (with table extraction) and pypdf fallback."""
     if not validate_path_safety(path, docs_root):
@@ -184,9 +196,16 @@ def load_pdf(path: Path, docs_root: Path) -> tuple[DocumentManifestEntry, list[C
             if table_blocks:
                 combined = (combined + "\n\n" + "\n\n".join(table_blocks)).strip()
 
+            ocr_used = False
             if not combined:
-                warnings.append(f"Page {page_num}: UNREADABLE_SCANNED_PDF (no extractable text)")
-                continue
+                ocr_txt = _ocr_pdf_page(page)
+                if ocr_txt:
+                    combined = ocr_txt
+                    ocr_used = True
+                    warnings.append(f"Page {page_num}: OCR extracted text from scanned page")
+                else:
+                    warnings.append(f"Page {page_num}: UNREADABLE_SCANNED_PDF (no extractable text)")
+                    continue
 
             inj = detect_prompt_injection(combined)
             if inj:
@@ -197,7 +216,7 @@ def load_pdf(path: Path, docs_root: Path) -> tuple[DocumentManifestEntry, list[C
                 document_id=doc_id,
                 content=combined,
                 page=page_num,
-                metadata={"source_type": "pdf", "file_name": path.name, "has_tables": bool(table_blocks)},
+                metadata={"source_type": "pdf", "file_name": path.name, "has_tables": bool(table_blocks), "ocr_used": ocr_used},
             ))
         doc.close()
 

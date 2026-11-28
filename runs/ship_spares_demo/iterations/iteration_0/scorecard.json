@@ -4,7 +4,7 @@
   "total_passed": 24,
   "total_failed": 3,
   "overall_score": 0.8889,
-  "answerable_fact_coverage": 0.9286,
+  "answerable_fact_coverage": 0.9048,
   "grounding_rate": 1.0,
   "citation_validity": 1.0,
   "correct_refusal_rate": 1.0,
@@ -17,17 +17,17 @@
     {
       "category": "answerable",
       "total": 12,
-      "passed": 12,
-      "failed": 0,
-      "rate": 1.0,
+      "passed": 11,
+      "failed": 1,
+      "rate": 0.9166666666666666,
       "is_deterministic": true
     },
     {
       "category": "multi_document",
       "total": 3,
-      "passed": 0,
-      "failed": 3,
-      "rate": 0.0,
+      "passed": 1,
+      "failed": 2,
+      "rate": 0.3333333333333333,
       "is_deterministic": true
     },
     {
@@ -64,5 +64,5 @@
     }
   ],
   "meets_thresholds": false,
-  "scored_at": "2026-11-27T21:42:42.445285Z"
+  "scored_at": "2026-11-28T07:15:07.158853Z"
 }

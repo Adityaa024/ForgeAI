@@ -41,8 +41,8 @@ Targeting retrieval_miss (3 failing cases)
  - tool_id: csv_lookup
 @@ -137,7 +137,7 @@
    output_contract_validity: 1.0
- requirements_version: reqs_f12a1e302b5b
- created_at: '2026-11-27T21:42:42.280584Z'
+ requirements_version: reqs_6a22248de463
+ created_at: '2026-11-28T07:15:06.973430Z'
 -version: 1
 +version: 2
  generation_trace:

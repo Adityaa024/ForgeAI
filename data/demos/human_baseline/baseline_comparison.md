@@ -1,5 +1,5 @@
 # Factory vs. Human Baseline Comparison (Demo A — HR Policy)
-- **Frozen Eval Set:** `evalset_0332eafaf466` (`24` cases, hash `ba92e9fb9bfa0872...`)
+- **Frozen Eval Set:** `evalset_d7ede63bdeea` (`24` cases, hash `9fa2fe1daa393c29...`)
 
 | Metric | Factory Agent | Human Hand-Crafted Baseline | Delta |
 |--------|---------------|-----------------------------|-------|

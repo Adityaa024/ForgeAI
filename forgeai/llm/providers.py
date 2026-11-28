@@ -13,6 +13,12 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, ValidationError
 
 from forgeai.core.budget import BudgetTracker
+from forgeai.llm.manager import (
+    ErrorCategory,
+    ProviderManager,
+    ProviderStatus,
+    set_global_provider_manager,
+)
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
@@ -34,7 +40,8 @@ class LLMProvider:
         timeout: int = 60,
         is_thinking_model: bool = False,
         budget: BudgetTracker | None = None,
-        fallback_endpoints: list[dict[str, str]] | None = None,
+        fallback_endpoints: list[dict[str, Any]] | None = None,
+        primary_project_alias: str = "gcp_project_primary",
     ):
         self.provider = provider
         self.model = model
@@ -58,10 +65,14 @@ class LLMProvider:
             base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
         self._base_url = base_url
         self._ollama_base_url = ollama_base_url.rstrip("/")
+        self._primary_project_alias = primary_project_alias
         self._fallback_endpoints = [dict(ep) for ep in (fallback_endpoints or []) if self._is_valid_key(ep.get("api_key", ""))]
         self._active_ep_idx = 0
         self.failover_events: list[dict[str, str]] = []
         self._resolved_mode: Optional[str] = None
+        self.manager = ProviderManager(self._endpoint_pool())
+        if (provider or "").lower() != "mock":
+            set_global_provider_manager(self.manager)
 
     @classmethod
     def from_env(cls, budget: BudgetTracker | None = None) -> "LLMProvider":
@@ -81,14 +92,18 @@ class LLMProvider:
             is_thinking_model=cfg.is_thinking_model,
             budget=budget,
             fallback_endpoints=cfg.fallback_endpoints,
+            primary_project_alias=cfg.primary_project_alias,
         )
 
-    def _endpoint_pool(self) -> list[dict[str, str]]:
+    def _endpoint_pool(self) -> list[dict[str, Any]]:
         """Build ordered list of live OpenAI-compatible endpoints (primary + backups)."""
-        pool: list[dict[str, str]] = []
+        pool: list[dict[str, Any]] = []
         if self._is_valid_key(self._api_key):
             pool.append({
                 "name": "primary",
+                "provider": "gemini" if "generativelanguage.googleapis.com" in self._base_url.lower() else (self.provider or "openai"),
+                "project_alias": self._primary_project_alias,
+                "weight": 2,
                 "api_key": self._api_key,
                 "base_url": self._base_url,
                 "model": self.model,
@@ -193,47 +208,77 @@ class LLMProvider:
             self.budget.record(stage, pt, ct, time.monotonic() - t0, estimated=(pt == 0))
             return text
 
+        user_prompt = self.manager.compress_prompt(user_prompt, max_chars=9000)
+        cache_key = self.manager.make_cache_key(stage, mdl, system_prompt, user_prompt, json_schema)
+        if temp == 0.0:
+            cached = self.manager.cache_get(cache_key)
+            if cached is not None:
+                return cached
+
         pool = self._endpoint_pool()
+        est_in = self.manager.estimate_tokens(system_prompt + user_prompt)
         last_err: Exception | None = None
-        for round_idx in range(self.max_retries):
-            for offset in range(len(pool)):
-                idx = (self._active_ep_idx + offset) % len(pool)
-                ep = pool[idx]
-                call_model = self._select_model_for_endpoint(ep, mdl, stage)
-                try:
-                    client = self._get_client_for(ep)
-                    kwargs: dict[str, Any] = {
-                        "model": call_model,
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": user_prompt},
-                        ],
-                        "temperature": temp,
-                        "max_tokens": min(mtok, 900) if ("groq.com" in ep.get("base_url", "") and "qwen" in call_model) else mtok,
-                    }
-                    if json_schema is not None:
-                        kwargs["response_format"] = {"type": "json_object"}
-                    response = client.chat.completions.create(**kwargs)
-                    raw_text = response.choices[0].message.content or ""
-                    text = re.sub(r"<thought>[\s\S]*?</thought>", "", raw_text).strip()
-                    usage = getattr(response, "usage", None)
-                    pt = getattr(usage, "prompt_tokens", 0) or BudgetTracker.estimate_tokens(system_prompt + user_prompt)
-                    ct = getattr(usage, "completion_tokens", 0) or BudgetTracker.estimate_tokens(text)
-                    self.budget.record(stage, pt, ct, time.monotonic() - t0, estimated=(usage is None))
-                    self._active_ep_idx = idx
-                    return text
-                except Exception as e:
-                    last_err = e
-                    err_s = str(e)
-                    ep_name = ep.get("name", f"ep_{idx}")
-                    logger.warning(f"LLM endpoint '{ep_name}' failed (round {round_idx + 1}/{self.max_retries}): {err_s}")
-                    self.failover_events.append({"endpoint": ep_name, "stage": stage, "error": err_s[:200]})
-            if round_idx < self.max_retries - 1 and last_err is not None:
-                err_s = str(last_err)
-                if ("429" in err_s or "rate" in err_s.lower()) and "GenerateRequestsPerDay" not in err_s and not os.getenv("PYTEST_CURRENT_TEST"):
-                    m_delay = re.search(r"retry\s*(?:in|delay['\":\s]+)\s*(\d+(?:\.\d+)?)\s*s", err_s, re.I)
-                    wait_s = min(float(m_delay.group(1)) + 1.5, 65.0) if m_delay else 15.0
-                    time.sleep(wait_s)
+        last_cat = ErrorCategory.UNKNOWN
+        last_retry: float | None = None
+        self.manager.acquire_slot()
+        try:
+            for round_idx in range(self.max_retries):
+                candidates = self.manager.select_candidates(self._select_model_for_endpoint, mdl, stage, est_tokens=est_in)
+                if not candidates:
+                    if not self.manager.has_recoverable_endpoint(self._select_model_for_endpoint, mdl, stage):
+                        break
+                    if not os.getenv("PYTEST_CURRENT_TEST"):
+                        candidates = []
+                    else:
+                        candidates = [(ep, self._select_model_for_endpoint(ep, mdl, stage)) for ep in pool if self.manager._states[str(ep.get("name", "primary"))].status != ProviderStatus.UNAVAILABLE]
+                for ep, call_model in candidates:
+                    if round_idx == 0 and not self.manager.is_endpoint_eligible(ep, call_model):
+                        continue
+                    ep_t0 = time.monotonic()
+                    ep_name = str(ep.get("name", "primary"))
+                    try:
+                        client = self._get_client_for(ep)
+                        out_max = self.manager.max_output_tokens_for(ep, call_model, mtok)
+                        kwargs: dict[str, Any] = {
+                            "model": call_model,
+                            "messages": [
+                                {"role": "system", "content": system_prompt},
+                                {"role": "user", "content": user_prompt},
+                            ],
+                            "temperature": temp,
+                            "max_tokens": out_max,
+                        }
+                        if json_schema is not None:
+                            kwargs["response_format"] = {"type": "json_object"}
+                        response = client.chat.completions.create(**kwargs)
+                        raw_text = response.choices[0].message.content or ""
+                        text = re.sub(r"<thought>[\s\S]*?</thought>", "", raw_text).strip()
+                        usage = getattr(response, "usage", None)
+                        pt = getattr(usage, "prompt_tokens", 0) or est_in
+                        ct = getattr(usage, "completion_tokens", 0) or self.manager.estimate_tokens(text)
+                        hdrs = getattr(response, "_headers", None)
+                        self.manager.record_success(ep, call_model, pt, ct, (time.monotonic() - ep_t0) * 1000.0, headers=hdrs)
+                        self._active_ep_idx = next((i for i, p in enumerate(pool) if p.get("name") == ep_name), 0)
+                        self.budget.record(stage, pt, ct, time.monotonic() - t0, estimated=(usage is None))
+                        if temp == 0.0:
+                            self.manager.cache_set(cache_key, text)
+                        return text
+                    except Exception as e:
+                        last_err = e
+                        err_hdrs = dict(getattr(getattr(e, "response", None), "headers", {}) or {})
+                        last_cat, last_retry = self.manager.record_failure(ep, call_model, e, headers=err_hdrs)
+                        logger.warning(f"LLM endpoint '{ep_name}' failed [{last_cat.value}] (round {round_idx + 1}/{self.max_retries}): {e}")
+                        self.failover_events.append({"endpoint": ep_name, "stage": stage, "category": last_cat.value, "error": str(e)[:200]})
+                # If all configured credentials failed auth, do not waste retries
+                if last_cat == ErrorCategory.AUTH_401_403 and not self.manager.select_candidates(self._select_model_for_endpoint, mdl, stage):
+                    break
+                if round_idx < self.max_retries - 1 and last_err is not None and not os.getenv("PYTEST_CURRENT_TEST"):
+                    if last_cat in (ErrorCategory.RATE_LIMIT_RPM, ErrorCategory.RATE_LIMIT_TPM, ErrorCategory.CAPACITY_503, ErrorCategory.TIMEOUT_NETWORK):
+                        wait_s = min((last_retry or self.manager.jittered_backoff(round_idx)) + 0.3, 45.0)
+                        time.sleep(wait_s)
+                        self.manager.recheck_health()
+        finally:
+            self.manager.release_slot()
         raise RuntimeError(f"LLM call failed after {self.max_retries} retries across {len(pool)} endpoint(s): {last_err}") from last_err
 
     def _call_ollama(

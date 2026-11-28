@@ -180,6 +180,36 @@
           </div>
         </article>
       </div>
+
+      <article class="card mt-lg" id="provider-dashboard-card">
+        <div class="card-header">
+          <h2>Multi-Provider Quota &amp; Health Monitor</h2>
+          <div class="actions-row">
+            <span id="provider-mode-badge" class="badge badge-cyan">--</span>
+            <span id="provider-fallback-badge" class="badge badge-amber">Primary Active</span>
+            <button type="button" id="recheck-providers-btn" class="btn btn-secondary btn-sm">Recheck Health</button>
+          </div>
+        </div>
+        <p id="provider-pool-meta" class="help-text">Project-aware &amp; org-aware quota tracking (keys never exposed).</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Provider health and quota table">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Provider</th>
+                <th scope="col">Alias</th>
+                <th scope="col">Project / Org</th>
+                <th scope="col">Model</th>
+                <th scope="col">Status</th>
+                <th scope="col">RPM</th>
+                <th scope="col">Tokens</th>
+                <th scope="col">RPD</th>
+                <th scope="col">Last Error / Retry</th>
+              </tr>
+            </thead>
+            <tbody id="provider-health-tbody"></tbody>
+          </table>
+        </div>
+      </article>
     </section>
 
     <!-- PANEL 2: GROUNDABILITY & TOOLS -->

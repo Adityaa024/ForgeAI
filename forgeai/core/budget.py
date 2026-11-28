@@ -1,6 +1,7 @@
 """Budget enforcement — tracks tokens, latency, and marginal ROI early stopping."""
 from __future__ import annotations
 
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,6 +50,7 @@ class BudgetTracker:
         self.max_minutes = max_minutes
         self.min_roi_gain = min_roi_gain
         self._start_time = time.monotonic()
+        self._lock = threading.RLock()
         self._stages: dict[str, StageBudgetEntry] = {}
         self.early_stopped = False
         self.early_stop_reason: Optional[str] = None
@@ -67,20 +69,22 @@ class BudgetTracker:
         estimated: bool = False,
     ) -> None:
         """Record usage for a single LLM or stage invocation."""
-        entry = self._stages.get(stage)
-        if not entry:
-            entry = StageBudgetEntry(stage=stage)
-            self._stages[stage] = entry
-        entry.prompt_tokens += prompt_tokens
-        entry.completion_tokens += completion_tokens
-        entry.total_tokens += prompt_tokens + completion_tokens
-        entry.estimated_tokens = entry.estimated_tokens or estimated
-        entry.latency_seconds += latency_seconds
-        entry.calls += 1
+        with self._lock:
+            entry = self._stages.get(stage)
+            if not entry:
+                entry = StageBudgetEntry(stage=stage)
+                self._stages[stage] = entry
+            entry.prompt_tokens += prompt_tokens
+            entry.completion_tokens += completion_tokens
+            entry.total_tokens += prompt_tokens + completion_tokens
+            entry.estimated_tokens = entry.estimated_tokens or estimated
+            entry.latency_seconds += latency_seconds
+            entry.calls += 1
 
     @property
     def total_tokens(self) -> int:
-        return sum(s.total_tokens for s in self._stages.values())
+        with self._lock:
+            return sum(s.total_tokens for s in self._stages.values())
 
     @property
     def elapsed_seconds(self) -> float:
@@ -113,19 +117,20 @@ class BudgetTracker:
 
     def to_ledger(self) -> BudgetLedger:
         """Export current state to BudgetLedger."""
-        return BudgetLedger(
-            max_tokens=self.max_tokens,
-            max_minutes=self.max_minutes,
-            min_roi_gain=self.min_roi_gain,
-            total_prompt_tokens=sum(s.prompt_tokens for s in self._stages.values()),
-            total_completion_tokens=sum(s.completion_tokens for s in self._stages.values()),
-            total_tokens=self.total_tokens,
-            total_elapsed_seconds=round(self.elapsed_seconds, 3),
-            total_calls=sum(s.calls for s in self._stages.values()),
-            early_stopped=self.early_stopped,
-            early_stop_reason=self.early_stop_reason,
-            stages=list(self._stages.values()),
-        )
+        with self._lock:
+            return BudgetLedger(
+                max_tokens=self.max_tokens,
+                max_minutes=self.max_minutes,
+                min_roi_gain=self.min_roi_gain,
+                total_prompt_tokens=sum(s.prompt_tokens for s in self._stages.values()),
+                total_completion_tokens=sum(s.completion_tokens for s in self._stages.values()),
+                total_tokens=self.total_tokens,
+                total_elapsed_seconds=round(self.elapsed_seconds, 3),
+                total_calls=sum(s.calls for s in self._stages.values()),
+                early_stopped=self.early_stopped,
+                early_stop_reason=self.early_stop_reason,
+                stages=list(self._stages.values()),
+            )
 
     def save(self, run_dir: Path) -> Path:
         """Persist budget_ledger.json inside run_dir."""

@@ -1,9 +1,11 @@
 """ForgeAI Factory Orchestrator — end-to-end deterministic state machine."""
 from __future__ import annotations
 
+import concurrent.futures
 import csv
 import json
 import logging
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -29,6 +31,28 @@ from forgeai.schemas.report import RunManifest
 from forgeai.tools.registry import build_default_registry
 
 logger = logging.getLogger(__name__)
+_CORPUS_CACHE_LOCK = threading.Lock()
+_CORPUS_CACHE: dict[tuple[str, int, int, int, int], tuple[Any, list[Any]]] = {}
+
+
+def _load_or_build_corpus(docs_dir: Path, chunk_size: int, chunk_overlap: int) -> tuple[Any, list[Any], RetrievalIndex]:
+    """Cache parsed manifest and chunks by folder path, file count, and latest mtime."""
+    resolved = docs_dir.resolve()
+    files = [p for p in resolved.iterdir() if p.is_file()] if resolved.exists() else []
+    max_mtime = max((p.stat().st_mtime_ns for p in files), default=0)
+    cache_key = (str(resolved), len(files), max_mtime, chunk_size, chunk_overlap)
+    with _CORPUS_CACHE_LOCK:
+        hit = _CORPUS_CACHE.get(cache_key)
+    if hit is not None:
+        manifest, chunks = hit
+        return manifest, chunks, RetrievalIndex(chunks)
+    manifest, raw_chunks = build_manifest(docs_dir)
+    chunks = rechunk_documents(raw_chunks, chunk_size, chunk_overlap)
+    with _CORPUS_CACHE_LOCK:
+        if len(_CORPUS_CACHE) >= 32:
+            _CORPUS_CACHE.clear()
+        _CORPUS_CACHE[cache_key] = (manifest, chunks)
+    return manifest, chunks, RetrievalIndex(chunks)
 
 
 def run_factory(
@@ -73,6 +97,7 @@ def run_factory(
         is_thinking_model=config.llm.is_thinking_model,
         budget=budget,
         fallback_endpoints=config.llm.fallback_endpoints,
+        primary_project_alias=config.llm.primary_project_alias,
     )
     exec_mode = llm.resolve_mode()
     mode_label = "live_llm_" + exec_mode if llm.is_live else "deterministic_offline_fallback"
@@ -103,14 +128,14 @@ def run_factory(
     (input_dir / "brief.txt").write_text(brief_text, encoding="utf-8")
     run_manifest.brief_hash = file_hash(Path(brief_file))
 
-    # Stage 1: Document Ingestion
+    # Stage 1: Document Ingestion (with cached manifest & chunks on unchanged folder)
     _notify("ingestion", "running", {})
     try:
-        manifest, raw_chunks = build_manifest(Path(docs_dir))
+        manifest, chunks, index = _load_or_build_corpus(
+            Path(docs_dir), config.retrieval.chunk_size, config.retrieval.chunk_overlap
+        )
         (input_dir / "source_manifest.json").write_text(manifest.model_dump_json(indent=2), encoding="utf-8")
         run_manifest.source_manifest_hash = manifest.manifest_id
-        chunks = rechunk_documents(raw_chunks, config.retrieval.chunk_size, config.retrieval.chunk_overlap)
-        index = RetrievalIndex(chunks)
         _notify("ingestion", "complete", {"documents": len(manifest.documents), "chunks": len(chunks)})
     except Exception as e:
         run_manifest.errors.append({"stage": "ingestion", "error": str(e)})
@@ -211,10 +236,21 @@ def run_factory(
 
         responses_by_id = {}
         results = []
-        for case in eval_set.cases:
-            resp = runner.answer(case.question)
-            responses_by_id[case.case_id] = resp
-            results.append(judge.judge_case(case, resp))
+        workers = llm.manager.current_concurrency_limit() if llm.is_live else 1
+        if workers > 1 and len(eval_set.cases) > 1:
+            def _eval_one(case):
+                r_ans = runner.answer(case.question)
+                return case.case_id, r_ans, judge.judge_case(case, r_ans)
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool_exec:
+                for cid, resp, jres in pool_exec.map(_eval_one, eval_set.cases):
+                    responses_by_id[cid] = resp
+                    results.append(jres)
+        else:
+            for case in eval_set.cases:
+                resp = runner.answer(case.question)
+                responses_by_id[case.case_id] = resp
+                results.append(judge.judge_case(case, resp))
 
         scorecard = judge.compute_scorecard(eval_set.cases, results, iteration)
         scorecards.append(scorecard)
@@ -350,6 +386,9 @@ def run_factory(
         transcript_lines.append("")
     (transcript_dir / "sample_chat.txt").write_text("\n".join(transcript_lines), encoding="utf-8")
 
+    run_manifest.config_snapshot["provider_telemetry"] = llm.manager.snapshot(
+        execution_mode=exec_mode, active_model=config.llm.model
+    )
     run_manifest.final_status = report.final_status
     run_manifest.completed_at = datetime.now(timezone.utc)
     run_manifest.artifact_paths = {

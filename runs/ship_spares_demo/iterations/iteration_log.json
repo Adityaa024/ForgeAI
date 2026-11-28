@@ -11,11 +11,11 @@
       "category_targeted": "retrieval_miss",
       "cases_affected": 3
     },
-    "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_parts_catalogue_3ef634ae\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools:\n - tool_id: csv_lookup\n@@ -137,7 +137,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_f12a1e302b5b\n created_at: '2026-11-27T21:42:42.280584Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
+    "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_parts_catalogue_3ef634ae\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools:\n - tool_id: csv_lookup\n@@ -137,7 +137,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_6a22248de463\n created_at: '2026-11-28T07:15:06.973430Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
     "addressed_case_ids": [
-      "eval_d2e1dc3915db",
-      "eval_2935864ed755",
-      "eval_45a925afe04d"
+      "eval_b4e13e07c745",
+      "eval_5b0060d3bfbd",
+      "eval_e365a31a4349"
     ],
     "fields_changed": [
       "retrieval.top_k",
@@ -29,7 +29,7 @@
       "total_passed": 24,
       "total_failed": 3,
       "overall_score": 0.8889,
-      "answerable_fact_coverage": 0.9286,
+      "answerable_fact_coverage": 0.9048,
       "grounding_rate": 1.0,
       "citation_validity": 1.0,
       "correct_refusal_rate": 1.0,
@@ -42,17 +42,17 @@
         {
           "category": "answerable",
           "total": 12,
-          "passed": 12,
-          "failed": 0,
-          "rate": 1.0,
+          "passed": 11,
+          "failed": 1,
+          "rate": 0.9166666666666666,
           "is_deterministic": true
         },
         {
           "category": "multi_document",
           "total": 3,
-          "passed": 0,
-          "failed": 3,
-          "rate": 0.0,
+          "passed": 1,
+          "failed": 2,
+          "rate": 0.3333333333333333,
           "is_deterministic": true
         },
         {
@@ -89,7 +89,7 @@
         }
       ],
       "meets_thresholds": false,
-      "scored_at": "2026-11-27T21:42:42.445285Z"
+      "scored_at": "2026-11-28T07:15:07.158853Z"
     },
     "scorecard_after": {
       "iteration": 1,
@@ -157,7 +157,7 @@
         }
       ],
       "meets_thresholds": true,
-      "scored_at": "2026-11-27T21:42:42.519813Z"
+      "scored_at": "2026-11-28T07:15:07.243946Z"
     },
     "accepted": true,
     "rolled_back": false,

@@ -6,12 +6,12 @@ Playwright collected real V8 `Profiler.takePreciseCoverage` byte and function te
 
 | Metric | Covered | Total | Coverage | Source Evidence |
 |---|---:|---:|---:|---|
-| **`forgeai/web/static/app.js` Inner Byte Coverage** | 34,453 | 34,554 | **99.71%** | `playwright_telemetry.json` |
-| **`forgeai/web/static/app.js` Function Coverage** | 75 | 78 | **96.15%** | `playwright_telemetry.json` |
-| **`forgeai/web/server.py` Backend API Statement Coverage** | 271 | 271 | **100.00%** | `pytest --cov=forgeai --cov-branch` |
-| **`forgeai/web/server.py` Backend API Branch Coverage** | 72 | 72 | **100.00%** | `pytest --cov=forgeai --cov-branch` |
+| **`forgeai/web/static/app.js` Inner Byte Coverage** | 37,064 | 37,165 | **99.73%** | `playwright_telemetry.json` |
+| **`forgeai/web/static/app.js` Function Coverage** | 77 | 81 | **95.06%** | `playwright_telemetry.json` |
+| **`forgeai/web/server.py` Backend API Statement Coverage** | 282 | 282 | **100.00%** | `pytest --cov=forgeai --cov-branch` |
+| **`forgeai/web/server.py` Backend API Branch Coverage** | 74 | 74 | **100.00%** | `pytest --cov=forgeai --cov-branch` |
 
-*(Note: The 3 unexecuted anonymous/arrow blocks inside `app.js` represent defensive network-failure fallbacks when `/api/baseline` or `/api/runs/{id}/status` poll fails with a dropped socket during an active run; core UI journeys execute 99.71% of client bytes cleanly. No artificial exclusions are applied.)*
+*(Note: The unexecuted anonymous/arrow blocks inside `app.js` represent defensive network-failure fallbacks when `/api/baseline`, `/api/providers/health`, or `/api/runs/{id}/status` poll fails with a dropped socket during an active run; core UI journeys execute 99.73% of client bytes cleanly. No artificial exclusions are applied.)*
 
 ---
 

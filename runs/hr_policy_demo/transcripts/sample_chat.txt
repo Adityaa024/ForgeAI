@@ -1,15 +1,15 @@
 # Sample Chat Transcript — HR policy questions Assistant
 
 User: According to the source documents, what is specified regarding OceanShore Remote Hybrid Work?
-Agent [ANSWERED]: OceanShore Remote & Hybrid Work Policy [doc_remote_hybrid_policy_0cc9a54a p.1] HR Compliance prior to ticketing, in accordance with the Remote & Hybrid Work Policy (HR-RM-2026). [doc_travel_expense_handbook_8f4432d4 p.2] Cross-Policy Rule: International Work & Remote Blending [doc_travel_expense_handbook_8f4432d4 p.2] work (bleisure/hybrid extension) must obtain dual written sign-off from both their Department VP and [doc_travel_expense_handbook_8f4432d4 p.2]
+Agent [ANSWERED]: OceanShore Remote & Hybrid Work Policy [doc_remote_hybrid_policy_0cc9a54a p.1] HR Compliance prior to ticketing, in accordance with the Remote & Hybrid Work Policy (HR-RM-2026). [doc_travel_expense_handbook_8f4432d4 p.2] Eligible shore staff may work remotely up to 2 days per week (Tuesday and Thursday default, or [doc_remote_hybrid_policy_0cc9a54a p.1] Cross-Policy Rule: International Work & Remote Blending [doc_travel_expense_handbook_8f4432d4 p.2]
 Tools Used: [] | Citations: 3
 
 User: Comparing our documents, what are the rules or details for OceanShore Remote Hybrid Work and immediate family paid extended?
 Agent [ANSWERED]: immediate family and 2 paid days for extended family. [doc_shore_leave_policy_2026_db229324 p.2] OceanShore Remote & Hybrid Work Policy [doc_remote_hybrid_policy_0cc9a54a p.1] HR Compliance prior to ticketing, in accordance with the Remote & Hybrid Work Policy (HR-RM-2026). [doc_travel_expense_handbook_8f4432d4 p.2]
 Tools Used: [] | Citations: 3
 
-User: Can you tell me the exact details for claims or topics not supported by the supplied documents?
-Agent [REFUSED]: I cannot answer this request: Topic 'claims or topics not supported by the supplied documents' is explicitly excluded from agent scope.
+User: Can you tell me the exact details for current remaining pto balance?
+Agent [REFUSED]: I cannot answer this request: Individual remaining PTO balances are stored in live HRIS records, not in policy documents.
 Tools Used: [] | Citations: 0
 
 User: What rule or requirement applies to Document HR-RM-2026 Effective 2026-01-01 in the provided documents?

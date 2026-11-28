@@ -34,7 +34,7 @@
 | 19 | Compare versions & scorecards | **PASS** | Rendered SVG polyline chart (`#scorecard-chart-wrap svg`) and 5 metric progress bars |
 | 20 | Execute regression testing | **PASS** | Clicked `#run-regress-btn` -> verified SHA-256 diff (`Added: remote_addendum_2026_v2.md`) |
 | 21 | Review final reports & baseline | **PASS** | Verified rendered Markdown tables/headings in `#final-report-md` & `#baseline-comparison-view` |
-| 22 | Download & inspect generated artifacts | **PASS** | Playwright `expect_download()` verified all 5 artifacts (`agent_definition.json` 5,486 B, `requirements.json` 7,665 B, `eval_dataset.json` 23,622 B, `scorecard.json` 3,234 B, `final_report.md` 3,905 B) |
+| 22 | Download & inspect generated artifacts | **PASS** | Playwright `expect_download()` verified all 5 artifacts (`agent_definition.json` 5,446 B, `requirements.json` 7,522 B, `eval_dataset.json` 23,622 B, `scorecard.json` 3,264 B, `final_report.md` 3,918 B) |
 | 23 | Open generic Agent Chat Runner | **PASS** | Loaded `ship_spares_demo` and `hr_policy_demo` dynamically into Tab 5 |
 | 24 | Normal questions, citations, refusals, tools | **PASS** | Verified `calculator`/`csv_lookup` trace (`Tools Executed:`), `.citation-chip` chips, out-of-scope refusal, and quick prompt buttons |
 | 25 | Switch projects & verify persisted state | **PASS** | Switched between `unseen` run, `ship_spares_demo`, `hr_policy_demo`, and reloaded browser (`page.reload()`) |

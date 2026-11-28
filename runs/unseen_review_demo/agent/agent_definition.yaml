@@ -1,5 +1,5 @@
 schema_version: '1.0'
-agent_id: agent_60f864d0cb3e
+agent_id: agent_7a8f4944afc9
 agent_name: IT helpdesk assistant (new engineers)
 purpose: I need an IT helpdesk assistant for new engineers covering laptop provisioning,
   MFA setup, and hardware stipend rules from our onboarding docs. Refuse personal
@@ -55,7 +55,8 @@ system_prompt: 'You are a grounded assistant for: I need an IT helpdesk assistan
 
   Flagged unsupported requests (MUST REFUSE):
 
-  - mfa setup: No supporting chunks found for ''mfa setup'' [moved to must_refuse]
+  - mfa setup: Insufficient lexical evidence in documents (score=0.37, token_ratio=0.00)
+  [moved to must_refuse]
 
   If evidence is insufficient or out of scope, abstain and state clearly what information
   is missing.
@@ -109,7 +110,7 @@ output_contract:
   tool_trace_field: tool_trace
   require_citations_on_answer: true
   max_answer_length: 2000
-model_id: gemini-flash-lite-latest
+model_id: gemini-3.1-flash-lite-preview
 temperature: 0.0
 max_response_tokens: 1024
 eval_thresholds:
@@ -117,8 +118,8 @@ eval_thresholds:
   correct_refusal: 0.9
   citation_validity: 0.95
   output_contract_validity: 1.0
-requirements_version: reqs_2d5ec09abc67
-created_at: '2026-11-27T21:42:42.563529Z'
+requirements_version: reqs_c15cc77f54b3
+created_at: '2026-11-28T07:15:07.312654Z'
 version: 2
 generation_trace:
   has_csv: true

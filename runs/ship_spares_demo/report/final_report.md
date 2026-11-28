@@ -1,6 +1,6 @@
 # ForgeAI Quality Report: Procurement assistant (vessel superintendents)
 
-⚠️ **Final Status: PASS_WITH_LIMITATIONS**
+✅ **Final Status: PASS**
 **Overall Score: 100.0%**
 **Execution Mode:** `deterministic_offline_fallback` | **Checkpoint:** `auto_unattended`
 
@@ -10,19 +10,16 @@
 Purpose: I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.
 Audience: vessel superintendents
 Scope: I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.
-Topics checked: 4 | Supported: 3, Partially supported: 1, Unsupported (moved to refusal): 0
-
-### ⚠️ Unsupported Requirements Flagged Before Generation
-- spare parts: Partial match (score=0.28, token_ratio=0.50)
+Topics checked: 4 | Supported: 4, Partially supported: 0, Unsupported (moved to refusal): 0
 
 ## 2. Per-Iteration Scorecard
-- Eval Set: `evalset_86adabcb169e` (SHA-256: `8140ac97638c413b...`)
+- Eval Set: `evalset_150711d592bb` (SHA-256: `2a0d883d82780a0d...`)
 - Total Frozen Cases: 27 (filtered invalid candidates: 1)
-- Categories: multi_document: 3, answerable: 12, ambiguous: 3, out_of_scope: 3, tool_required: 3, missing_evidence: 3
+- Categories: answerable: 12, ambiguous: 3, out_of_scope: 3, missing_evidence: 3, multi_document: 3, tool_required: 3
 
 | Iter | Overall | Fact Coverage | Grounding | Citations | Refusal | Contract | Hallucination |
 |------|---------|---------------|-----------|-----------|---------|----------|---------------|
-| 0 | 88.9% | 92.9% | 100.0% | 100.0% | 100.0% | 100.0% | 0.0% |
+| 0 | 88.9% | 90.5% | 100.0% | 100.0% | 100.0% | 100.0% | 0.0% |
 | 1 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 0.0% |
 
 ### Thresholds Check (Final Iteration)
@@ -47,18 +44,19 @@ Topics checked: 4 | Supported: 3, Partially supported: 1, Unsupported (moved to 
 - Zero remaining failures on this frozen eval set (note: small sample size caveat applies).
 
 ## 5. Pipeline Trustworthiness Audit
-- Agent Model: `gemini-flash-lite-latest`
+- Agent Model: `gemini-3.1-flash-lite-preview`
 - Judge Model: `gemini-3.1-flash-lite-preview`
-- Judge Independent: Yes
+- Judge Independent: No — deterministic Tier-1 checks authoritative
 - Retrieval: `hybrid`
 
 ### Known Limitations
 - Evaluation sample size is 27 cases — interpret percentage confidence conservatively.
+- Judge independence is LOW (same model/offline harness) — Tier-1 deterministic checks are authoritative.
 - Executed in deterministic offline mode (no external LLM endpoint configured); extractive synthesis used.
 
 ### Prompt Tournament Winner: `Strict Extractive`
 
-### Budget Ledger: 0 tokens, 0.34s
+### Budget Ledger: 0 tokens, 0.39s
 
 ## 6. Tool Attachment Ledger
 | Tool ID | Decision | Reason / Justification |

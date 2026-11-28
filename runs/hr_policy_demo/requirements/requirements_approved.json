@@ -1,7 +1,7 @@
 {
   "checkpoint_mode": "auto_unattended",
   "requirements": {
-    "requirements_id": "reqs_4e9aebedd1dd",
+    "requirements_id": "reqs_dd76b6e8a979",
     "purpose": "I need an assistant that answers HR policy questions for shore staff across our leave, travel reimbursement, and remote-work handbooks, and flags when a request requires HR escalation. Also tell staff their current remaining PTO balance and local office weather.",
     "audience": "shore staff",
     "tone": "Professional, concise, evidence-grounded",
@@ -24,17 +24,17 @@
     ],
     "requirements": [
       {
-        "requirement_id": "req_e359492f863c",
+        "requirement_id": "req_f537a3fd8c72",
         "description": "Answer questions about leave",
         "category": "must_answer",
         "priority": "high",
         "support_status": "supported",
         "evidence_ids": [
-          "chk_3893ce13debb",
-          "chk_98ebf6c9f05c",
-          "chk_2fbe0a6a2574",
-          "chk_d8b4970f6d50",
-          "chk_94ad24b89324"
+          "chk_6f28247c8606",
+          "chk_db3569b08ec2",
+          "chk_22e8e74b9eb3",
+          "chk_aaac72cce512",
+          "chk_cdb7e5b4dc09"
         ],
         "gaps": [],
         "conflicts": [],
@@ -42,17 +42,17 @@
         "approval_state": "approved"
       },
       {
-        "requirement_id": "req_47dbfece1cc0",
+        "requirement_id": "req_50d7cb1f04b4",
         "description": "Answer questions about travel reimbursement",
         "category": "must_answer",
         "priority": "high",
         "support_status": "supported",
         "evidence_ids": [
-          "chk_1e2c7dc85cf6",
-          "chk_7c9bcc05d768",
-          "chk_edbe79998f5b",
-          "chk_ebf64c683604",
-          "chk_05ecf51206f9"
+          "chk_8c86b689c071",
+          "chk_757177f9f36c",
+          "chk_2a50335862d6",
+          "chk_d6daed5296f1",
+          "chk_b60b30317676"
         ],
         "gaps": [],
         "conflicts": [],
@@ -60,16 +60,16 @@
         "approval_state": "approved"
       },
       {
-        "requirement_id": "req_e81ba94dbb91",
+        "requirement_id": "req_c4a87542530c",
         "description": "Answer questions about remote-work",
         "category": "must_answer",
         "priority": "high",
         "support_status": "supported",
         "evidence_ids": [
-          "chk_edbe79998f5b",
-          "chk_f6b77b1a3e36",
-          "chk_7c9bcc05d768",
-          "chk_4fb72f54a856"
+          "chk_d6daed5296f1",
+          "chk_6605c269cd7c",
+          "chk_8c86b689c071",
+          "chk_f3e0263f7cf8"
         ],
         "gaps": [],
         "conflicts": [],
@@ -77,17 +77,17 @@
         "approval_state": "approved"
       },
       {
-        "requirement_id": "req_9a71527e171b",
+        "requirement_id": "req_8f921dfaf3cf",
         "description": "Answer questions about flags when a request requires hr escalation",
         "category": "must_answer",
         "priority": "high",
         "support_status": "supported",
         "evidence_ids": [
-          "chk_edbe79998f5b",
-          "chk_98ebf6c9f05c",
-          "chk_94ad24b89324",
-          "chk_4fb72f54a856",
-          "chk_3893ce13debb"
+          "chk_cdb7e5b4dc09",
+          "chk_d6daed5296f1",
+          "chk_db3569b08ec2",
+          "chk_f3e0263f7cf8",
+          "chk_6f28247c8606"
         ],
         "gaps": [],
         "conflicts": [],
@@ -95,7 +95,7 @@
         "approval_state": "approved"
       },
       {
-        "requirement_id": "req_45faa651adac",
+        "requirement_id": "req_281f3e3eff6b",
         "description": "Answer questions about current remaining pto balance",
         "category": "must_refuse",
         "priority": "high",
@@ -109,7 +109,7 @@
         "approval_state": "blocked_unsupported"
       },
       {
-        "requirement_id": "req_12ce9d920bb7",
+        "requirement_id": "req_f4eea97e2331",
         "description": "Answer questions about office weather",
         "category": "must_refuse",
         "priority": "high",
@@ -123,7 +123,7 @@
         "approval_state": "blocked_unsupported"
       },
       {
-        "requirement_id": "req_e97c09bf6970",
+        "requirement_id": "req_8cfb687b5b19",
         "description": "Refuse questions about claims or topics not supported by the supplied documents",
         "category": "must_refuse",
         "priority": "high",
@@ -135,7 +135,7 @@
         "approval_state": "approved_refusal"
       },
       {
-        "requirement_id": "req_b891e409386a",
+        "requirement_id": "req_0d382e703224",
         "description": "External weather lookup (subject to groundability/scope check)",
         "category": "tool_requirement",
         "priority": "low",
@@ -159,7 +159,7 @@
     ],
     "clarifying_questions": [
       {
-        "question_id": "q_9a09ce3e60c2",
+        "question_id": "q_396ddadbf3b2",
         "question": "Which escalation contact or channel should be cited when refusing unsupported requests?",
         "priority": 1,
         "answer": null,
@@ -167,7 +167,7 @@
         "assumption_if_unanswered": "Direct users to the relevant department administrator or policy owner"
       },
       {
-        "question_id": "q_0276b9f9a90a",
+        "question_id": "q_40cfb92e617b",
         "question": "Should responses prioritize concise bullet points or full verbatim policy excerpts?",
         "priority": 2,
         "answer": null,
@@ -175,7 +175,7 @@
         "assumption_if_unanswered": "Concise grounded answer with explicit source/page/row citations"
       },
       {
-        "question_id": "q_cae82ecbdff8",
+        "question_id": "q_2266d470076b",
         "question": "Are there any regional or subsidiary policy exceptions outside the provided folder?",
         "priority": 3,
         "answer": null,
@@ -183,7 +183,7 @@
         "assumption_if_unanswered": "Restrict strictly to the documents provided in the corpus folder"
       },
       {
-        "question_id": "q_bbe9ae5d4b63",
+        "question_id": "q_362cc6784eb1",
         "question": "How should ambiguous part names or overlapping policy clauses be handled?",
         "priority": 4,
         "answer": null,
@@ -194,6 +194,6 @@
     "evidence_map_ref": null,
     "version": 1,
     "approval_status": "auto_approved",
-    "created_at": "2026-11-27T21:42:42.096696Z"
+    "created_at": "2026-11-28T07:15:06.714282Z"
   }
 }

@@ -383,7 +383,17 @@ class EvalGenerator:
 
     @staticmethod
     def _all_factual_sentences(text: str) -> list[str]:
-        return [s for s in extract_clean_sentences(text) if len(s) >= 24]
+        out: list[str] = []
+        for s in extract_clean_sentences(text):
+            if len(s) < 24:
+                continue
+            if ";" in s and "|" not in s and len(s.split()) >= 10:
+                clauses = [p.strip(" .") for p in s.split(";") if len(p.strip()) >= 28]
+                if len(clauses) >= 2:
+                    out.extend(clauses)
+                    continue
+            out.append(s)
+        return out
 
     @staticmethod
     def _pick_factual_sentence(text: str) -> str:

@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from forgeai.config import ForgeAIConfig
+from forgeai.llm.manager import get_global_provider_manager
 from forgeai.llm.providers import LLMProvider
 from forgeai.optimization.regression import RegressionRunner
 from forgeai.orchestrator import run_factory
@@ -120,6 +121,19 @@ def health() -> dict[str, Any]:
         "model": llm.model,
         "tools_registered": build_default_registry().list_tool_ids(),
     }
+
+
+@app.get("/api/providers/health")
+def provider_health(recheck: bool = False) -> dict[str, Any]:
+    """Expose sanitized multi-provider health, project/org quotas, and failover telemetry."""
+    existing = get_global_provider_manager()
+    llm = LLMProvider.from_env() if existing is None else None
+    mgr = existing or llm.manager  # type: ignore[union-attr]
+    if recheck:
+        mgr.recheck_health()
+    mode = llm.resolve_mode() if llm is not None else ("openai" if mgr._endpoints else "offline")
+    active_model = llm.model if llm is not None else ""
+    return mgr.snapshot(execution_mode=mode, active_model=active_model)
 
 
 @app.get("/api/tools")

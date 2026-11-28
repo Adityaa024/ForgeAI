@@ -8,8 +8,9 @@ Complete inventory of routes, views, components, interactive controls, expected 
 |---|---|---|---|---|
 | `GET /` | Foundry Workbench HTML shell (`index.html`) | Serves workbench UI with landmarks & initial boot calls | PASS | `playwright_telemetry.json` (`J1_initial_load`) |
 | `GET /static/styles.css` | Foundry Workbench responsive & theme CSS | Dark/Light CSS tokens, 6-viewport responsive layout & mobile cards | PASS | `screenshots/*.png` |
-| `GET /static/app.js` | Safe-DOM client controller (zero `innerHTML`) | Controls 5 panels, DAG, uploads, checkpoint, downloads, chat, regression | PASS | `playwright_telemetry.json` (`99.71%` bytes) |
+| `GET /static/app.js` | Safe-DOM client controller (zero `innerHTML`) | Controls 5 panels, DAG, uploads, checkpoint, downloads, chat, regression | PASS | `playwright_telemetry.json` (`99.73%` bytes) |
 | `GET /api/health` | Runtime health, active mode & tool count | Updates `#health-text` without exposing API keys | PASS | `J1_initial_load`, `test_security.py` |
+| `GET /api/providers/health` | Multi-provider quota & health telemetry (`?recheck=true\|false`) | Updates `#provider-health-tbody` & mode/cache summary with zero exposed keys | PASS | `test_workbench_target6.py`, `test_provider_manager_and_limitations.py` |
 | `GET /api/demos` | Corpus preset list (`hr_policy`, `ship_spares`, `unseen_review`) | Populates `#preset-select` and pre-fills `#brief-input` | PASS | `desktop_1440_console.png` |
 | `POST /api/uploads` | Multi-format upload + ext/size/filename guard | Saves `.pdf/.csv/.txt/.md`, rejects `.exe`/empty/`>10MB` with 400 | PASS | `J5_multi_format_upload`, `J6_invalid_oversized_upload` |
 | `GET /api/runs` & `GET /api/runs/{run_id}` | Project run switcher & full state loader | Loads persisted demos & user runs, switches projects cleanly | PASS | `J25` reload check |
@@ -31,7 +32,8 @@ Complete inventory of routes, views, components, interactive controls, expected 
 | | `#theme-toggle` | Switches Dark ↔ Light theme, updates `data-theme` & `aria-pressed` | Verified in Dark & Light modes (`0` axe violations); **PASS** |
 | **Skip Link & Navigation** | `a.skip-link` | Keyboard skip directly to `main#main-content` | Present, focus-revealed & accessible; **PASS** |
 | | `nav[role="tablist"]` (`#tab-console`, `#tab-grounding`, `#tab-evals`, `#tab-report`, `#tab-chat`) | Mouse click + WAI-ARIA `ArrowRight`, `ArrowLeft`, `Home`, `End` tab switching | Verified keyboard & click switching; **PASS** |
-| **Tab 1: Factory Console** | `#preset-select` | Selects corpus preset & updates `#brief-input` | Verified changing presets updates brief & clears upload notice; **PASS** |
+| **Tab 1: Factory Console** | `#provider-dashboard-card`, `#provider-health-tbody`, `#recheck-providers-btn`, `#provider-summary-badge` | Live multi-provider status table, RPM/TPM/RPD usage, measured vs. estimated badge & manual recheck | Populates `#provider-health-tbody` on boot and `#recheck-providers-btn` click without exposing secrets; **PASS** |
+| | `#preset-select` | Selects corpus preset & updates `#brief-input` | Verified changing presets updates brief & clears upload notice; **PASS** |
 | | `#custom-files`, `#upload-status` | Uploads multi-format `.pdf/.csv/.txt/.md`; shows visible errors for disallowed/empty files | Uploaded 5-file batch; rejected `.exe` & 0-byte visibly (`error-text`); **PASS** |
 | | `#brief-input`, `#run-name-input`, `#max-iter-input`, `#max-tokens-input` | Brief & build budget inputs with HTML validation/labels | Tested unseen brief submission with XSS string & custom budgets; **PASS** |
 | | `#tournament-check`, `#checkpoint-check` | Toggles prompt tournament & Human Checkpoint pause | Tested enabled/disabled combinations; **PASS** |

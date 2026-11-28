@@ -69,8 +69,8 @@ class TestProviderFailoverAndConfigBranches:
         assert len(pool) == 3
 
         # Model family substitution across Groq / Gemini endpoints
-        assert lp._select_model_for_endpoint(pool[2], "gemini-flash-lite-latest", "llm") == "openai/gpt-oss-20b"
-        assert lp._select_model_for_endpoint(pool[2], "gemini-3.1-flash-lite-preview", "judge") == "openai/gpt-oss-120b"
+        assert lp._select_model_for_endpoint(pool[2], "gemini-flash-lite-latest", "llm") == "qwen/qwen3.8-27b"
+        assert lp._select_model_for_endpoint(pool[2], "gemini-3.1-flash-lite-preview", "judge") == "qwen/qwen3.8-27b"
         assert lp._select_model_for_endpoint(pool[0], "openai/gpt-oss-20b", "llm") == "gemini-flash-lite-latest"
 
         # Failover succeeds when primary + gemini_backup fail and groq_backup succeeds
@@ -133,10 +133,11 @@ class TestProviderFailoverAndConfigBranches:
 
         lp_sleep = LLMProvider(provider="openai", api_key="k1", max_retries=2)
         with patch.object(lp_sleep, "_get_client_for", return_value=bad_client):
-            with patch("forgeai.llm.providers.time.sleep") as m_sleep:
-                with pytest.raises(RuntimeError):
-                    lp_sleep.complete("s", "u")
-                assert m_sleep.called
+            with patch("forgeai.llm.providers.os.getenv", return_value=None):
+                with patch("forgeai.llm.providers.time.sleep") as m_sleep:
+                    with pytest.raises(RuntimeError):
+                        lp_sleep.complete("s", "u")
+                    assert m_sleep.called
 
 
 class TestToolsValidatorsSchemasAndLoaders:

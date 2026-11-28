@@ -1,9 +1,9 @@
 # Requirements Document: I need an IT helpdesk assistant for new engineers covering laptop provisioning, MFA setup, and hardware stipend rules from our onboarding docs. Refuse personal payroll tax questions and weather.
 
-**ID:** reqs_2d5ec09abc67
+**ID:** reqs_c15cc77f54b3
 **Version:** 1
 **Status:** auto_approved
-**Created:** 2026-11-27T21:42:42.559288+00:00
+**Created:** 2026-11-28T07:15:07.300721+00:00
 
 ## Purpose
 I need an IT helpdesk assistant for new engineers covering laptop provisioning, MFA setup, and hardware stipend rules from our onboarding docs. Refuse personal payroll tax questions and weather.
@@ -32,7 +32,7 @@ I need an IT helpdesk assistant for new engineers covering laptop provisioning, 
 - mfa setup
 
 ## ⚠️ Unsupported Requirements (Flagged)
-- ❌ mfa setup: No supporting chunks found for 'mfa setup' [moved to must_refuse]
+- ❌ mfa setup: Insufficient lexical evidence in documents (score=0.37, token_ratio=0.00) [moved to must_refuse]
 
 ## Assumptions
 - Conservative unattended defaults applied for unanswered clarifications
@@ -41,33 +41,33 @@ I need an IT helpdesk assistant for new engineers covering laptop provisioning, 
 
 ## Requirements
 
-### req_b6b1426bfb3f: Answer questions about laptop provisioning
+### req_b5a96153bdcb: Answer questions about laptop provisioning
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_d7397fe4f5c8: Answer questions about mfa setup
+### req_74c482b5b38c: Answer questions about mfa setup
 - Category: must_refuse
 - Priority: high
 - Support: ❌ unsupported
-- Gaps: No supporting chunks found for 'mfa setup'
+- Gaps: Insufficient lexical evidence in documents (score=0.37, token_ratio=0.00)
 
-### req_2a0a316d29d1: Answer questions about hardware stipend rules
+### req_c08151b63158: Answer questions about hardware stipend rules
 - Category: must_answer
 - Priority: high
 - Support: ✅ supported
 
-### req_c0bcba8da81d: Refuse questions about personal payroll tax questions
+### req_5484795c6dff: Refuse questions about personal payroll tax questions
 - Category: must_refuse
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_562e45826291: Refuse questions about weather
+### req_246f8f8795da: Refuse questions about weather
 - Category: must_refuse
 - Priority: high
 - Support: ➖ not_applicable
 
-### req_a370a66b6bf1: External weather lookup (subject to groundability/scope check)
+### req_41b8c8fa7235: External weather lookup (subject to groundability/scope check)
 - Category: tool_requirement
 - Priority: low
 - Support: ➖ not_applicable

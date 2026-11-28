@@ -198,9 +198,11 @@ def test_target6_full_ui_journeys_responsive_a11y_and_security(target6_server_ur
 
         page.on("response", _on_response)
 
-        # J1-J2: Launch & initial load + tools/baseline check + secret leak check
+        # J1-J2: Launch & initial load + tools/baseline/provider-dashboard check + secret leak check
         page.goto(target6_server_url, wait_until="networkidle")
         page.wait_for_function("document.getElementById('health-text').textContent.includes('Mode:')")
+        page.wait_for_selector("#provider-health-tbody tr")
+        page.click("#recheck-providers-btn")
         html_src = page.content()
         for secret_prefix in ("AQ.Ab8", "gsk_", "AIza"):
             assert secret_prefix not in html_src
