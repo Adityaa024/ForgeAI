@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -88,7 +89,7 @@ class AgentGenerator:
 
         # Apply deterministic Tool Gatekeeper
         definition = self._validate_tools(definition, requirements, manifest)
-        definition.model_id = self.llm.model
+        definition.model_id = self.llm.model if self.llm.is_live else "deterministic_offline"
 
         errors = validate_agent_definition(definition, self.registry)
         if errors:
@@ -152,7 +153,9 @@ class AgentGenerator:
                 justification="CSV documents present and brief requires structured catalogue lookup",
                 requirement_ids=[r.requirement_id for r in reqs.requirements if r.tool_requirement == "csv_lookup"],
             ))
-        if any(w in in_scope for w in ["calculate", "total cost", "discount", "math", "sum"]):
+        if re.search(r"\bcalculat", in_scope) or any(
+            w in in_scope for w in ["comput", "prorate", "late fee", "total cost", "discount", "math", "sum"]
+        ):
             candidates.append(ToolSelection(
                 tool_id="calculator",
                 justification="Brief requires arithmetic / discount / total cost calculation",

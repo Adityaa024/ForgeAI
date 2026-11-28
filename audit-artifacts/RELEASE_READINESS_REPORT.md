@@ -71,12 +71,12 @@ Evaluated across **5 genuinely unseen domain briefs** created fresh during audit
 
 - **Security (`SECURITY_AUDIT.md`):** High traversal vulnerability in `/api/runs/start` & `/api/regress`, Medium short-citation bypass, and Low redirect-SSRF defense repaired cleanly. Residual operational assumption: add reverse-proxy auth for multi-user hosting.
 - **Performance & Memory:** 5 unseen offline domains generated & verified in `0.70s`–`5.77s` each (`15.47 MB` peak traced RAM across all 5 runs). Live `U1_saas_sla` executed end-to-end across 3 providers in `529.55s` (`18` cache hits, `0` failed pipelines despite Gemini timeouts).
-- **Post-Repair Full Regression Suite (`task-2281` + AST Check):**
+- **Post-Repair & Phase 11.6 Full Regression Suite (`task-2669` + AST Check):**
   - Command: `python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=term-missing --cov-fail-under=100 -v --tb=short`
-  - **164 passed, 0 failed, 0 skipped** in `323.10s` (`exit code 0`)
-  - **Statement Coverage:** **`4,470 / 4,470` (`100.00%`)** across all 36 modules
-  - **Branch Coverage:** **`1,478 / 1,478` (`100.00%`)**
-  - **AST Function Coverage:** **`248 / 248` (`100.00%`)**
+  - **165 passed, 0 failed, 0 skipped** in `485.41s` (`exit code 0`)
+  - **Statement Coverage:** **`4,501 / 4,501` (`100.00%`)** across all 36 modules
+  - **Branch Coverage:** **`1,496 / 1,496` (`100.00%`)**
+  - **AST Function Coverage:** **`249 / 249` (`100.00%`)**
   - **UI / E2E / Accessibility (`playwright_telemetry.json`):** `2 / 2` Chromium E2E suites passed, **`0` `axe-core` WCAG 2.2 AA violations** across all 10 Dark/Light states, `0` viewport overflow/overlap/clipped buttons across `1440px`..`360px` (verified `768px` tablet card stack), **`99.73%`** CDP JS inner-byte coverage (`37,064 / 37,165`).
   - **Canonical Validation (`forgeai.cli validate`):** `runs/hr_policy_demo`, `runs/ship_spares_demo`, `runs/unseen_review_demo` all exited `0`.
 
@@ -94,4 +94,4 @@ Evaluated across **5 genuinely unseen domain briefs** created fresh during audit
 ## 8. Verdict Explanation
 
 **Verdict: `READY WITH MINOR ISSUES`**  
-ForgeAI passes **100%** of functional, security, UI/accessibility (`0` WCAG violations), coverage (`100.00%` statements/branches/functions across `164/164` tests), canonical CLI validation, 5/5 unseen offline domain builds, and a real live multi-provider unseen build under active API faults. The severe audit defects discovered (`upload_../` traversal, empty-draft `ANSWERED`, single-char citation bypass, stale nested cache, scoped `salary` refusal, and offline `compute` tool omission) are verified fixed; only multi-tenant web auth, empty-corpus refusal-count enforcement, and offline multi-doc contradiction synthesis remain as non-blocking minor limitations for v1.0 release.
+ForgeAI passes **100%** of functional, security, UI/accessibility (`0` WCAG violations), coverage (`100.00%` statements/branches/functions across `165/165` tests), canonical CLI validation, `15/15` unseen offline domain builds (`U1–U5` + `N1–N10`), and real live multi-provider unseen builds under active API faults. All audit and Phase 11.5–11.6 defects (`upload_../` traversal, empty-draft `ANSWERED`, single-char citation bypass, stale nested cache, scoped `salary` refusal, `F-01` exclusion stems, `F-02` `calculat*`, `F-04` live warehouse stock refusal, `F-05/G1` offline model attribution, and `F-06` poisoned CSV lexical echo) are verified fixed; only multi-tenant web auth, non-WCAG `region` best-practice rule, empty-corpus refusal-count enforcement, and offline multi-doc contradiction synthesis remain as non-blocking minor limitations for v1.0 release.

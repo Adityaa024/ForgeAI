@@ -35,16 +35,16 @@ Executed against commit `6189cf7` via `python -m pytest tests/ --cov=forgeai --c
 
 ---
 
-## 3. Post-Audit Final Verification Update (`task-2281` & Phase 10 Revalidation)
+## 3. Post-Audit & Phase 11.6 Final Verification Update (`task-2669`)
 
-Following independent Phase 2–8 security and runtime repairs (`SEC-01` preset path-traversal confinement in `server.py`, `SEC-02` anchored `is_valid_document_ref()` citation check, `SEC-03` `follow_redirects=False` in `public_http.py`, empty LLM draft `REFUSED` fallback, recursive `rglob("*")` corpus cache invalidation + `index.close()`, scoped `"salary"` check, and `interviewer.py` offline `calculator` trigger alignment), the full post-edit suite was re-verified:
+Following independent Phase 2–8 security/runtime repairs and Phase 11.6 remediations (`F-06` prompt-injection echo & secret extraction block, `F-01` normalized stem exclusion matching, `F-04` live warehouse stock refusal vs. policy/historical answers, `F-02` `calculat*` morphological tool matching, and `F-05/G1` transparent `"deterministic_offline"` attribution on offline runs), the complete test suite was re-verified:
 
-- **Post-Audit Pytest Outcome (`task-2281`):** **`164 passed, 0 failed, 0 skipped`** in `323.10s (0:05:23)` — **exit code 0** (`2` E2E, `7` integration, `22` security, `133` unit).
-- **Post-Audit Python Coverage Across All 36 First-Party Modules (`forgeai/`):**
-  - **Statement Coverage:** **`100.00%`** (`4,470 / 4,470` statements; `0` missed)
-  - **Branch Coverage:** **`100.00%`** (`1,478 / 1,478` branches; `0` partial branches)
-  - **AST Function Coverage:** **`100.00%`** (`248 / 248` functions executed; `0` missed)
+- **Final Pytest Outcome (`task-2669`):** **`165 passed, 0 failed, 0 skipped`** in `485.41s (0:08:05)` — **exit code 0** (`2` E2E, `7` integration, `22` security, `134` unit).
+- **Final Python Coverage Across All 36 First-Party Modules (`forgeai/`):**
+  - **Statement Coverage:** **`100.00%`** (`4,501 / 4,501` statements; `0` missed)
+  - **Branch Coverage:** **`100.00%`** (`1,496 / 1,496` branches; `0` partial branches)
+  - **AST Function Coverage:** **`100.00%`** (`249 / 249` functions executed; `0` missed)
 - **Additional Unseen-Domain Generalization Verified (`RELEASE_READINESS_REPORT.md`):**
-  - **`5 / 5` Unseen Offline Domains (`U1–U5`):** `19/20` to `23/23` pass rates with expected least-privilege tool matching.
-  - **`1` Live Unseen Multi-Provider Domain (`U1_saas_sla`):** Improved from Iteration 0 **`20/23 (86.96%)`** to Iteration 1 **`21/23 (91.30%)`** across `88` live API calls (`primary`, `gemini_backup`, `groq_backup`) + `18` cache hits.
+  - **`5 / 5` Initial Unseen Offline Domains (`U1–U5`) + `10 / 10` Fresh Unseen Offline Domains (`N1–N10`):** `15 / 15` unseen offline builds generated validated runnable agents, matched expected least-privilege tools, answered grounded queries, and refused traps (`0.0%` hallucinations).
+  - **Live Multi-Provider Unseen Runs:** `U1_saas_sla` improved **`20/23 (86.96%) -> 21/23 (91.30%)`** across `88` live calls; bounded live workflows `L1` (`0.90 -> 0.95`) and `L2` (`0.90`) + post-fix live smoke verification (`1.0`, preserving `agent_model = gemini-3.1-flash-lite-preview`) all succeeded.
 

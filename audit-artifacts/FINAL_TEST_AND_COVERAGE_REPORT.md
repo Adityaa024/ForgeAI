@@ -11,9 +11,9 @@ Executed via `python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=te
 
 | Metric | Covered | Total | Rate | Method |
 |---|---:|---:|---:|---|
-| **Statement Coverage** | 4,470 | 4,470 | **100.00%** | `pytest-cov` / `coverage.py` across all 36 modules |
-| **Branch Coverage** | 1,478 | 1,478 | **100.00%** | `coverage.py --cov-branch` (`0` partial branches) |
-| **Function Coverage** | 248 | 248 | **100.00%** | AST function-body intersection against `.coverage` |
+| **Statement Coverage** | 4,501 | 4,501 | **100.00%** | `pytest-cov` / `coverage.py` across all 36 modules |
+| **Branch Coverage** | 1,496 | 1,496 | **100.00%** | `coverage.py --cov-branch` (`0` partial branches) |
+| **Function Coverage** | 249 | 249 | **100.00%** | AST function-body intersection against `.coverage` |
 
 **Packaging / Environment Fix Applied:** Added `python-multipart>=0.0.9` to `pyproject.toml` dependencies (fixing the GitHub Actions collection error on FastAPI `UploadFile` endpoints) and `axe-core` installation inside `.github/workflows/ci.yml`.
 
@@ -27,7 +27,7 @@ Executed via `python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=te
 | `tests/integration/` | Document-to-index flow, Groundability Guard, Tool Gatekeeper discipline, max-3 iteration & SHA-256 frozen eval invariants | **PASSED** (`100%`) |
 | `tests/security/` | Prompt injection neutralization, unattached tool execution block, OutputValidator hallucinated-tool rejection, private/loopback/metadata IP SSRF block, calculator RCE/DoS AST blocks, path traversal prefix-bypass block, secret redaction | **PASSED** (`100%`) |
 | `tests/e2e/` | Real `uvicorn` FastAPI + Chromium Playwright journeys, multi-format uploads + `.exe`/empty/`>10MB` rejection, Intake Q&A + Checkpoint Approve/Edit/Abort, 5 real artifact downloads, Chat + XSS payloads, Regression Mode, `axe-core` WCAG 2.2 AA, 6-viewport geometry, V8 CDP coverage | **PASSED** (`2 / 2`) |
-| **Total Suite** | **164 / 164 tests** (`323.10s`) | **PASSED (0 failures, 0 skipped)** |
+| **Total Suite** | **165 / 165 tests** (`485.41s`) | **PASSED (0 failures, 0 skipped)** |
 
 ---
 

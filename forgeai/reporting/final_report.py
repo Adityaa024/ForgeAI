@@ -39,9 +39,10 @@ class ReportGenerator:
         final_status = self._determine_status(final_sc, requirements, early_stop_reason)
         failure_explanations = self._explain_failures(failed_cases, final_sc)
 
-        judge_model = (config_snapshot or {}).get("judge_model", definition.model_id or "same as agent")
-        agent_model = definition.model_id or (config_snapshot or {}).get("model", "configured model")
-        judge_indep = bool(judge_model and agent_model and judge_model != agent_model)
+        is_offline = execution_mode == "deterministic_offline_fallback"
+        judge_model = "deterministic_offline" if is_offline else (config_snapshot or {}).get("judge_model", definition.model_id or "same as agent")
+        agent_model = "deterministic_offline" if is_offline else (definition.model_id or (config_snapshot or {}).get("model", "configured model"))
+        judge_indep = bool(not is_offline and judge_model and agent_model and judge_model != agent_model)
 
         limitations = [
             f"Evaluation sample size is {len(eval_set.cases)} cases — interpret percentage confidence conservatively.",

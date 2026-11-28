@@ -1,6 +1,7 @@
 """Deterministic Tool Gatekeeper & Agent Definition Validator (Least Privilege)."""
 from __future__ import annotations
 
+import re
 from typing import Tuple
 
 from forgeai.schemas.agent_definition import AgentDefinition, RejectedTool, ToolSelection
@@ -93,7 +94,9 @@ class ToolGatekeeper:
             return False, "CSV exists but brief does not request tabular/catalogue lookup"
 
         if tool_id == "calculator":
-            if any(w in in_scope_text for w in ["calculate", "calculation", "calculator", "comput", "multiply", "allowance", "total cost", "discount", "math", "arithmetic", "sum", "prorate", "formula"]):
+            if re.search(r"\bcalculat", in_scope_text) or any(
+                w in in_scope_text for w in ["comput", "multiply", "allowance", "total cost", "discount", "math", "arithmetic", "sum", "prorate", "formula"]
+            ):
                 return True, "In-scope requirements call for arithmetic or cost/discount calculations"
             return False, "No mathematical or numerical calculation required by brief"
 

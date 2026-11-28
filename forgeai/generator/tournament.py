@@ -72,7 +72,7 @@ class PromptTournament:
         """Run tournament over stratified subset and return (winning_definition, tournament_results)."""
         subset = self._stratified_subset(eval_cases, subset_size)
         candidates = build_candidate_prompts(base_definition)
-        judge = Judge(self.llm, self.manifest, judge_model=self.llm.model)
+        judge = Judge(self.llm, self.manifest, judge_model=(self.llm.model if self.llm.is_live else "deterministic_offline"))
 
         standings: list[dict[str, Any]] = []
         per_candidate_results: dict[str, list] = {}

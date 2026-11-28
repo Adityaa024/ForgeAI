@@ -101,16 +101,18 @@ def run_factory(
     )
     exec_mode = llm.resolve_mode()
     mode_label = "live_llm_" + exec_mode if llm.is_live else "deterministic_offline_fallback"
+    eff_model = config.llm.model if llm.is_live else "deterministic_offline"
+    eff_judge_model = config.llm.judge_model if llm.is_live else "deterministic_offline"
 
     run_manifest = RunManifest(
         config_snapshot={
             "provider": exec_mode,
-            "model": config.llm.model,
-            "judge_model": config.llm.judge_model,
+            "model": eff_model,
+            "judge_model": eff_judge_model,
             "max_tokens": config.budget.max_tokens,
             "max_minutes": config.budget.max_minutes,
         },
-        provider_model=config.llm.model,
+        provider_model=eff_model,
         execution_mode=mode_label,
         prompt_versions={
             "intake": "prompts/intake.md@v1",
@@ -219,7 +221,7 @@ def run_factory(
     # Stage 6: Hybrid Judge + Surgical Critic-Optimizer Loop (R5, R6)
     _notify("optimization", "running", {})
     runner = AgentRunner(definition, llm, index, chunks, registry, docs_dir=Path(docs_dir))
-    judge = Judge(llm, manifest, judge_model=config.llm.judge_model)
+    judge = Judge(llm, manifest, judge_model=eff_judge_model)
     optimizer = CriticOptimizer()
 
     scorecards = []
@@ -394,7 +396,7 @@ def run_factory(
     (transcript_dir / "sample_chat.txt").write_text("\n".join(transcript_lines), encoding="utf-8")
 
     run_manifest.config_snapshot["provider_telemetry"] = llm.manager.snapshot(
-        execution_mode=exec_mode, active_model=config.llm.model
+        execution_mode=exec_mode, active_model=eff_model
     )
     run_manifest.final_status = report.final_status
     run_manifest.completed_at = datetime.now(timezone.utc)

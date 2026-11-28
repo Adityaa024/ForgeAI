@@ -57,7 +57,7 @@ class Judge:
     def __init__(self, llm: LLMProvider, manifest: SourceManifest, judge_model: str | None = None):
         self.llm = llm
         self.manifest = manifest
-        self.judge_model = judge_model or llm.model
+        self.judge_model = (judge_model or llm.model) if llm.is_live else "deterministic_offline"
         self._valid_doc_ids = {d.document_id for d in manifest.documents}
 
     def judge_case(self, case: EvalCase, response: dict[str, Any]) -> JudgeResult:

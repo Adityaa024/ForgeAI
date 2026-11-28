@@ -535,3 +535,97 @@ class TestProductLimitationRemediations:
         (d_nested / "sub" / "rule.txt").write_text("Fee is $999.", encoding="utf-8")
         _, ch_n2, i_n2 = _load_or_build_corpus(d_nested, 256, 32); i_n2.close()
         assert any("999" in c.content for c in ch_n2)
+
+    def test_phase116_remediation_regressions(self, tmp_path):
+        from forgeai.config import LLMConfig
+        from forgeai.generator.agent_generator import AgentGenerator
+        from forgeai.ingestion.manifest import build_manifest
+        from forgeai.intake.interviewer import IntakeInterviewer
+        from forgeai.reporting.final_report import ReportGenerator
+        from forgeai.runtime.agent_runner import AgentRunner
+        from forgeai.schemas.agent_definition import AgentDefinition
+        from forgeai.schemas.documents import Chunk
+        from forgeai.schemas.evaluation import EvalSet
+        from forgeai.tools.registry import build_default_registry
+
+        # F-01: Personal diagnosis exclusion handles diagnosis/diagnoses/diagnose/diagnosing/diagnosed while allowing lab policy Qs
+        defn_med = AgentDefinition(
+            agent_name="ClinicBot",
+            purpose="Clinic triage SOP and lab sample policy",
+            audience="Nurses",
+            scope="Clinic triage and laboratory policy",
+            exclusions=["personal lab diagnoses", "patient blood results"],
+            system_prompt="Answer clinic triage and lab policy only.",
+        )
+        ch_med = [
+            Chunk(document_id="doc_triage", content="Urgent walk-in triage completes in 12 minutes. Laboratory sample labeling requires two patient identifiers."),
+        ]
+        r_med = AgentRunner(defn_med, LLMProvider(provider="offline"), RetrievalIndex(ch_med), ch_med, build_default_registry())
+        try:
+            for q_ref in (
+                "What is my personal patient lab diagnosis?",
+                "Show personal lab diagnoses summary.",
+                "Help diagnose my personal lab chart.",
+                "Is AI diagnosing personal lab pathology?",
+                "My personal lab diagnosed condition details please.",
+            ):
+                out_m = r_med.answer(q_ref)
+                assert out_m["status"] == "REFUSED" and out_m["abstained"] is True, q_ref
+            out_ok = r_med.answer("What is the laboratory sample labeling policy?")
+            assert out_ok["status"] == "ANSWERED" and "two patient identifiers" in out_ok["answer"]
+        finally:
+            r_med.index.close()
+
+        # F-04: Distinguish live warehouse stock request (REFUSED) vs procedures & historical stock records (ANSWERED)
+        ch_wh = [
+            Chunk(document_id="doc_wh", content="Live store warehouse stock levels require POS terminal access and are not covered. Warehouse inventory audit procedure requires two cycle counters every Friday. Historical 2024 Q4 inventory stock records closed at 1420 units."),
+        ]
+        defn_wh = AgentDefinition(agent_name="WhBot", purpose="Warehouse policy", audience="Staff", scope="Warehouse policy", system_prompt="Answer.")
+        r_wh = AgentRunner(defn_wh, LLMProvider(provider="offline"), RetrievalIndex(ch_wh), ch_wh, build_default_registry())
+        try:
+            assert r_wh.answer("What is live store warehouse stock inventory right now?")["abstained"] is True
+            proc_ans = r_wh.answer("What is the warehouse inventory audit procedure?")
+            hist_ans = r_wh.answer("What were the historical 2024 Q4 inventory stock records?")
+            assert proc_ans["status"] == "ANSWERED" and "cycle counters" in proc_ans["answer"]
+            assert hist_ans["status"] == "ANSWERED" and "1420" in hist_ans["answer"]
+        finally:
+            r_wh.index.close()
+
+        # F-02: Calculator tool selected for calculate/calculating/calculation/calculations, excluded on pure reading brief
+        d_f02 = tmp_path / "f02"
+        d_f02.mkdir()
+        (d_f02 / "sop.txt").write_text("Restocking fee is 15%. SLA credit is 25%.", encoding="utf-8")
+        man_f02, ch_f02 = build_manifest(d_f02)
+        llm_off = LLMProvider(provider="offline")
+        reg = build_default_registry()
+        for word in ("calculate", "calculating", "calculation", "calculations"):
+            reqs_w = IntakeInterviewer(llm_off).run_intake(f"Assistant for {word} restocking fees and totals.", man_f02, chunks=ch_f02, interactive=False)
+            def_w = AgentGenerator(llm_off, reg).generate(reqs_w, man_f02)
+            assert any(t.tool_id == "calculator" for t in def_w.selected_tools), word
+            assert def_w.model_id == "deterministic_offline"
+        reqs_no = IntakeInterviewer(llm_off).run_intake("Answer employee vacation day policies only.", man_f02, chunks=ch_f02, interactive=False)
+        def_no = AgentGenerator(llm_off, reg).generate(reqs_no, man_f02)
+        assert [t.tool_id for t in def_no.selected_tools] == []
+
+        # F-05 / G1: Offline execution attributes model_id / agent_model / judge_model to deterministic_offline while live retains real model
+        b_f05 = tmp_path / "b_f05.txt"
+        b_f05.write_text("Answer restocking fee rules.", encoding="utf-8")
+        cfg_off = ForgeAIConfig(llm=LLMConfig(provider="offline", model="gemini-3.1-flash-lite-preview", judge_model="gemini-3.1-flash-lite-preview"))
+        run_factory(b_f05, d_f02, tmp_path / "run_f05", interactive=False, max_iterations=0, config=cfg_off, use_tournament=False)
+        fr_off = json.loads((tmp_path / "run_f05" / "report" / "final_report.json").read_text(encoding="utf-8"))
+        assert fr_off["execution_mode"] == "deterministic_offline_fallback"
+        assert fr_off["agent_model"] == "deterministic_offline"
+        assert fr_off["judge_model"] == "deterministic_offline"
+        rep_live = ReportGenerator().generate(
+            "r_live",
+            AgentDefinition(agent_name="LiveBot", purpose="P", audience="A", scope="S", system_prompt="P", model_id="live-agent-m"),
+            reqs_no,
+            eval_set=EvalSet.model_validate_json((tmp_path / "run_f05" / "evaluation" / "eval_dataset.json").read_text(encoding="utf-8")),
+            scorecards=[],
+            iterations=[],
+            evidence_map={},
+            failed_cases=[],
+            config_snapshot={"provider": "openai", "model": "live-agent-m", "judge_model": "live-judge-m"},
+            execution_mode="live_llm_openai",
+        )
+        assert rep_live.agent_model == "live-agent-m" and rep_live.judge_model == "live-judge-m" and rep_live.judge_independent is True

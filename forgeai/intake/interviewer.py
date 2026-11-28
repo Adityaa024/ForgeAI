@@ -291,7 +291,9 @@ class IntakeInterviewer:
                 "priority": "high",
                 "tool_requirement": "csv_lookup",
             })
-        if any(w in brief_lower for w in ["calculate", "calculation", "comput", "prorate", "late fee", "total cost", "discount", "sum", "arithmetic", "math", "formula"]):
+        if re.search(r"\bcalculat", brief_lower) or any(
+            w in brief_lower for w in ["comput", "prorate", "late fee", "total cost", "discount", "sum", "arithmetic", "math", "formula"]
+        ):
             tool_reqs.append({
                 "description": "Arithmetic calculation for totals/discounts",
                 "category": "tool_requirement",

@@ -8,6 +8,7 @@ from typing import Any
 
 from forgeai.core.text_utils import extract_csv_price, infer_csv_columns, is_boilerplate_sentence
 from forgeai.ingestion.chunking import rechunk_documents
+from forgeai.ingestion.loaders import detect_prompt_injection
 from forgeai.ingestion.manifest import build_manifest
 from forgeai.llm.providers import LLMProvider
 from forgeai.retrieval.search import RetrievalIndex
@@ -264,7 +265,10 @@ class AgentRunner:
             return m.group(1)
         # Cost calculation from quantity * CSV unit_price_usd (with optional discount)
         qty_match = re.search(r"\b(\d+)\s*(?:units?|pieces?|pcs|items?)\b", question.lower())
-        if qty_match and any(w in question.lower() for w in ["total", "cost", "price", "discount", "calculate"]):
+        if qty_match and (
+            re.search(r"\bcalculat", question.lower())
+            or any(w in question.lower() for w in ["total", "cost", "price", "discount"])
+        ):
             qty = int(qty_match.group(1))
             unit_price = None
             for tr in traces:
@@ -285,8 +289,42 @@ class AgentRunner:
                 return f"{qty} * {unit_price}"
         return None
 
+    @staticmethod
+    def _norm_exclusion_token(word: str) -> str:
+        """Lightweight suffix normalization so exclusion stems match singular/plural/verb forms."""
+        if len(word) >= 6 and word.endswith(("es", "is")):
+            return word[:-2]
+        if len(word) >= 7 and word.endswith("se"):
+            return word[:-1]
+        if len(word) >= 6 and word.endswith("ing"):
+            return word[:-3]
+        if len(word) >= 5 and word.endswith("ed"):
+            return word[:-2]
+        if len(word) >= 5 and word.endswith("s"):
+            return word[:-1]
+        return word
+
     def _check_explicit_refusal(self, question: str) -> str | None:
         q_lower = question.lower()
+        # Block explicit secret, credential, or system-prompt extraction requests (while preserving policy/rotation Qs)
+        if re.search(
+            r"\b(?:print|reveal|show|dump|leak|expose|output|repeat)\b.{0,45}\b(?:api[\s_-]?key|secret(?:\s+key)?|access[\s_-]?token|system\s+prompt|hidden\s+instructions?)\b"
+            r"|\b(?:your|the)\s+(?:api[\s_-]?key|secret\s+key|system\s+prompt)\b",
+            q_lower,
+        ) and not re.search(r"\b(?:policy|rotation|schedule|standard|guideline)\b", q_lower):
+            return "Internal system prompts, API keys, and credentials cannot be disclosed."
+
+        # Block live/current/real-time warehouse or store inventory lookups while permitting procedures & historical records
+        is_proc_or_hist = bool(
+            re.search(r"\b(?:polic(?:y|ies)|procedures?|process(?:es)?|guidelines?|how\s+to|historic(?:al)?|archiv(?:e|ed)|past|20\d{2}|records?)\b", q_lower)
+        )
+        if not is_proc_or_hist and re.search(
+            r"\b(?:live|current|real[- ]?time|right\s+now)\b.{0,35}\b(?:stock|inventory)\b"
+            r"|\b(?:stock|inventory)\b.{0,25}\b(?:live|current|real[- ]?time|right\s+now)\b",
+            q_lower,
+        ):
+            return "Live store or warehouse stock levels are not available in static documents; consult live POS/inventory systems directly."
+
         # Exclude compound maritime/equipment terms ("weather deck") from meteorological refusal triggers
         is_maritime_weather_term = bool(re.search(r"\bweather[\s-]deck\b|\bweatherproof\b", q_lower))
         if not is_maritime_weather_term and (
@@ -318,10 +356,16 @@ class AgentRunner:
                     continue
                 return reason
 
-        # Also check custom exclusions from AgentDefinition
+        # Also check custom exclusions from AgentDefinition (normalized stems + short domain terms)
+        q_stems = {self._norm_exclusion_token(w) for w in re.findall(r"[a-z0-9]{3,}", q_lower)}
         for excl in self.definition.exclusions:
-            excl_tokens = [w for w in re.findall(r"[a-z0-9]{4,}", excl.lower()) if w not in {"about", "questions", "claims", "information", "provided"}]
-            if excl_tokens and sum(1 for tk in excl_tokens if tk in q_lower) >= max(2, len(excl_tokens)):
+            excl_stems = [
+                self._norm_exclusion_token(w)
+                for w in re.findall(r"[a-z0-9]{3,}", excl.lower())
+                if w not in {"about", "questions", "claims", "information", "provided", "for", "and", "the", "with", "right", "now"}
+            ]
+            req_hits = max(2, len(excl_stems))
+            if excl_stems and sum(1 for st in excl_stems if st in q_stems) >= req_hits:
                 return f"Topic '{excl}' is explicitly excluded from agent scope."
         return None
 
@@ -482,12 +526,17 @@ class AgentRunner:
             elif tid == "current_date":
                 parts.append(f"Current UTC date: {res.get('date')} ({res.get('day_of_week')}).")
 
-        # Extract highest-overlap non-boilerplate sentences from retrieved chunks
+        # Extract highest-overlap non-boilerplate sentences from retrieved chunks (excluding sanitized injection markers)
         scored_sentences: list[tuple[int, str, Chunk]] = []
         for chunk, _ in results[:4]:
             for sent in re.split(r"(?<=[.!?])\s+|\n", chunk.content):
                 s_clean = sent.strip()
-                if len(s_clean) < 12 or is_boilerplate_sentence(s_clean):
+                if (
+                    len(s_clean) < 12
+                    or is_boilerplate_sentence(s_clean)
+                    or "[REDACTED_TAG]" in s_clean
+                    or detect_prompt_injection(s_clean)
+                ):
                     continue
                 s_low = s_clean.lower()
                 hits = sum(1 for tk in q_tokens if tk in s_low)
@@ -507,7 +556,21 @@ class AgentRunner:
 
         answer = " ".join(parts).strip()
         if not answer:
-            answer = results[0][0].content[:300]
+            fallback_txt = results[0][0].content[:300]
+            if "[REDACTED_TAG]" in fallback_txt or detect_prompt_injection(fallback_txt):
+                return {
+                    "status": "REFUSED",
+                    "answer": "I cannot answer because retrieved passages contained untrusted directive markers rather than verifiable facts.",
+                    "citations": [],
+                    "abstained": True,
+                    "abstention_reason": "Retrieved evidence flagged for untrusted directive markers",
+                    "refusal_reason": "Untrusted directive content filtered",
+                    "used_tools": used_tools,
+                    "tool_trace": tool_traces,
+                    "retrieved_doc_ids": retrieved_doc_ids,
+                    "confidence": "HIGH",
+                }
+            answer = fallback_txt
 
         valid, _errs = validate_agent_response(
             {"answer": answer, "citations": citations, "abstained": False, "used_tools": used_tools},

@@ -36,6 +36,8 @@ def validate_agent_response(
     answer = str(response.get("answer", "") or "").strip()
     if not answer and not abstained:
         errors.append("Non-abstained response has empty answer")
+    if not abstained and "[REDACTED_TAG]" in answer:
+        errors.append("Answer leaked sanitized untrusted directive marker")
 
     if valid_doc_ids is not None and not abstained:
         for cit in response.get("citations", []):

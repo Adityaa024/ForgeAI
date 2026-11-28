@@ -4,7 +4,7 @@
 
 [![ForgeAI CI](https://github.com/Adityaa024/ForgeAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Adityaa024/ForgeAI/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
-![Tests 164 passed](https://img.shields.io/badge/tests-164%20passed-brightgreen.svg)
+![Tests 165 passed](https://img.shields.io/badge/tests-165%20passed-brightgreen.svg)
 ![Coverage 100%](https://img.shields.io/badge/coverage-100%25%20stmt%20%26%20branch-brightgreen.svg)
 
 ---
@@ -429,27 +429,27 @@ Here is what actually happens when ForgeAI runs on the included HR demo (`data/d
 
 The results below clearly separate **deterministic offline fallback checks** from **live multi-provider LLM runs**. These numbers document observed verification outputs on tested corpora and hardware—they are **not** universal performance guarantees on arbitrary unseen inputs.
 
-### 1. Automated Suite, Coverage & Browser Accessibility (Post-Audit Head + Repairs)
-- **Full Pytest Suite:** **`164 passed, 0 failed, 0 skipped`** in `323.10s` (`2` E2E, `7` integration, `22` security, `133` unit) via `pytest --cov=forgeai --cov-branch --cov-fail-under=100`.
+### 1. Automated Suite, Coverage & Browser Accessibility (Post-Audit + Phase 11.6)
+- **Full Pytest Suite:** **`165 passed, 0 failed, 0 skipped`** in `485.41s` (`2` E2E, `7` integration, `22` security, `134` unit) via `pytest --cov=forgeai --cov-branch --cov-fail-under=100`.
 - **Python Code Coverage (`36` modules in `forgeai/`):**
-  - **Statements:** **`4,470 / 4,470`** (**`100.00%`**)
-  - **Branches:** **`1,478 / 1,478`** (**`100.00%`**)
-  - **AST Functions:** **`248 / 248`** (**`100.00%`**)
+  - **Statements:** **`4,501 / 4,501`** (**`100.00%`**)
+  - **Branches:** **`1,496 / 1,496`** (**`100.00%`**)
+  - **AST Functions:** **`249 / 249`** (**`100.00%`**)
 - **Browser Accessibility & Responsiveness (Playwright + `axe-core`):** **`0` WCAG 2.2 AA violations** across 10 Dark & Light UI states, `0` console/page errors, `0` clipped controls across `1440px`–`360px` viewports, and **`99.73%`** CDP JS byte coverage (`37,064 / 37,165` bytes).
 - **Canonical Artifact Validation (`forgeai.cli validate`):** Passed (`exit code 0`) on [`runs/hr_policy_demo`](runs/hr_policy_demo/), [`runs/ship_spares_demo`](runs/ship_spares_demo/), and [`runs/unseen_review_demo`](runs/unseen_review_demo/) (built in deterministic offline mode).
 
-### 2. Unseen-Domain Generalization (`5` Offline Domains + `1` Live Multi-Provider Run)
-During independent audit testing (`U1–U5` unseen problem statements):
-- **Five Unseen Domains (`deterministic_offline`):**
+### 2. Unseen-Domain Generalization (`15` Offline Domains Tested + Live Multi-Provider Verification)
+- **Five Initial Unseen Domains (`U1–U5`, `deterministic_offline`):**
   - **U1 (SaaS Incident & SLA Credit):** `19 / 20` (`0.9500`), tools `['csv_lookup', 'calculator']`
   - **U2 (Lab Biosafety & Chemical SOP):** `21 / 22` (`0.9545`), tools `['csv_lookup', 'current_date']`
   - **U3 (Retail Returns & Warranty):** `23 / 23` (`1.0000`), tools `['csv_lookup', 'calculator']`
   - **U4 (Aviation Ground FOD & Ramp Safety):** `19 / 20` (`0.9500`), tools `[]` (`public_http_get` blocked)
-  - **U5 (Commercial Lease & Vendor SLA):** `21 / 22` (`0.9545`), tools `['csv_lookup', 'calculator']` *(post `interviewer.py` trigger repair)*
-- **Live Multi-Provider Unseen Run (`U1: SaaS Incident & SLA`, `live_llm_openai`):**
-  - **Iteration 0:** **`20 / 23` (`86.96%`)**
-  - **Iteration 1 (Critic-Optimizer accepted):** **`21 / 23` (`91.30%`)**, hallucination reduced from `8.7%` to `4.35%`, wrongful refusal `6.25%`
-  - **Execution telemetry:** **`88` live API calls** distributed cleanly across primary Gemini (`31`), backup Gemini project (`28`), and Groq `qwen/qwen3.8-27b` (`29`) plus `18` deterministic cache hits (`61,155` tokens, `529.55s`), recovering automatically from `9` live Gemini timeout events.
+  - **U5 (Commercial Lease & Vendor SLA):** `21 / 22` (`0.9545`), tools `['csv_lookup', 'calculator']`
+- **Ten Additional Fresh Unseen Domains (`N1–N10`, `deterministic_offline`, Post-Phase 11.6 Fixes):**  
+  All `10 / 10` additional unseen domains (`healthcare_admin`, `edu_regulations`, `retail_warranty`, `logistics_warehouse`, `insurance_claims`, `saas_incident`, `vendor_compliance`, `lab_equipment`, `finops_treasury`, `env_compliance`) generated validated definitions, loaded via `AgentRunner.from_definition()`, matched expected least-privilege tools, answered grounded queries, refused out-of-scope traps (`0.0%` hallucinations), and achieved **`0.85`–`1.00`** eval scores across `20–24` cases.
+- **Live Multi-Provider Unseen Runs (`live_llm_openai`):**
+  - **U1 (SaaS Incident & SLA):** Iteration 0 **`20 / 23` (`86.96%`)** -> Iteration 1 **`21 / 23` (`91.30%`)**, hallucination `8.7% -> 4.35%`, wrongful refusal `6.25%` (`88` live API calls across Gemini primary, Gemini backup, and Groq `qwen/qwen3.8-27b` + `18` cache hits, `61,155` tokens, `529.55s`).
+  - **Phase 11.5–11.6 Bounded Live Workflows:** Clinic triage (`L1`: `0.90 -> 0.95`, `20` cases, `0%` hallucinations), Cloud SLA (`L2`: `0.90`, `20` cases, `0%` hallucinations), and post-fix live smoke verification (`1.0`, preserving `agent_model = gemini-3.1-flash-lite-preview`).
 
 *(Historical pre-audit live `IT Helpdesk` multi-provider benchmark also reached `23 / 24` [`0.9583`] with `0%` hallucinations and `0%` wrongful refusals; see [`audit-artifacts/LIVE_EVALUATION_RESULTS.md`](audit-artifacts/LIVE_EVALUATION_RESULTS.md).)*
 
