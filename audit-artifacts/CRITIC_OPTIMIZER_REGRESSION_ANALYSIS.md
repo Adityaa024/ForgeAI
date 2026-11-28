@@ -35,3 +35,4 @@ Two bugs compounded to produce the misleading `0.24` final score:
 | **Before (`run_75e95b74381d`)** | `0.4800` / `0.3158` / `0.6842` | `wrong_refusal` (13 cases): weak suffix + threshold `-0.03` | `0.2400` / `0.0000` / `1.0000` | `rolled_back = True` (scorecard restore bug) | **`0.2400`** (broken) |
 | **After (`run_df6f767a2b68`)** | **`0.8750`** (`21/24`) / `0.9211` / **`0.0000`** | `prompt_defect` (3 cases): `system_prompt.task_instructions` + `top_k: 5 -> 7` | **`0.9583`** (`23/24`) / `0.9737` / **`0.0000`** | **`accepted = True`** (`+8.3pp` improvement, `meets_thresholds = True`) | **`0.9583`** |
 | **Multi-Metric Safety Rollback Test** | `0.6667` (`2/3`) | `wrong_refusal` patch | `0.3333` (`1/3`) | `rolled_back = True` (restored baseline) | **`0.6667`** (honest) |
+

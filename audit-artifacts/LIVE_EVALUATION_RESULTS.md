@@ -42,3 +42,4 @@ All 6 scenarios re-ran cleanly after the final code changes with zero regression
 | **IT Helpdesk Holdout** (`data/holdouts/it_helpdesk`) | `offline` | **`100.0%`** (`25/25`) | `0.0%` | `['csv_lookup', 'calculator']` | Verified |
 | **Finance Ops Holdout** (`data/holdouts/finops_policy`) | `offline` | **`100.0%`** (`24/24`) | `0.0%` | `['csv_lookup']` | Verified |
 | **Maritime Safety Holdout** (`data/holdouts/maritime_safety`) | `offline` *(Repaired from 19/20)* | **`100.0%`** (`20/20`) | **`0.0%`** | `['current_date']` *(**`public_http_get` stays excluded**)* | Verified |
+

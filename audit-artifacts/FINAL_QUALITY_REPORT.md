@@ -32,3 +32,4 @@ Executed via `python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=te
   - **Responsive Layout (`1440`, `1280`, `1024`, `768`, `390`, `360`):** `0` horizontal overflow, `0` overlapping controls, `0` clipped buttons.
   - **Client JS Coverage (CDP V8 Profiler):** **`99.73%`** inner bytes (`37,064 / 37,165`) and **`95.06%`** functions (`77 / 81`).
   - **Security Suite:** All `21` unit security tests passed (prompt injection, tool ACLs, SSRF IP/domain/scheme blocks, calculator AST RCE/DoS blocks, path traversal, API secret redaction).
+

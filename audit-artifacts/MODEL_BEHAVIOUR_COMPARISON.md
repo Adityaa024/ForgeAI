@@ -29,3 +29,4 @@
    - Omitted secondary CSV fields on concise answers (`eval_942fdffd4e82`, `eval_4e898784f9a7`: returned `model_name` `"ThinkPad X14 Fleet"` / `"UltraLite 13 Air"` concisely instead of repeating full CSV `warranty_years`/`lead_time_days` expected facts), plus the same two cases (`eval_2abb29741968`, `eval_cb2ba6dfe97e`).
 3. **Pooled Multi-Provider Run (`primary` + `gemini_backup` + `groq_backup` + Critic-Optimizer):**
    - Combining all three endpoints distributed `105` calls cleanly (`35` / `34` / `36` calls) + `13` cache hits, enabling `live_it_helpdesk_after` to reach **`95.83% (23/24)`** in Iteration 1 with `0.0%` wrongful refusal and `0.0%` hallucination.
+
