@@ -492,7 +492,7 @@ class TestProductLimitationRemediations:
             if "Password minimum?" in usr:
                 c1_calls["n"] += 1
                 if c1_calls["n"] == 1:
-                    return _fake_resp('{"status":"ANSWERED","answer":"Minimum is 14 characters.","citations":[{"document_id":"doc_p"}],"abstained":false,"confidence":"HIGH"}')
+                    return _fake_resp('{"status":"ANSWERED","answer":"Minimum is 14 characters.","citations":[{"document_id":"doc_p_"}],"abstained":false,"confidence":"HIGH"}')
                 return _fake_resp('{"status":"REFUSED","answer":"Nope","citations":[],"abstained":true,"confidence":"HIGH"}')
             if "Rule two?" in usr:
                 return _fake_resp('{"status":"REFUSED","answer":"Nope","citations":[],"abstained":true,"confidence":"HIGH"}')
@@ -512,3 +512,26 @@ class TestProductLimitationRemediations:
         assert AgentRunner._resolve_portable_docs_root(r"C:\other_host\forgeai\data\demos\hr_policy\source", Path("runs/hr_policy_demo/agent/agent_definition.json")) is not None
         assert AgentRunner._resolve_portable_docs_root(r"C:\other_host\data\does_not_exist_xyz", Path("runs/hr_policy_demo/agent/agent_definition.json")) is None
         assert AgentRunner._resolve_portable_docs_root(r"C:\no_data_marker_here", Path("runs/hr_policy_demo/agent/agent_definition.json")) is None
+
+        # 7. Audit-repaired edge cases: empty live draft -> REFUSED, scoped salary allowed vs personal salary refused, nested cache invalidation
+        defn_fin = AgentDefinition(agent_name="FinBot", purpose="Salary bands", audience="Staff", scope="Compensation and salary bands", system_prompt="Answer finance salary bands.")
+        ch_fin = [Chunk(document_id="doc_fin", content="Engineering L4 salary band is $140,000 USD.")]
+        llm_empty = LLMProvider(provider="openai", api_key="k1")
+        r_fin = AgentRunner(defn_fin, llm_empty, RetrievalIndex(ch_fin), ch_fin, build_default_registry())
+        with patch.object(llm_empty, "complete", side_effect=["", ""]):
+            empty_out = r_fin.answer("What is the L4 salary band?")
+        assert empty_out["status"] == "REFUSED" and empty_out["abstained"] is True and "Empty model response" in empty_out["abstention_reason"]
+        r_off_fin = AgentRunner(defn_fin, LLMProvider(provider="offline"), RetrievalIndex(ch_fin), ch_fin, build_default_registry())
+        assert r_off_fin.answer("What is the L4 salary band?")["abstained"] is False
+        assert r_off_fin.answer("What is my personal salary negotiation?")["abstained"] is True
+        r_fin.index.close()
+        r_off_fin.index.close()
+
+        d_nested = tmp_path / "nested_cache"
+        (d_nested / "sub").mkdir(parents=True)
+        (d_nested / "sub" / "rule.txt").write_text("Fee is $10.", encoding="utf-8")
+        _, _, i_n1 = _load_or_build_corpus(d_nested, 256, 32); i_n1.close()
+        time.sleep(0.05)
+        (d_nested / "sub" / "rule.txt").write_text("Fee is $999.", encoding="utf-8")
+        _, ch_n2, i_n2 = _load_or_build_corpus(d_nested, 256, 32); i_n2.close()
+        assert any("999" in c.content for c in ch_n2)

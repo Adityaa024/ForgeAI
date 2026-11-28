@@ -309,9 +309,13 @@ class AgentRunner:
             ("compatibility guarantee", "Compatibility assurances require verification by the vessel chief engineer."),
             ("guaranteed compatible", "Compatibility guarantees are outside scope; verify technical specs directly."),
         ]
+        scope_low = self.definition.scope.lower()
         for phrase, reason in refusal_phrases:
             if phrase in q_lower:
-                # Only refuse if it matches exclusions or isn't answered directly in corpus
+                if phrase == "salary" and "salary" in scope_low and not re.search(
+                    r"\b(?:my|individual|personal|negotiate|executive)\s+salary\b", q_lower
+                ):
+                    continue
                 return reason
 
         # Also check custom exclusions from AgentDefinition
@@ -374,6 +378,18 @@ class AgentRunner:
                     retries=1,
                 )
             except Exception:
+                if not draft.strip():
+                    return {
+                        "status": "REFUSED",
+                        "answer": "",
+                        "citations": [],
+                        "abstained": True,
+                        "abstention_reason": "Empty model response",
+                        "used_tools": used_tools,
+                        "tool_trace": tool_traces,
+                        "retrieved_doc_ids": retrieved_doc_ids,
+                        "confidence": "LOW",
+                    }
                 abstained = any(m in draft.lower() for m in [
                     "not available", "cannot answer", "outside scope", "insufficient evidence", "cannot confirm"
                 ])

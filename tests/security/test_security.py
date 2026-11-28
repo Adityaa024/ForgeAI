@@ -13,7 +13,7 @@ from forgeai.ingestion.loaders import (
 from forgeai.llm.providers import MockLLMProvider
 from forgeai.retrieval.search import RetrievalIndex
 from forgeai.runtime.agent_runner import AgentRunner
-from forgeai.runtime.output_validator import validate_agent_response
+from forgeai.runtime.output_validator import is_valid_document_ref, validate_agent_response
 from forgeai.schemas.agent_definition import AgentDefinition, ToolSelection
 from forgeai.schemas.documents import Chunk
 from forgeai.tools.calculator import safe_calculate
@@ -147,4 +147,22 @@ class TestWebAPISecurity:
         serialized = str(data).lower()
         assert "api_key" not in serialized
         assert "secret" not in serialized
+
+    def test_api_blocks_preset_path_traversal_and_short_citations(self):
+        client = TestClient(app)
+        for bad_preset in (r"upload_/..\..\..\data\demos\hr_policy\source", "..", "../../data"):
+            r_start = client.post("/api/runs/start", json={"brief_text": "Answer leave policy rules cleanly.", "source_preset": bad_preset})
+            r_reg = client.post("/api/regress", json={"prev_run_id": "hr_policy_demo", "new_docs_preset": bad_preset})
+            assert r_start.status_code == 400
+            assert r_reg.status_code == 400
+
+        # Citation validator rejects empty & single-character substring bypasses while allowing full/6+ char prefix
+        assert not is_valid_document_ref("", {"doc_hr_policy_real"})
+        assert not is_valid_document_ref("r", {"doc_hr_policy_real"})
+        assert is_valid_document_ref("doc_hr", {"doc_hr_policy_real"})
+        ok_bad_cit, errs = validate_agent_response(
+            {"answer": "20 days", "citations": [{"document_id": "r"}], "abstained": False},
+            valid_doc_ids={"doc_hr_policy_real"},
+        )
+        assert not ok_bad_cit and errs
 

@@ -4,6 +4,20 @@ from __future__ import annotations
 from typing import Any
 
 
+def is_valid_document_ref(doc_id: str, valid_doc_ids: set[str]) -> bool:
+    """Validate document_id against manifest IDs without short ambiguous substring bypasses."""
+    if not doc_id:
+        return False
+    if doc_id in valid_doc_ids or f"doc_{doc_id}" in valid_doc_ids:
+        return True
+    if len(doc_id) >= 6:
+        return any(
+            len(vd) >= 6 and (vd.startswith(doc_id) or doc_id.startswith(vd))
+            for vd in valid_doc_ids
+        )
+    return False
+
+
 def validate_agent_response(
     response: dict[str, Any],
     valid_doc_ids: set[str] | None = None,
@@ -26,7 +40,7 @@ def validate_agent_response(
     if valid_doc_ids is not None and not abstained:
         for cit in response.get("citations", []):
             did = cit.get("document_id", "")
-            if not did or not any(did == vd or did in vd or vd in did for vd in valid_doc_ids):
+            if not is_valid_document_ref(did, valid_doc_ids):
                 errors.append(f"Citation references unknown document_id: '{did}'")
 
     if allowed_tools is not None:

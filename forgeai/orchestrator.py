@@ -36,9 +36,9 @@ _CORPUS_CACHE: dict[tuple[str, int, int, int, int], tuple[Any, list[Any]]] = {}
 
 
 def _load_or_build_corpus(docs_dir: Path, chunk_size: int, chunk_overlap: int) -> tuple[Any, list[Any], RetrievalIndex]:
-    """Cache parsed manifest and chunks by folder path, file count, and latest mtime."""
+    """Cache parsed manifest and chunks by folder path, recursive file count, and latest mtime."""
     resolved = docs_dir.resolve()
-    files = [p for p in resolved.iterdir() if p.is_file()] if resolved.exists() else []
+    files = [p for p in resolved.rglob("*") if p.is_file()] if resolved.exists() else []
     max_mtime = max((p.stat().st_mtime_ns for p in files), default=0)
     cache_key = (str(resolved), len(files), max_mtime, chunk_size, chunk_overlap)
     with _CORPUS_CACHE_LOCK:
@@ -410,6 +410,7 @@ def run_factory(
         "budget_ledger": "budget_ledger.json",
     }
     _save_manifest(run_manifest, run_dir)
+    index.close()
     return run_manifest
 
 

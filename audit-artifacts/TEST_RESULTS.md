@@ -1,13 +1,13 @@
 # Test Execution Results
 
-> Updated with final post-edit suite run (`task-2099`). See `FINAL_TEST_AND_COVERAGE_REPORT.md`, `FINAL_QUALITY_REPORT.md`, `LIVE_EVALUATION_RESULTS.md`, and `audit-artifacts/ui/UI_TEST_RESULTS.md`.
+> Updated with final post-audit suite run (`task-2281`, vs. `6189cf7` baseline `163`). See `FINAL_TEST_AND_COVERAGE_REPORT.md`, `FINAL_QUALITY_REPORT.md`, `RELEASE_READINESS_REPORT.md`, `LIVE_EVALUATION_RESULTS.md`, and `audit-artifacts/ui/UI_TEST_RESULTS.md`.
 
 **Command Executed:**
 ```powershell
 python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=term-missing --cov-fail-under=100 -v --tb=short
 ```
 **Environment:** Windows (`win32`), Python `3.13.4`, `pytest 9.0.2`, `pytest-cov 7.0.0`, `anyio 4.12.1`, `asyncio 1.4.0`.  
-**Outcome:** **163 passed, 0 failed, 0 skipped** in `316.88s (0:05:16)` — **exit code 0**.  
+**Outcome:** **164 passed, 0 failed, 0 skipped** in `323.10s (0:05:23)` — **exit code 0**.  
 **Coverage Gate:** `--cov-fail-under=100` with `--cov-branch` PASSED (**100.00%**).
 
 ---
@@ -18,7 +18,7 @@ python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=term-missing --c
 |---|---|---:|---|
 | **E2E, UI/UX, Accessibility & Security** | `tests/e2e/test_workbench_e2e.py`, `tests/e2e/test_workbench_target6.py` | **2** | Live FastAPI/Uvicorn Chromium Playwright browser verification across all 25 journeys + Multi-Provider Dashboard (`#provider-dashboard-card`), multi-format uploads + `.exe`/0B/`>10MB` rejection, Intake Q&A + Checkpoint Edit/Approve/Abort, 5 real artifact downloads, Chat + XSS checks, Regression mode, `axe-core` WCAG 2.2 AA (`0` violations across Dark/Light states), 6 viewports (`1440`..`360`), CDP V8 JS coverage (`99.73%`) |
 | **Integration** | `tests/integration/test_pipeline.py` | **7** | End-to-end HR & procurement ingestion->retrieval, groundability check, least-privilege tool attachment, optimizer 3-iteration cap, frozen eval set SHA-256 immutability |
-| **Security** | `tests/security/test_security.py` | **21** | Prompt-injection neutralization, unattached tool blocking, SSRF private/metadata IP block, AST calculator RCE/DoS guards, path traversal, API secret redaction |
+| **Security** | `tests/security/test_security.py` | **22** | Prompt-injection neutralization, unattached tool blocking, SSRF private/metadata IP block, AST calculator RCE/DoS guards, path traversal & upload preset confinement (`SEC-01`), citation prefix validation (`SEC-02`), API secret redaction |
 | **Unit (`tests/unit/`)** | `test_branch_coverage.py`, `test_core_modules.py`, `test_coverage_95.py`, `test_coverage_100.py`, `test_deep_coverage.py`, `test_ingestion.py`, `test_provider_manager_and_limitations.py`, `test_retrieval.py`, `test_schemas.py`, `test_tools.py`, `test_web_api.py` | **133** | Full 36-module 100% statement/branch/function coverage including project/org-aware `ProviderManager`, cooldown wait recovery, single-pass structured runtime contract, safety-aware rollback restoration, local semantic embeddings, scanned PDF OCR, atomic facts, maritime `weather deck` guard, corpus cache, concurrent eval, ToolGatekeeper, schema-agnostic CSV, Judge checks, CLI & FastAPI endpoints |
 
 ---

@@ -17,11 +17,11 @@
 
 ---
 
-## 2. Phase 7 Final Code Coverage, Automated Testing & UI Gates (Post-Final-Edit)
+## 2. Historical Audited Baseline Gates (`6189cf7` / `task-2099`)
 
-Executed via `python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=term-missing --cov-fail-under=100 -v --tb=short` (`task-2099`):
+Executed against commit `6189cf7` via `python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=term-missing --cov-fail-under=100 -v --tb=short` (`task-2099`):
 
-- **Pytest Outcome:** **`163 passed, 0 failed, 0 skipped`** in `316.88s (0:05:16)` — **exit code 0**.
+- **Pytest Outcome (Baseline `6189cf7`):** **`163 passed, 0 failed, 0 skipped`** in `316.88s (0:05:16)` — **exit code 0**.
 - **Python Coverage Across All 36 First-Party Modules (`forgeai/`):**
   - **Statement Coverage:** **`100.00%`** (`4,453 / 4,453` statements; `0` missed)
   - **Branch Coverage:** **`100.00%`** (`1,470 / 1,470` branches; `0` partial branches)
@@ -31,5 +31,20 @@ Executed via `python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=te
   - **Accessibility (`axe-core`):** **`0` violations** across all 10 Dark & Light states.
   - **Responsive Layout (`1440`, `1280`, `1024`, `768`, `390`, `360`):** `0` horizontal overflow, `0` overlapping controls, `0` clipped buttons.
   - **Client JS Coverage (CDP V8 Profiler):** **`99.73%`** inner bytes (`37,064 / 37,165`) and **`95.06%`** functions (`77 / 81`).
-  - **Security Suite:** All `21` unit security tests passed (prompt injection, tool ACLs, SSRF IP/domain/scheme blocks, calculator AST RCE/DoS blocks, path traversal, API secret redaction).
+  - **Security Suite (Baseline):** All `21` unit security tests passed.
+
+---
+
+## 3. Post-Audit Final Verification Update (`task-2281` & Phase 10 Revalidation)
+
+Following independent Phase 2–8 security and runtime repairs (`SEC-01` preset path-traversal confinement in `server.py`, `SEC-02` anchored `is_valid_document_ref()` citation check, `SEC-03` `follow_redirects=False` in `public_http.py`, empty LLM draft `REFUSED` fallback, recursive `rglob("*")` corpus cache invalidation + `index.close()`, scoped `"salary"` check, and `interviewer.py` offline `calculator` trigger alignment), the full post-edit suite was re-verified:
+
+- **Post-Audit Pytest Outcome (`task-2281`):** **`164 passed, 0 failed, 0 skipped`** in `323.10s (0:05:23)` — **exit code 0** (`2` E2E, `7` integration, `22` security, `133` unit).
+- **Post-Audit Python Coverage Across All 36 First-Party Modules (`forgeai/`):**
+  - **Statement Coverage:** **`100.00%`** (`4,470 / 4,470` statements; `0` missed)
+  - **Branch Coverage:** **`100.00%`** (`1,478 / 1,478` branches; `0` partial branches)
+  - **AST Function Coverage:** **`100.00%`** (`248 / 248` functions executed; `0` missed)
+- **Additional Unseen-Domain Generalization Verified (`RELEASE_READINESS_REPORT.md`):**
+  - **`5 / 5` Unseen Offline Domains (`U1–U5`):** `19/20` to `23/23` pass rates with expected least-privilege tool matching.
+  - **`1` Live Unseen Multi-Provider Domain (`U1_saas_sla`):** Improved from Iteration 0 **`20/23 (86.96%)`** to Iteration 1 **`21/23 (91.30%)`** across `88` live API calls (`primary`, `gemini_backup`, `groq_backup`) + `18` cache hits.
 

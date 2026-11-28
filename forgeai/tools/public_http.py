@@ -87,7 +87,7 @@ def public_http_get_tool(
 ) -> dict[str, Any]:
     """Execute a safe public HTTP GET request."""
     validate_public_url(url, allowlist=allowlist, check_dns=True)
-    with httpx.Client(timeout=timeout) as client:
+    with httpx.Client(timeout=timeout, follow_redirects=False) as client:
         response = client.get(url, params=params)
         body = response.text[:100_000]
         return {"status_code": response.status_code, "body": body, "url": str(response.url)}

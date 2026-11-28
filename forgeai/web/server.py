@@ -49,6 +49,19 @@ def _safe_run_dir(run_id: str) -> Path:
     return candidate
 
 
+def _safe_docs_preset_dir(preset: str, missing_detail: str) -> Path:
+    """Prevent path traversal on source_preset / new_docs_preset parameters."""
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", preset):
+        raise HTTPException(status_code=400, detail="Invalid preset identifier")
+    base_root = (BASE_DIR / ".tmp" / "uploads") if preset.startswith("upload_") else DEMOS_DIR
+    candidate = ((base_root / preset) if preset.startswith("upload_") else (base_root / preset / "source")).resolve()
+    if not candidate.is_relative_to(base_root.resolve()):
+        raise HTTPException(status_code=400, detail="Path traversal blocked")
+    if not candidate.exists():
+        raise HTTPException(status_code=400, detail=missing_detail)
+    return candidate
+
+
 def _read_json(path: Path, default: Any = None) -> Any:
     if not path.exists():
         return default
@@ -271,12 +284,10 @@ def start_run(req: StartRunRequest) -> dict[str, Any]:
     run_dir = _safe_run_dir(run_id)
 
     # Resolve documents source before creating any run directory
-    if req.source_preset.startswith("upload_"):
-        docs_dir = (BASE_DIR / ".tmp" / "uploads" / req.source_preset).resolve()
-    else:
-        docs_dir = (DEMOS_DIR / req.source_preset / "source").resolve()
-    if not docs_dir.exists():
-        raise HTTPException(status_code=400, detail=f"Document folder not found for preset '{req.source_preset}'")
+    docs_dir = _safe_docs_preset_dir(
+        req.source_preset,
+        f"Document folder not found for preset '{req.source_preset}'",
+    )
     run_dir.mkdir(parents=True, exist_ok=True)
 
     brief_path = run_dir / "brief_input.txt"
@@ -401,13 +412,8 @@ def run_regression(req: RegressRequest) -> dict[str, Any]:
             encoding="utf-8",
         )
         new_docs_dir = mod_dir
-    elif req.new_docs_preset.startswith("upload_"):
-        new_docs_dir = (BASE_DIR / ".tmp" / "uploads" / req.new_docs_preset).resolve()
     else:
-        new_docs_dir = (DEMOS_DIR / req.new_docs_preset / "source").resolve()
-
-    if not new_docs_dir.exists():
-        raise HTTPException(status_code=400, detail="Target regression docs folder not found")
+        new_docs_dir = _safe_docs_preset_dir(req.new_docs_preset, "Target regression docs folder not found")
 
     reg = RegressionRunner()
     return reg.run_regression(prev_dir, new_docs_dir)

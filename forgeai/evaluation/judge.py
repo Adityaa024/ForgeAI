@@ -8,6 +8,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from forgeai.llm.providers import LLMProvider
+from forgeai.runtime.output_validator import is_valid_document_ref
 from forgeai.schemas.common import EvalCategory, FailureCategory
 from forgeai.schemas.documents import SourceManifest
 from forgeai.schemas.evaluation import (
@@ -83,7 +84,7 @@ class Judge:
         if citations and not abstained:
             valid_citations = sum(
                 1 for cit in citations
-                if cit.get("document_id") and any(cit["document_id"] in did or did in cit["document_id"] for did in self._valid_doc_ids)
+                if is_valid_document_ref(str(cit.get("document_id", "") or ""), self._valid_doc_ids)
             )
             cit_rate = valid_citations / len(citations)
             det_checks.append(DeterministicCheck(
