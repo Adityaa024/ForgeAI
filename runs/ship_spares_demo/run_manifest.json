@@ -1,7 +1,7 @@
 {
-  "run_id": "run_d0527f83200e",
+  "run_id": "run_abc738cacb54",
   "brief_hash": "efd925115ac2cc6ab3fbb98c16fe4a390ab2c4d9176db02fb03cb294820b4adc",
-  "source_manifest_hash": "manifest_2fdc2c1fb556",
+  "source_manifest_hash": "manifest_73229cee8ea5",
   "config_snapshot": {
     "provider": "offline",
     "model": "gemini-3.1-flash-lite-preview",
@@ -128,6 +128,6 @@
   },
   "errors": [],
   "final_status": "pass",
-  "created_at": "2026-11-28T07:15:06.865620Z",
-  "completed_at": "2026-11-28T07:15:07.266470Z"
+  "created_at": "2026-11-28T08:44:52.867829Z",
+  "completed_at": "2026-11-28T08:44:53.697362Z"
 }

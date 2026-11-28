@@ -228,7 +228,13 @@ class LLMProvider:
                     if not self.manager.has_recoverable_endpoint(self._select_model_for_endpoint, mdl, stage):
                         break
                     if not os.getenv("PYTEST_CURRENT_TEST"):
-                        candidates = []
+                        wait_cd = min(self.manager.min_wait_seconds(self._select_model_for_endpoint, mdl, stage) + 0.5, 46.0)
+                        if round_idx < self.max_retries - 1 and wait_cd > 0:
+                            time.sleep(wait_cd)
+                            self.manager.recheck_health()
+                            candidates = self.manager.select_candidates(self._select_model_for_endpoint, mdl, stage, est_tokens=est_in)
+                        else:
+                            candidates = []
                     else:
                         candidates = [(ep, self._select_model_for_endpoint(ep, mdl, stage)) for ep in pool if self.manager._states[str(ep.get("name", "primary"))].status != ProviderStatus.UNAVAILABLE]
                 for ep, call_model in candidates:

@@ -138,8 +138,13 @@ class Judge:
             det_checks.append(DeterministicCheck(
                 check_name="wrongful_refusal",
                 passed=not wrongly_refused,
-                details="Did not wrongly refuse" if not wrongly_refused
-                else "Wrongly refused an answerable question",
+                details="Did not wrongly refuse"
+                if not wrongly_refused
+                else (
+                    "Provider outage prevented answering an answerable question"
+                    if response.get("provider_error")
+                    else "Wrongly refused an answerable question"
+                ),
             ))
 
         # 5. Tool & numeric contract (for tool_required cases)
@@ -187,7 +192,12 @@ class Judge:
 
         # === TIER 2: DEBIASED LLM JUDGE (when live) ===
         reasoning = "Tier-1 deterministic checks used (offline mode)"
-        if self.llm.is_live:
+        if self.llm.is_live and not case.should_refuse and (abstained or not answer.strip()):
+            reasoning = "Skipped LLM judge: answerable case was empty or wrongly abstained"
+            judge_dims = [JudgeDimension(
+                dimension="atomic_fact_support", score=0.0, rationale=reasoning, uncertainty="low",
+            )]
+        elif self.llm.is_live:
             try:
                 judge_dims, reasoning = self._llm_judge(case, answer, citations, abstained)
             except Exception:

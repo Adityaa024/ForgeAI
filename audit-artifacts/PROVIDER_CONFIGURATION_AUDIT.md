@@ -33,3 +33,4 @@
 | `FORGEAI_LLM_MODEL` / `FORGEAI_JUDGE_MODEL` | Primary & Judge models | `gemini-3.1-flash-lite-preview` | Gemini endpoints |
 | `GROQ_MODEL` / `GROQ_JUDGE_MODEL` | Groq fallback & judge model | `qwen/qwen3.8-27b` | Groq org bucket (`8,000` TPM / `1,000` OTPM) |
 | `FORGEAI_LLM_PROVIDER` | Mode pin (`auto` vs `offline`) | `auto` (`offline` disables all network calls) | Never silently substitutes offline in live mode |
+

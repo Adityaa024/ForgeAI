@@ -270,6 +270,8 @@ def run_factory(
                 f.write(json.dumps({"case_id": cid, **resp}, default=str) + "\n")
 
         if iteration == 0:
+            accepted_scorecard = scorecard
+            accepted_results = results
             run_manifest.stages["judging"] = "complete"
         else:
             # Close out previous iteration's after-scorecard & regression rollback check
@@ -285,10 +287,14 @@ def run_factory(
                 prev_rec.regressions.append(rb_reason or "Score regressed")
                 current_definition = pre_patch_definition  # type: ignore[name-defined]
                 runner = AgentRunner(current_definition, llm, index, chunks, registry, docs_dir=Path(docs_dir))
-                # Restore scorecard to accepted baseline for subsequent checks
+                scorecard = accepted_scorecard  # type: ignore[name-defined]
+                final_results = accepted_results  # type: ignore[name-defined]
+                results = accepted_results  # type: ignore[name-defined]
             else:
                 prev_rec.accepted = True
                 prev_rec.rolled_back = False
+                accepted_scorecard = scorecard
+                accepted_results = results
                 if scorecard.overall_score > prev_rec.scorecard_before.overall_score:
                     prev_rec.improvements.append(
                         f"Overall score improved {prev_rec.scorecard_before.overall_score:.1%} -> {scorecard.overall_score:.1%}"
@@ -353,6 +359,7 @@ def run_factory(
         evidence_map=evidence_map,
         failed_cases=failed_cases,
         config_snapshot=run_manifest.config_snapshot,
+        final_scorecard_override=accepted_scorecard,
         tournament_summary=tournament_summary,
         budget_summary=budget.to_ledger().model_dump(mode="json"),
         checkpoint_mode=checkpoint_mode,

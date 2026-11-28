@@ -1,6 +1,6 @@
 {
-  "eval_set_id": "evalset_d7ede63bdeea",
-  "eval_set_hash": "9fa2fe1daa393c291602de23575e623169a742b734dba29de271f458ed50890b",
+  "eval_set_id": "evalset_ee7474291e51",
+  "eval_set_hash": "bd325311fa5630543d1f9da791021ba9fdbe066a9b63aa3251bad219112a4da9",
   "total_cases": 24,
   "factory": {
     "iteration": 1,
@@ -60,7 +60,7 @@
       }
     ],
     "meets_thresholds": true,
-    "scored_at": "2026-11-28T07:15:06.847601Z"
+    "scored_at": "2026-11-28T08:44:52.832027Z"
   },
   "human_baseline": {
     "iteration": 0,
@@ -120,6 +120,6 @@
       }
     ],
     "meets_thresholds": false,
-    "scored_at": "2026-11-28T07:15:07.618590Z"
+    "scored_at": "2026-11-28T08:44:54.291923Z"
   }
 }

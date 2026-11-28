@@ -17,9 +17,9 @@ Topics checked: 6 | Supported: 4, Partially supported: 0, Unsupported (moved to 
 - office weather: Outside domain corpus scope — no meteorological records in documents [moved to must_refuse]
 
 ## 2. Per-Iteration Scorecard
-- Eval Set: `evalset_d7ede63bdeea` (SHA-256: `9fa2fe1daa393c29...`)
+- Eval Set: `evalset_ee7474291e51` (SHA-256: `bd325311fa563054...`)
 - Total Frozen Cases: 24 (filtered invalid candidates: 1)
-- Categories: answerable: 12, ambiguous: 3, out_of_scope: 3, missing_evidence: 3, multi_document: 3
+- Categories: answerable: 12, out_of_scope: 3, multi_document: 3, ambiguous: 3, missing_evidence: 3
 
 | Iter | Overall | Fact Coverage | Grounding | Citations | Refusal | Contract | Hallucination |
 |------|---------|---------------|-----------|-----------|---------|----------|---------------|
@@ -60,7 +60,7 @@ Topics checked: 6 | Supported: 4, Partially supported: 0, Unsupported (moved to 
 
 ### Prompt Tournament Winner: `Strict Extractive`
 
-### Budget Ledger: 0 tokens, 0.43s
+### Budget Ledger: 0 tokens, 0.98s
 
 ## 6. Tool Attachment Ledger
 | Tool ID | Decision | Reason / Justification |

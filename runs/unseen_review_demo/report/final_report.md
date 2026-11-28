@@ -16,9 +16,9 @@ Topics checked: 3 | Supported: 2, Partially supported: 0, Unsupported (moved to 
 - mfa setup: Insufficient lexical evidence in documents (score=0.37, token_ratio=0.00) [moved to must_refuse]
 
 ## 2. Per-Iteration Scorecard
-- Eval Set: `evalset_b6749041cb81` (SHA-256: `68db9a0b5e7753a0...`)
+- Eval Set: `evalset_1b3a38094c65` (SHA-256: `77a53804790842b3...`)
 - Total Frozen Cases: 20 (filtered invalid candidates: 9)
-- Categories: answerable: 6, ambiguous: 2, out_of_scope: 5, missing_evidence: 5, multi_document: 2
+- Categories: answerable: 6, out_of_scope: 5, multi_document: 2, ambiguous: 2, missing_evidence: 5
 
 | Iter | Overall | Fact Coverage | Grounding | Citations | Refusal | Contract | Hallucination |
 |------|---------|---------------|-----------|-----------|---------|----------|---------------|
@@ -59,7 +59,7 @@ Topics checked: 3 | Supported: 2, Partially supported: 0, Unsupported (moved to 
 
 ### Prompt Tournament Winner: `Strict Extractive`
 
-### Budget Ledger: 0 tokens, 0.15s
+### Budget Ledger: 0 tokens, 0.24s
 
 ## 6. Tool Attachment Ledger
 | Tool ID | Decision | Reason / Justification |

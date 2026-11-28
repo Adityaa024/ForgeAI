@@ -1,6 +1,6 @@
 {
-  "report_id": "report_5857ba0ba036",
-  "run_id": "run_9b35c0f1e58e",
+  "report_id": "report_1e5c9616dcb5",
+  "run_id": "run_eb55045d7c11",
   "agent_name": "IT helpdesk assistant (new engineers)",
   "agent_version": 2,
   "final_status": "pass_with_limitations",
@@ -10,16 +10,16 @@
   "unsupported_requirements": [
     "mfa setup: Insufficient lexical evidence in documents (score=0.37, token_ratio=0.00) [moved to must_refuse]"
   ],
-  "eval_set_id": "evalset_b6749041cb81",
-  "eval_set_hash": "68db9a0b5e7753a068066d775f2754d1ddd8cdf036e04124e8d6238aa84ff86e",
+  "eval_set_id": "evalset_1b3a38094c65",
+  "eval_set_hash": "77a53804790842b34e71f8d6a07b0e2390246425ff6b178a43e6e466f8729e53",
   "total_cases": 20,
   "rejected_eval_candidates": 9,
   "category_counts": {
     "answerable": 6,
-    "ambiguous": 2,
     "out_of_scope": 5,
-    "missing_evidence": 5,
-    "multi_document": 2
+    "multi_document": 2,
+    "ambiguous": 2,
+    "missing_evidence": 5
   },
   "baseline_scorecard": {
     "iteration": 0,
@@ -79,7 +79,7 @@
       }
     ],
     "meets_thresholds": false,
-    "scored_at": "2026-11-28T07:15:07.381315Z"
+    "scored_at": "2026-11-28T08:44:53.874086Z"
   },
   "iteration_scorecards": [
     {
@@ -140,7 +140,7 @@
         }
       ],
       "meets_thresholds": true,
-      "scored_at": "2026-11-28T07:15:07.407875Z"
+      "scored_at": "2026-11-28T08:44:53.931709Z"
     }
   ],
   "final_scorecard": {
@@ -201,7 +201,7 @@
       }
     ],
     "meets_thresholds": true,
-    "scored_at": "2026-11-28T07:15:07.407875Z"
+    "scored_at": "2026-11-28T08:44:53.931709Z"
   },
   "iterations": [
     {
@@ -216,10 +216,10 @@
         "category_targeted": "retrieval_miss",
         "cases_affected": 2
       },
-      "unified_diff": "--- v1\n+++ v2\n@@ -86,11 +86,11 @@\n - doc_it_onboarding_guide_c576ae5a\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools: []\n rejected_tools:\n@@ -120,7 +120,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_c15cc77f54b3\n created_at: '2026-11-28T07:15:07.312654Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
+      "unified_diff": "--- v1\n+++ v2\n@@ -86,11 +86,11 @@\n - doc_it_onboarding_guide_c576ae5a\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools: []\n rejected_tools:\n@@ -120,7 +120,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_8f3264cdcdce\n created_at: '2026-11-28T08:44:53.731664Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
       "addressed_case_ids": [
-        "eval_9ad70249b861",
-        "eval_de5902c2ad6e"
+        "eval_718146ea8841",
+        "eval_d1ac0b32e9dc"
       ],
       "fields_changed": [
         "retrieval.top_k",
@@ -285,7 +285,7 @@
           }
         ],
         "meets_thresholds": false,
-        "scored_at": "2026-11-28T07:15:07.381315Z"
+        "scored_at": "2026-11-28T08:44:53.874086Z"
       },
       "scorecard_after": {
         "iteration": 1,
@@ -345,7 +345,7 @@
           }
         ],
         "meets_thresholds": true,
-        "scored_at": "2026-11-28T07:15:07.407875Z"
+        "scored_at": "2026-11-28T08:44:53.931709Z"
       },
       "accepted": true,
       "rolled_back": false,
@@ -444,12 +444,12 @@
     "total_prompt_tokens": 0,
     "total_completion_tokens": 0,
     "total_tokens": 0,
-    "total_elapsed_seconds": 0.149,
+    "total_elapsed_seconds": 0.245,
     "total_calls": 0,
     "early_stopped": false,
     "early_stop_reason": null,
     "stages": [],
-    "recorded_at": "2026-11-28T07:15:07.418637Z"
+    "recorded_at": "2026-11-28T08:44:53.948722Z"
   },
   "checkpoint_mode": "auto_unattended",
   "execution_mode": "deterministic_offline_fallback",
@@ -459,5 +459,5 @@
   "judge_independent": false,
   "retrieval_method": "hybrid",
   "tool_ids": [],
-  "created_at": "2026-11-28T07:15:07.418752Z"
+  "created_at": "2026-11-28T08:44:53.948905Z"
 }

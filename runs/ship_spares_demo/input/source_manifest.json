@@ -1,5 +1,5 @@
 {
-  "manifest_id": "manifest_2fdc2c1fb556",
+  "manifest_id": "manifest_73229cee8ea5",
   "docs_root": "D:\\oceanai\\data\\demos\\ship_spares\\source",
   "documents": [
     {
@@ -16,7 +16,7 @@
       "row_count": null,
       "section_count": null,
       "csv_headers": [],
-      "ingestion_time": "2026-11-28T07:15:06.901049Z"
+      "ingestion_time": "2026-11-28T08:44:52.960879Z"
     },
     {
       "document_id": "doc_pacific_spares_sla_203132f1",
@@ -32,7 +32,7 @@
       "row_count": null,
       "section_count": null,
       "csv_headers": [],
-      "ingestion_time": "2026-11-28T07:15:06.935174Z"
+      "ingestion_time": "2026-11-28T08:44:53.036620Z"
     },
     {
       "document_id": "doc_parts_catalogue_3ef634ae",
@@ -59,10 +59,10 @@
         "min_order_qty",
         "status"
       ],
-      "ingestion_time": "2026-11-28T07:15:06.936847Z"
+      "ingestion_time": "2026-11-28T08:44:53.042182Z"
     }
   ],
   "total_chunks": 30,
-  "created_at": "2026-11-28T07:15:06.867021Z",
+  "created_at": "2026-11-28T08:44:52.869818Z",
   "warnings": []
 }

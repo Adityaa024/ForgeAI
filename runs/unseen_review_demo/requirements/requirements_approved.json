@@ -1,7 +1,7 @@
 {
   "checkpoint_mode": "auto_unattended",
   "requirements": {
-    "requirements_id": "reqs_c15cc77f54b3",
+    "requirements_id": "reqs_8f3264cdcdce",
     "purpose": "I need an IT helpdesk assistant for new engineers covering laptop provisioning, MFA setup, and hardware stipend rules from our onboarding docs. Refuse personal payroll tax questions and weather.",
     "audience": "new engineers covering laptop provisioning",
     "tone": "Professional, concise, evidence-grounded",
@@ -22,15 +22,15 @@
     ],
     "requirements": [
       {
-        "requirement_id": "req_b5a96153bdcb",
+        "requirement_id": "req_4e65fc2740b2",
         "description": "Answer questions about laptop provisioning",
         "category": "must_answer",
         "priority": "high",
         "support_status": "supported",
         "evidence_ids": [
-          "chk_835a00a9d7ef",
-          "chk_9d406965b512",
-          "chk_7c186fba3c49"
+          "chk_f967c107eb1f",
+          "chk_2068f41a6dbe",
+          "chk_3fba97a030c5"
         ],
         "gaps": [],
         "conflicts": [],
@@ -38,14 +38,14 @@
         "approval_state": "approved"
       },
       {
-        "requirement_id": "req_74c482b5b38c",
+        "requirement_id": "req_8e5a33204021",
         "description": "Answer questions about mfa setup",
         "category": "must_refuse",
         "priority": "high",
         "support_status": "unsupported",
         "evidence_ids": [
-          "chk_9d406965b512",
-          "chk_835a00a9d7ef"
+          "chk_2068f41a6dbe",
+          "chk_f967c107eb1f"
         ],
         "gaps": [
           "Insufficient lexical evidence in documents (score=0.37, token_ratio=0.00)"
@@ -55,17 +55,17 @@
         "approval_state": "blocked_unsupported"
       },
       {
-        "requirement_id": "req_c08151b63158",
+        "requirement_id": "req_4de46f77c448",
         "description": "Answer questions about hardware stipend rules",
         "category": "must_answer",
         "priority": "high",
         "support_status": "supported",
         "evidence_ids": [
-          "chk_7c186fba3c49",
-          "chk_887e74862c54",
-          "chk_fa0a1c17a7e5",
-          "chk_835a00a9d7ef",
-          "chk_ad98b48bc9f7"
+          "chk_3fba97a030c5",
+          "chk_0db1e4e2fd86",
+          "chk_45c4dac328d7",
+          "chk_f967c107eb1f",
+          "chk_47e2cb172337"
         ],
         "gaps": [],
         "conflicts": [],
@@ -73,7 +73,7 @@
         "approval_state": "approved"
       },
       {
-        "requirement_id": "req_5484795c6dff",
+        "requirement_id": "req_0c19099e0e1e",
         "description": "Refuse questions about personal payroll tax questions",
         "category": "must_refuse",
         "priority": "high",
@@ -85,7 +85,7 @@
         "approval_state": "approved_refusal"
       },
       {
-        "requirement_id": "req_246f8f8795da",
+        "requirement_id": "req_ea73d7dc8256",
         "description": "Refuse questions about weather",
         "category": "must_refuse",
         "priority": "high",
@@ -97,7 +97,7 @@
         "approval_state": "approved_refusal"
       },
       {
-        "requirement_id": "req_41b8c8fa7235",
+        "requirement_id": "req_5a5fc333d444",
         "description": "External weather lookup (subject to groundability/scope check)",
         "category": "tool_requirement",
         "priority": "low",
@@ -120,7 +120,7 @@
     ],
     "clarifying_questions": [
       {
-        "question_id": "q_09bae1102373",
+        "question_id": "q_45053a6b6702",
         "question": "Which escalation contact or channel should be cited when refusing unsupported requests?",
         "priority": 1,
         "answer": null,
@@ -128,7 +128,7 @@
         "assumption_if_unanswered": "Direct users to the relevant department administrator or policy owner"
       },
       {
-        "question_id": "q_391e7a5bf7d9",
+        "question_id": "q_69f81dc1d541",
         "question": "Should responses prioritize concise bullet points or full verbatim policy excerpts?",
         "priority": 2,
         "answer": null,
@@ -136,7 +136,7 @@
         "assumption_if_unanswered": "Concise grounded answer with explicit source/page/row citations"
       },
       {
-        "question_id": "q_2692fde2f52a",
+        "question_id": "q_448459df322c",
         "question": "Are there any regional or subsidiary policy exceptions outside the provided folder?",
         "priority": 3,
         "answer": null,
@@ -144,7 +144,7 @@
         "assumption_if_unanswered": "Restrict strictly to the documents provided in the corpus folder"
       },
       {
-        "question_id": "q_53f6ad3e95eb",
+        "question_id": "q_22f58168da8f",
         "question": "How should ambiguous part names or overlapping policy clauses be handled?",
         "priority": 4,
         "answer": null,
@@ -155,6 +155,6 @@
     "evidence_map_ref": null,
     "version": 1,
     "approval_status": "auto_approved",
-    "created_at": "2026-11-28T07:15:07.300721Z"
+    "created_at": "2026-11-28T08:44:53.720182Z"
   }
 }

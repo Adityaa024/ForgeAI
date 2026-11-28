@@ -10,10 +10,10 @@
     "category_targeted": "retrieval_miss",
     "cases_affected": 2
   },
-  "unified_diff": "--- v1\n+++ v2\n@@ -86,11 +86,11 @@\n - doc_it_onboarding_guide_c576ae5a\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools: []\n rejected_tools:\n@@ -120,7 +120,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_c15cc77f54b3\n created_at: '2026-11-28T07:15:07.312654Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
+  "unified_diff": "--- v1\n+++ v2\n@@ -86,11 +86,11 @@\n - doc_it_onboarding_guide_c576ae5a\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools: []\n rejected_tools:\n@@ -120,7 +120,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_8f3264cdcdce\n created_at: '2026-11-28T08:44:53.731664Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
   "addressed_case_ids": [
-    "eval_9ad70249b861",
-    "eval_de5902c2ad6e"
+    "eval_718146ea8841",
+    "eval_d1ac0b32e9dc"
   ],
   "fields_changed": [
     "retrieval.top_k",
@@ -79,7 +79,7 @@
       }
     ],
     "meets_thresholds": false,
-    "scored_at": "2026-11-28T07:15:07.381315Z"
+    "scored_at": "2026-11-28T08:44:53.874086Z"
   },
   "scorecard_after": {
     "iteration": 1,
@@ -139,7 +139,7 @@
       }
     ],
     "meets_thresholds": true,
-    "scored_at": "2026-11-28T07:15:07.407875Z"
+    "scored_at": "2026-11-28T08:44:53.931709Z"
   },
   "accepted": true,
   "rolled_back": false,

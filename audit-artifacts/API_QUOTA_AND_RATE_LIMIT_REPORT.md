@@ -32,3 +32,4 @@ During live holdout execution (`task-1826` and `task-1842`), the following real 
 | Groq `429 rate_limit_exceeded` on `output tokens per minute (OTPM)` (`Limit 1000, Used 793`) + `"console.groq.com/settings/billing"` URL | Same `"billing"` URL triggered `rate_limit_spend` | Fixed priority -> **`rate_limit_tpm`**, parsed `retry_delay_s = 42.0s`, marked `groq_backup` `Limited` while healthy Gemini keys finished the run |
 | Gemini `503 UNAVAILABLE` (`This model is currently experiencing high demand`) | Transient capacity spikes | Classified as **`capacity_503`** (`2.0s` cooldown, 3-strike circuit breaker) |
 | Client socket timeout (`Request timed out`) | Network stall | Classified as **`timeout_network`**, cleanly retried on healthy backup endpoint |
+

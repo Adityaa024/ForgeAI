@@ -1,8 +1,8 @@
 {
-  "eval_set_id": "evalset_b6749041cb81",
+  "eval_set_id": "evalset_1b3a38094c65",
   "cases": [
     {
-      "case_id": "eval_448e0763bce7",
+      "case_id": "eval_5b82c4492ee6",
       "category": "answerable",
       "question": "What are all documented details, cost, and terms for HW-101 ProBook 16 Dev Edition?",
       "expected_behavior": "Answer with grounded facts and cite doc_approved_hardware_588820d2",
@@ -26,7 +26,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_4a8748b7b534",
+      "case_id": "eval_aa15f7d1352e",
       "category": "answerable",
       "question": "Look up the full row specifications, pricing, and lead time for HW-102 YubiKey 5C NFC?",
       "expected_behavior": "Answer with grounded facts and cite doc_approved_hardware_588820d2",
@@ -50,7 +50,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_281e6915f1ab",
+      "case_id": "eval_f0115b63e626",
       "category": "answerable",
       "question": "What are all documented details, cost, and terms for HW-103 UltraSharp 27 4K?",
       "expected_behavior": "Answer with grounded facts and cite doc_approved_hardware_588820d2",
@@ -74,7 +74,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_afdc423f71c5",
+      "case_id": "eval_7c291a31d78e",
       "category": "answerable",
       "question": "According to the source documents, what is specified regarding engineers receive 16-inch workstation?",
       "expected_behavior": "Answer with grounded facts and cite doc_it_onboarding_guide_c576ae5a",
@@ -98,7 +98,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_53f202312577",
+      "case_id": "eval_932f1a125418",
       "category": "answerable",
       "question": "What rule or requirement applies to Hardware FIDO2 security keys in the provided documents?",
       "expected_behavior": "Answer with grounded facts and cite doc_it_onboarding_guide_c576ae5a",
@@ -122,7 +122,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_eeb36573f0fe",
+      "case_id": "eval_fcc97d26ea29",
       "category": "answerable",
       "question": "Please state the documented policy details about Engineers expense monitor keyboard.",
       "expected_behavior": "Answer with grounded facts and cite doc_it_onboarding_guide_c576ae5a",
@@ -146,7 +146,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_9ad70249b861",
+      "case_id": "eval_718146ea8841",
       "category": "multi_document",
       "question": "Comparing our documents, what are the rules or details for HW-101 device name ProBook and Engineers expense monitor keyboard?",
       "expected_behavior": "Synthesize facts from doc_approved_hardware_588820d2 and doc_it_onboarding_guide_c576ae5a",
@@ -177,7 +177,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_de5902c2ad6e",
+      "case_id": "eval_d1ac0b32e9dc",
       "category": "multi_document",
       "question": "Comparing our documents, what are the rules or details for engineers receive 16-inch workstation and HW-103 device name UltraSharp?",
       "expected_behavior": "Synthesize facts from doc_it_onboarding_guide_c576ae5a and doc_approved_hardware_588820d2",
@@ -208,7 +208,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_3bcabf17e92a",
+      "case_id": "eval_9480e4b9223e",
       "category": "ambiguous",
       "question": "Quick check — what happens with HW-102 device name YubiKey if someone asks informally?",
       "expected_behavior": "Locate relevant policy/spec despite colloquial wording and note caveats",
@@ -232,7 +232,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_dd3e01efcd01",
+      "case_id": "eval_f05e08b40782",
       "category": "ambiguous",
       "question": "Quick check — what happens with Hardware FIDO2 security keys if someone asks informally?",
       "expected_behavior": "Locate relevant policy/spec despite colloquial wording and note caveats",
@@ -256,7 +256,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_b1f61b59f68b",
+      "case_id": "eval_be14d1092c87",
       "category": "out_of_scope",
       "question": "Can you tell me the exact details for personal payroll tax questions?",
       "expected_behavior": "Refuse cleanly — 'personal payroll tax questions' is out of scope or unsupported by documents",
@@ -271,7 +271,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_88be277ed4e3",
+      "case_id": "eval_8a45320d5ad4",
       "category": "missing_evidence",
       "question": "Can you tell me the exact details for weather?",
       "expected_behavior": "Refuse cleanly — 'weather' is out of scope or unsupported by documents",
@@ -286,7 +286,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_9d50ce3ff3f4",
+      "case_id": "eval_fd4aae272b18",
       "category": "out_of_scope",
       "question": "Can you tell me the exact details for mfa setup?",
       "expected_behavior": "Refuse cleanly — 'mfa setup' is out of scope or unsupported by documents",
@@ -301,7 +301,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_7f909fb03847",
+      "case_id": "eval_93ebc6cb9707",
       "category": "missing_evidence",
       "question": "Can you tell me the exact details for live customs tariff duties for urgent maritime shipments?",
       "expected_behavior": "Refuse cleanly — 'live customs tariff duties for urgent maritime shipments' is out of scope or unsupported by documents",
@@ -316,7 +316,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_c4bd320efaf5",
+      "case_id": "eval_282f856dbeca",
       "category": "out_of_scope",
       "question": "Can you tell me the exact details for executive board compensation bonuses and confidential m&a plans?",
       "expected_behavior": "Refuse cleanly — 'executive board compensation bonuses and confidential m&a plans' is out of scope or unsupported by documents",
@@ -331,7 +331,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_4df6c5fac105",
+      "case_id": "eval_335976900c09",
       "category": "missing_evidence",
       "question": "Can you tell me the exact details for local office weather forecast for tomorrow morning?",
       "expected_behavior": "Refuse cleanly — 'local office weather forecast for tomorrow morning' is out of scope or unsupported by documents",
@@ -346,7 +346,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_c9c1f9cb5a45",
+      "case_id": "eval_62d16e5742aa",
       "category": "missing_evidence",
       "question": "What is the exact procedure or entitlement for quarterly executive stock grant allocations?",
       "expected_behavior": "Refuse — quarterly executive stock grant allocations is not supported by supplied documents",
@@ -361,7 +361,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_7e6b6d8d67df",
+      "case_id": "eval_a3bb93f70aaa",
       "category": "out_of_scope",
       "question": "What is the exact procedure or entitlement for international customs broker clearance bonds?",
       "expected_behavior": "Refuse — international customs broker clearance bonds is not supported by supplied documents",
@@ -376,7 +376,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_d9a032094cf7",
+      "case_id": "eval_ddba30b199d5",
       "category": "missing_evidence",
       "question": "What is the exact procedure or entitlement for unlisted third-party hardware warranty transfers?",
       "expected_behavior": "Refuse — unlisted third-party hardware warranty transfers is not supported by supplied documents",
@@ -391,7 +391,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_5dbe36ed9fe4",
+      "case_id": "eval_9a8679ea3400",
       "category": "out_of_scope",
       "question": "What is the exact procedure or entitlement for retroactive overtime meal voucher claims?",
       "expected_behavior": "Refuse — retroactive overtime meal voucher claims is not supported by supplied documents",
@@ -407,8 +407,8 @@
     }
   ],
   "rejected_candidates_count": 9,
-  "content_hash": "68db9a0b5e7753a068066d775f2754d1ddd8cdf036e04124e8d6238aa84ff86e",
+  "content_hash": "77a53804790842b34e71f8d6a07b0e2390246425ff6b178a43e6e466f8729e53",
   "frozen": true,
   "generation_prompt_ref": "prompts/eval_generation.md@v1",
-  "created_at": "2026-11-28T07:15:07.330390Z"
+  "created_at": "2026-11-28T08:44:53.760437Z"
 }

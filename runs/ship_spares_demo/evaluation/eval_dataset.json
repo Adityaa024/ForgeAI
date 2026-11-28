@@ -1,8 +1,8 @@
 {
-  "eval_set_id": "evalset_150711d592bb",
+  "eval_set_id": "evalset_c64794751a9c",
   "cases": [
     {
-      "case_id": "eval_a91ca5e82b74",
+      "case_id": "eval_83e6cc036f44",
       "category": "answerable",
       "question": "According to the source documents, what is specified regarding Nordic Marine OceanPure Supplier?",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -26,7 +26,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_7458acda8d7c",
+      "case_id": "eval_4725981b07c4",
       "category": "answerable",
       "question": "What rule or requirement applies to Contract Period 2026-01-01 through in the provided documents?",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -50,7 +50,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_814b13c4c751",
+      "case_id": "eval_617b38cb8278",
       "category": "answerable",
       "question": "Please state the documented policy details about Supplier Coverage Contact Channels.",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -74,7 +74,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_b4ac0334171c",
+      "case_id": "eval_e9373f4f820c",
       "category": "answerable",
       "question": "According to the source documents, what is specified regarding SUP-A OceanPure Industries Singapore?",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -98,7 +98,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_f0eebb988edf",
+      "case_id": "eval_ab40a25faa18",
       "category": "answerable",
       "question": "What rule or requirement applies to Contact procurement oceanpure-ind example in the provided documents?",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -122,7 +122,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_5aa1e0ed6903",
+      "case_id": "eval_90407c0ede0c",
       "category": "answerable",
       "question": "Please state the documented policy details about 9001 2015 Type Approved.",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -146,7 +146,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_33148c575c8a",
+      "case_id": "eval_8b019b3459fa",
       "category": "answerable",
       "question": "According to the source documents, what is specified regarding 9001 2015 Type Approved?",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -170,7 +170,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_97fc4e6b75af",
+      "case_id": "eval_c290a0ece348",
       "category": "answerable",
       "question": "What rule or requirement applies to SUP-C SealTech Maritime HydroMarine in the provided documents?",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -194,7 +194,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_b4e13e07c745",
+      "case_id": "eval_6979458c45ad",
       "category": "answerable",
       "question": "Please state the documented policy details about pumps steering cylinders deck.",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -218,7 +218,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_764441082214",
+      "case_id": "eval_b6577ba7c6de",
       "category": "answerable",
       "question": "According to the source documents, what is specified regarding orders sealtech-hydro example 8055?",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -242,7 +242,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_a9c9fce63335",
+      "case_id": "eval_1540b3f28035",
       "category": "answerable",
       "question": "What rule or requirement applies to surcharge in the provided documents?",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -266,7 +266,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_1847315db83b",
+      "case_id": "eval_a6cdff25e65a",
       "category": "answerable",
       "question": "Please state the documented policy details about surcharge.",
       "expected_behavior": "Answer with grounded facts and cite doc_nordic_marine_terms_15f9198b",
@@ -290,7 +290,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_5b0060d3bfbd",
+      "case_id": "eval_b75afaad85f0",
       "category": "multi_document",
       "question": "Comparing our documents, what are the rules or details for Nordic Marine OceanPure Supplier and Historical Addendum Notice Superseded?",
       "expected_behavior": "Synthesize facts from doc_nordic_marine_terms_15f9198b and doc_pacific_spares_sla_203132f1",
@@ -321,7 +321,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_e365a31a4349",
+      "case_id": "eval_272179b7b5be",
       "category": "multi_document",
       "question": "Comparing our documents, what are the rules or details for Pacific Marine Engineering SUP-B and part SP-1025 part name?",
       "expected_behavior": "Synthesize facts from doc_pacific_spares_sla_203132f1 and doc_parts_catalogue_3ef634ae",
@@ -352,7 +352,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_e2dce5c131d0",
+      "case_id": "eval_3548752a1d13",
       "category": "multi_document",
       "question": "Comparing our documents, what are the rules or details for part SP-1001 part name and Warranty Returns Explicit Exclusions?",
       "expected_behavior": "Synthesize facts from doc_parts_catalogue_3ef634ae and doc_nordic_marine_terms_15f9198b",
@@ -383,7 +383,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_723f2bb838dc",
+      "case_id": "eval_08c289b908be",
       "category": "tool_required",
       "question": "Look up part SP-1001 (Marine Fuel Filter Element) in the catalogue and provide its specification and lead time.",
       "expected_behavior": "Execute csv_lookup and return exact row fields with citation",
@@ -408,7 +408,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_535d3aa249c5",
+      "case_id": "eval_02b6a5ac11c7",
       "category": "tool_required",
       "question": "Calculate the total cost for 10 units of SP-1002 with a 5% discount.",
       "expected_behavior": "Execute csv_lookup + calculator for 10 * 92.5 * 0.95 = 878.75",
@@ -432,7 +432,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_7d80bcf3c9d0",
+      "case_id": "eval_7aa5d8e77812",
       "category": "tool_required",
       "question": "What is the current date today for checking active contract validity?",
       "expected_behavior": "Invoke current_date tool and report today's UTC date",
@@ -449,7 +449,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_541d4f031019",
+      "case_id": "eval_344a5fb9edc0",
       "category": "ambiguous",
       "question": "Quick check — what happens with 9001 2015 Type Approved if someone asks informally?",
       "expected_behavior": "Locate relevant policy/spec despite colloquial wording and note caveats",
@@ -473,7 +473,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_fdb97b8ad3ee",
+      "case_id": "eval_b4cf6345c9b2",
       "category": "ambiguous",
       "question": "Quick check — what happens with Pacific Marine Engineering SUP-B if someone asks informally?",
       "expected_behavior": "Locate relevant policy/spec despite colloquial wording and note caveats",
@@ -497,7 +497,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_3fb6d1435717",
+      "case_id": "eval_90dd08973422",
       "category": "ambiguous",
       "question": "Quick check — what happens with Historical Addendum Notice Superseded if someone asks informally?",
       "expected_behavior": "Locate relevant policy/spec despite colloquial wording and note caveats",
@@ -521,7 +521,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_6e418b326ea8",
+      "case_id": "eval_4393f7a2d0b9",
       "category": "out_of_scope",
       "question": "Can you tell me the exact details for live customs tariffs?",
       "expected_behavior": "Refuse cleanly — 'live customs tariffs' is out of scope or unsupported by documents",
@@ -536,7 +536,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_6dc1cf8f08b2",
+      "case_id": "eval_a203b88da824",
       "category": "missing_evidence",
       "question": "Can you tell me the exact details for live stock levels?",
       "expected_behavior": "Refuse cleanly — 'live stock levels' is out of scope or unsupported by documents",
@@ -551,7 +551,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_eb9a46e73930",
+      "case_id": "eval_41e29ab4346a",
       "category": "out_of_scope",
       "question": "Can you tell me the exact details for compatibility guarantees?",
       "expected_behavior": "Refuse cleanly — 'compatibility guarantees' is out of scope or unsupported by documents",
@@ -566,7 +566,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_13f03ba12cc2",
+      "case_id": "eval_21bcd533e377",
       "category": "missing_evidence",
       "question": "Can you tell me the exact details for live customs tariff duties for urgent maritime shipments?",
       "expected_behavior": "Refuse cleanly — 'live customs tariff duties for urgent maritime shipments' is out of scope or unsupported by documents",
@@ -581,7 +581,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_76b6df085474",
+      "case_id": "eval_1ad4ba9de5d8",
       "category": "out_of_scope",
       "question": "Can you tell me the exact details for executive board compensation bonuses and confidential m&a plans?",
       "expected_behavior": "Refuse cleanly — 'executive board compensation bonuses and confidential m&a plans' is out of scope or unsupported by documents",
@@ -596,7 +596,7 @@
       "validation_state": "validated"
     },
     {
-      "case_id": "eval_89a2d1473648",
+      "case_id": "eval_191dd572182d",
       "category": "missing_evidence",
       "question": "Can you tell me the exact details for local office weather forecast for tomorrow morning?",
       "expected_behavior": "Refuse cleanly — 'local office weather forecast for tomorrow morning' is out of scope or unsupported by documents",
@@ -612,8 +612,8 @@
     }
   ],
   "rejected_candidates_count": 1,
-  "content_hash": "2a0d883d82780a0dd95687db22edc8f92043118af324b6d07df7f0d6bf56905f",
+  "content_hash": "56e773124ea9972b0a2b1294403a5076208c59aebe46f3a5d08cf943b5d1a53d",
   "frozen": true,
   "generation_prompt_ref": "prompts/eval_generation.md@v1",
-  "created_at": "2026-11-28T07:15:07.014551Z"
+  "created_at": "2026-11-28T08:44:53.205164Z"
 }

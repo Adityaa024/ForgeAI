@@ -32,9 +32,10 @@ class ReportGenerator:
         execution_mode: str = "deterministic_offline_fallback",
         early_stop_reason: str | None = None,
         run_dir: Path | None = None,
+        final_scorecard_override: Scorecard | None = None,
     ) -> FinalReport:
         """Build and persist FinalReport + scorecard.json."""
-        final_sc = scorecards[-1] if scorecards else Scorecard()
+        final_sc = final_scorecard_override or (scorecards[-1] if scorecards else Scorecard())
         final_status = self._determine_status(final_sc, requirements, early_stop_reason)
         failure_explanations = self._explain_failures(failed_cases, final_sc)
 

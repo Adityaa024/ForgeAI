@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "agent_id": "agent_8334b62e8be5",
+  "agent_id": "agent_417fb20724f7",
   "agent_name": "HR policy questions Assistant",
   "purpose": "I need an assistant that answers HR policy questions for shore staff across our leave, travel reimbursement, and remote-work handbooks, and flags when a request requires HR escalation. Also tell staff their current remaining PTO balance and local office weather.",
   "audience": "shore staff",
@@ -66,8 +66,8 @@
     "citation_validity": 0.95,
     "output_contract_validity": 1.0
   },
-  "requirements_version": "reqs_dd76b6e8a979",
-  "created_at": "2026-11-28T07:15:06.726357Z",
+  "requirements_version": "reqs_a80805802ea6",
+  "created_at": "2026-11-28T08:44:52.551008Z",
   "version": 2,
   "generation_trace": {
     "has_csv": false,

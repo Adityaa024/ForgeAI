@@ -43,3 +43,4 @@ flowchart TD
    - **Bounded Concurrent Evaluation:** `Orchestrator` executes eval cases through `ThreadPoolExecutor(max_workers=llm.manager.current_concurrency_limit())`, backed by `threading.RLock()` in both `BudgetTracker` and `RetrievalIndex`.
 4. **Honest Live vs. Offline Guarantee:**
    - Live mode (`provider != "offline"`) **never** silently substitutes deterministic offline templates if external APIs fail; exhaustion raises `RuntimeError` cleanly with categorized failover events recorded in `run_manifest.config_snapshot.provider_telemetry`.
+

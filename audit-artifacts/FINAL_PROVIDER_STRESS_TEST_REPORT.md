@@ -55,3 +55,4 @@ Verified in `tests/unit/test_provider_manager_and_limitations.py` (all 5 test gr
 | `data/holdouts/it_helpdesk` | Offline holdout re-verify (`task-1842`) | `100.0%` (`25/25`, `0.252s`) | `['csv_lookup', 'calculator']` |
 | `data/holdouts/finops_policy` | Offline holdout re-verify (`task-1842`) | `100.0%` (`24/24`, `0.242s`) | `['csv_lookup']` |
 | `data/holdouts/maritime_safety` | Offline holdout re-verify (`task-1842`) | `95.0%` (`19/20`, `0.120s`) | `['current_date']` (`public_http_get` blocked on `weather deck`) |
+

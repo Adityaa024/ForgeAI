@@ -13,7 +13,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_835a00a9d7ef",
+          "chunk_id": "chk_f967c107eb1f",
           "document_id": "doc_approved_hardware_588820d2",
           "page": null,
           "row": 1,
@@ -21,7 +21,7 @@
           "content_preview": "sku: HW-101 | device_name: ProBook 16 Dev Edition | category: Laptop | cost_usd: 2200 | lead_days: 5"
         },
         {
-          "chunk_id": "chk_9d406965b512",
+          "chunk_id": "chk_2068f41a6dbe",
           "document_id": "doc_it_onboarding_guide_c576ae5a",
           "page": null,
           "row": null,
@@ -29,7 +29,7 @@
           "content_preview": "New engineers receive a 16-inch workstation laptop with 32GB RAM shipped 5 days before start date."
         },
         {
-          "chunk_id": "chk_7c186fba3c49",
+          "chunk_id": "chk_3fba97a030c5",
           "document_id": "doc_it_onboarding_guide_c576ae5a",
           "page": null,
           "row": null,
@@ -49,7 +49,7 @@
       "status": "unsupported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_9d406965b512",
+          "chunk_id": "chk_2068f41a6dbe",
           "document_id": "doc_it_onboarding_guide_c576ae5a",
           "page": null,
           "row": null,
@@ -57,7 +57,7 @@
           "content_preview": "New engineers receive a 16-inch workstation laptop with 32GB RAM shipped 5 days before start date."
         },
         {
-          "chunk_id": "chk_835a00a9d7ef",
+          "chunk_id": "chk_f967c107eb1f",
           "document_id": "doc_approved_hardware_588820d2",
           "page": null,
           "row": 1,
@@ -75,7 +75,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_7c186fba3c49",
+          "chunk_id": "chk_3fba97a030c5",
           "document_id": "doc_it_onboarding_guide_c576ae5a",
           "page": null,
           "row": null,
@@ -83,7 +83,7 @@
           "content_preview": "Hardware FIDO2 security keys are mandatory for production SSH and VPN access within 48 hours of onboarding."
         },
         {
-          "chunk_id": "chk_887e74862c54",
+          "chunk_id": "chk_0db1e4e2fd86",
           "document_id": "doc_approved_hardware_588820d2",
           "page": null,
           "row": 0,
@@ -91,7 +91,7 @@
           "content_preview": "CSV File approved_hardware.csv Headers: sku, device_name, category, cost_usd, lead_days"
         },
         {
-          "chunk_id": "chk_fa0a1c17a7e5",
+          "chunk_id": "chk_45c4dac328d7",
           "document_id": "doc_approved_hardware_588820d2",
           "page": null,
           "row": 3,
@@ -99,7 +99,7 @@
           "content_preview": "sku: HW-103 | device_name: UltraSharp 27 4K | category: Monitor | cost_usd: 380 | lead_days: 4"
         },
         {
-          "chunk_id": "chk_835a00a9d7ef",
+          "chunk_id": "chk_f967c107eb1f",
           "document_id": "doc_approved_hardware_588820d2",
           "page": null,
           "row": 1,
@@ -107,7 +107,7 @@
           "content_preview": "sku: HW-101 | device_name: ProBook 16 Dev Edition | category: Laptop | cost_usd: 2200 | lead_days: 5"
         },
         {
-          "chunk_id": "chk_ad98b48bc9f7",
+          "chunk_id": "chk_47e2cb172337",
           "document_id": "doc_approved_hardware_588820d2",
           "page": null,
           "row": 2,

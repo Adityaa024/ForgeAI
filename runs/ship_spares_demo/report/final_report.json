@@ -1,6 +1,6 @@
 {
-  "report_id": "report_416c4498e8dc",
-  "run_id": "run_d0527f83200e",
+  "report_id": "report_044cfd937c92",
+  "run_id": "run_abc738cacb54",
   "agent_name": "Procurement assistant (vessel superintendents)",
   "agent_version": 2,
   "final_status": "pass",
@@ -8,17 +8,17 @@
   "requirements_summary": "Purpose: I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.\nAudience: vessel superintendents\nScope: I need a procurement assistant for vessel superintendents to look up spare parts, unit prices, minimum order quantities, and lead times from our spares catalogue CSV, cross-check warranty and emergency dispatch terms in supplier PDFs, calculate total order costs with bulk discounts, and verify active contract validity as of today. Refuse live customs tariffs, live stock levels, and compatibility guarantees.",
   "groundability_summary": "Topics checked: 4 | Supported: 4, Partially supported: 0, Unsupported (moved to refusal): 0",
   "unsupported_requirements": [],
-  "eval_set_id": "evalset_150711d592bb",
-  "eval_set_hash": "2a0d883d82780a0dd95687db22edc8f92043118af324b6d07df7f0d6bf56905f",
+  "eval_set_id": "evalset_c64794751a9c",
+  "eval_set_hash": "56e773124ea9972b0a2b1294403a5076208c59aebe46f3a5d08cf943b5d1a53d",
   "total_cases": 27,
   "rejected_eval_candidates": 1,
   "category_counts": {
-    "answerable": 12,
-    "ambiguous": 3,
     "out_of_scope": 3,
-    "missing_evidence": 3,
+    "answerable": 12,
+    "tool_required": 3,
     "multi_document": 3,
-    "tool_required": 3
+    "ambiguous": 3,
+    "missing_evidence": 3
   },
   "baseline_scorecard": {
     "iteration": 0,
@@ -86,7 +86,7 @@
       }
     ],
     "meets_thresholds": false,
-    "scored_at": "2026-11-28T07:15:07.158853Z"
+    "scored_at": "2026-11-28T08:44:53.497793Z"
   },
   "iteration_scorecards": [
     {
@@ -155,7 +155,7 @@
         }
       ],
       "meets_thresholds": true,
-      "scored_at": "2026-11-28T07:15:07.243946Z"
+      "scored_at": "2026-11-28T08:44:53.657995Z"
     }
   ],
   "final_scorecard": {
@@ -224,7 +224,7 @@
       }
     ],
     "meets_thresholds": true,
-    "scored_at": "2026-11-28T07:15:07.243946Z"
+    "scored_at": "2026-11-28T08:44:53.657995Z"
   },
   "iterations": [
     {
@@ -239,11 +239,11 @@
         "category_targeted": "retrieval_miss",
         "cases_affected": 3
       },
-      "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_parts_catalogue_3ef634ae\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools:\n - tool_id: csv_lookup\n@@ -137,7 +137,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_6a22248de463\n created_at: '2026-11-28T07:15:06.973430Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
+      "unified_diff": "--- v1\n+++ v2\n@@ -97,11 +97,11 @@\n - doc_parts_catalogue_3ef634ae\n retrieval:\n   method: hybrid\n-  top_k: 1\n+  top_k: 4\n   chunk_size: 512\n   chunk_overlap: 64\n-  hybrid_alpha: 0.5\n-  min_score_threshold: 0.22\n+  hybrid_alpha: 0.4\n+  min_score_threshold: 0.19\n   metadata_filters: {}\n selected_tools:\n - tool_id: csv_lookup\n@@ -137,7 +137,7 @@\n   output_contract_validity: 1.0\n requirements_version: reqs_68a01611963f\n created_at: '2026-11-28T08:44:53.130455Z'\n-version: 1\n+version: 2\n generation_trace:\n   has_csv: true\n   tool_gatekeeper:",
       "addressed_case_ids": [
-        "eval_b4e13e07c745",
-        "eval_5b0060d3bfbd",
-        "eval_e365a31a4349"
+        "eval_6979458c45ad",
+        "eval_b75afaad85f0",
+        "eval_272179b7b5be"
       ],
       "fields_changed": [
         "retrieval.top_k",
@@ -317,7 +317,7 @@
           }
         ],
         "meets_thresholds": false,
-        "scored_at": "2026-11-28T07:15:07.158853Z"
+        "scored_at": "2026-11-28T08:44:53.497793Z"
       },
       "scorecard_after": {
         "iteration": 1,
@@ -385,7 +385,7 @@
           }
         ],
         "meets_thresholds": true,
-        "scored_at": "2026-11-28T07:15:07.243946Z"
+        "scored_at": "2026-11-28T08:44:53.657995Z"
       },
       "accepted": true,
       "rolled_back": false,
@@ -484,12 +484,12 @@
     "total_prompt_tokens": 0,
     "total_completion_tokens": 0,
     "total_tokens": 0,
-    "total_elapsed_seconds": 0.389,
+    "total_elapsed_seconds": 0.81,
     "total_calls": 0,
     "early_stopped": false,
     "early_stop_reason": null,
     "stages": [],
-    "recorded_at": "2026-11-28T07:15:07.254317Z"
+    "recorded_at": "2026-11-28T08:44:53.677273Z"
   },
   "checkpoint_mode": "auto_unattended",
   "execution_mode": "deterministic_offline_fallback",
@@ -503,5 +503,5 @@
     "calculator",
     "current_date"
   ],
-  "created_at": "2026-11-28T07:15:07.254487Z"
+  "created_at": "2026-11-28T08:44:53.677471Z"
 }

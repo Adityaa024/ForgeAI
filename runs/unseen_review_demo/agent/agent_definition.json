@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "agent_id": "agent_7a8f4944afc9",
+  "agent_id": "agent_fafa3c877a24",
   "agent_name": "IT helpdesk assistant (new engineers)",
   "purpose": "I need an IT helpdesk assistant for new engineers covering laptop provisioning, MFA setup, and hardware stipend rules from our onboarding docs. Refuse personal payroll tax questions and weather.",
   "audience": "new engineers covering laptop provisioning",
@@ -65,8 +65,8 @@
     "citation_validity": 0.95,
     "output_contract_validity": 1.0
   },
-  "requirements_version": "reqs_c15cc77f54b3",
-  "created_at": "2026-11-28T07:15:07.312654Z",
+  "requirements_version": "reqs_8f3264cdcdce",
+  "created_at": "2026-11-28T08:44:53.731664Z",
   "version": 2,
   "generation_trace": {
     "has_csv": true,

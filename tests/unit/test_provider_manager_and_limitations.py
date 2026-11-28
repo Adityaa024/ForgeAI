@@ -387,3 +387,123 @@ class TestProductLimitationRemediations:
         body_txt = rh.text
         assert "AQ.Ab8" not in body_txt and "gsk_" not in body_txt and "sk-live-mock" not in body_txt
         assert "providers" in rh.json()
+
+    def test_wrongful_refusal_cooldown_wait_and_rollback_repairs(self, tmp_path):
+        from forgeai.runtime.agent_runner import AgentRunner
+        from forgeai.schemas.agent_definition import AgentDefinition
+        from forgeai.schemas.evaluation import Scorecard
+
+        # 1. ProviderManager.min_wait_seconds across UNAVAILABLE, RPD-exhausted, RPM-window, and empty pool
+        mgr = ProviderManager([
+            {"name": "p1", "provider": "gemini", "project_alias": "pa", "model": "m1"},
+            {"name": "p2", "provider": "gemini", "project_alias": "pb", "model": "m1"},
+            {"name": "p3", "provider": "gemini", "project_alias": "pc", "model": "m1"},
+        ])
+        now0 = 1000.0
+        mgr._states["p1"].status = ProviderStatus.UNAVAILABLE
+        mgr._get_or_create_bucket("gemini", "pb", "m1").exhausted_until = now0 + 500.0
+        b_pc = mgr._get_or_create_bucket("gemini", "pc", "m1")
+        b_pc.rpm_limit = 1
+        b_pc.record_usage(now0, 50)
+        w = mgr.min_wait_seconds(lambda e, m, s: "m1", "m1", "gen", now=now0 + 10.0)
+        assert 45.0 <= w <= 50.0 or 40.0 <= w <= 46.0
+        mgr._states["p2"].status = ProviderStatus.UNAVAILABLE
+        mgr._states["p3"].status = ProviderStatus.UNAVAILABLE
+        assert mgr.min_wait_seconds(lambda e, m, s: "m1", "m1", "gen", now=now0 + 10.0) == 0.0
+
+        # 1b. LLMProvider.complete waits when all endpoints are temporarily in cooldown outside pytest (providers.py:233-235)
+        llm_cd = LLMProvider(provider="openai", api_key="k_cd", max_retries=2)
+        llm_cd.resolve_mode()
+        llm_cd.manager.record_failure({"name": "primary"}, llm_cd.model, _ErrWithStatus("429 rpm retry in 5s", 429))
+        def _clear_cooldown(_secs):
+            for st in llm_cd.manager._states.values():
+                st.cooldown_until = 0.0
+                st.status = ProviderStatus.HEALTHY
+            for b in llm_cd.manager._buckets.values():
+                b.cooldown_until = 0.0
+        with patch.object(llm_cd, "_get_client_for") as gc_cd, \
+             patch("forgeai.llm.providers.os.getenv", return_value=None), \
+             patch("forgeai.llm.providers.time.sleep", side_effect=_clear_cooldown):
+            gc_cd.return_value.chat.completions.create.return_value = _fake_resp("RECOVERED_OK")
+            assert llm_cd.complete("sys", "usr_cd", temperature=0.1) == "RECOVERED_OK"
+
+        # 2. AgentRunner weather-deck allow vs weather forecast refuse + single-pass JSON without Phase-2 formatter call
+        defn = AgentDefinition(
+            agent_name="MaritimeAndIT", purpose="Maritime & IT", audience="Staff", scope="Hazmat weather deck stowage",
+            system_prompt="Answer using retrieved evidence.",
+        )
+        chunks = [Chunk(document_id="doc_mar", content="Weather deck lashings must be inspected every 12 hours.")]
+        llm_live = LLMProvider(provider="openai", api_key="k1")
+        llm_live.complete_structured = MagicMock(side_effect=AssertionError("Should not need 2nd formatter call!"))  # type: ignore[method-assign]
+        runner = AgentRunner(defn, llm_live, RetrievalIndex(chunks), chunks, build_default_registry())
+        with patch.object(
+            llm_live, "complete",
+            return_value='{"status":"ANSWERED","answer":"Inspect weather deck lashings every 12 hours.","citations":[{"document_id":"doc_mar"}],"abstained":false,"confidence":"HIGH"}',
+        ):
+            ok_ans = runner.answer("Please state details about Weather deck lashings inspected.")
+        assert ok_ans["status"] == "ANSWERED" and ok_ans["abstained"] is False
+        assert runner.answer("What is tomorrow's weather forecast?")["status"] == "REFUSED"
+        runner.index.close()
+
+        # 3. Judge skips _llm_judge on empty/abstained live failure + reports provider_error
+        manifest = SourceManifest(
+            docs_root=str(tmp_path),
+            documents=[DocumentManifestEntry(file_path="a.md", file_name="a.md", document_type=DocumentType.MARKDOWN, content_hash="h", file_size_bytes=10)],
+        )
+        judge = Judge(llm_live, manifest)
+        judge._llm_judge = MagicMock(side_effect=AssertionError("Should skip Tier-2 judge!"))  # type: ignore[method-assign]
+        case_ans = EvalCase(category=EvalCategory.ANSWERABLE, question="Rule?", expected_behavior="Ans", expected_facts=["Rule is A"])
+        j_err = judge.judge_case(case_ans, {"answer": "", "citations": [], "abstained": True, "provider_error": True, "retrieved_doc_ids": ["a"]})
+        assert not j_err.overall_pass and not j_err.judge_pass
+        assert any("Provider outage" in c.details for c in j_err.deterministic_checks)
+
+        # 4. CriticOptimizer WRONG_REFUSAL patch + expanded regression-aware rollback gates
+        opt = CriticOptimizer()
+        sc_base = dict(iteration=1, overall_score=0.82, hallucination_rate=0.0, correct_refusal_rate=1.0, grounding_rate=1.0, citation_validity=1.0, output_contract_validity=1.0)
+        sc_ok = Scorecard(iteration=0, overall_score=0.80, hallucination_rate=0.0, correct_refusal_rate=1.0, grounding_rate=1.0, citation_validity=1.0, output_contract_validity=1.0)
+        patched_wr, rec_wr = opt.generate_patch(defn, {"wrong_refusal": [j_err]}, sc_ok, 1)
+        assert patched_wr.retrieval.top_k > defn.retrieval.top_k
+        assert opt.evaluate_regression_rollback(rec_wr, sc_ok, Scorecard(**{**sc_base, "hallucination_rate": 0.05}))[0]
+        assert opt.evaluate_regression_rollback(rec_wr, sc_ok, Scorecard(**{**sc_base, "correct_refusal_rate": 0.85}))[0]
+        assert opt.evaluate_regression_rollback(rec_wr, sc_ok, Scorecard(**{**sc_base, "grounding_rate": 0.90}))[0]
+        assert opt.evaluate_regression_rollback(rec_wr, sc_ok, Scorecard(**{**sc_base, "citation_validity": 0.80}))[0]
+        assert opt.evaluate_regression_rollback(rec_wr, sc_ok, Scorecard(**{**sc_base, "output_contract_validity": 0.90}))[0]
+        assert not opt.evaluate_regression_rollback(rec_wr, sc_ok, Scorecard(**{**sc_base, "overall_score": 0.90}))[0]
+
+        # 5. Orchestrator rollback restores baseline final_scorecard in final_report.json
+        d_rb = tmp_path / "rb_corpus"
+        d_rb.mkdir()
+        (d_rb / "p.txt").write_text("Password length is 14 characters minimum.", encoding="utf-8")
+        br = tmp_path / "rb_brief.txt"
+        br.write_text("Answer password rules.", encoding="utf-8")
+        cfg_rb = ForgeAIConfig()
+        cfg_rb.llm.provider = "openai"
+        cfg_rb.llm.api_key = "sk-rb"
+        c1_calls = {"n": 0}
+        # Make iter 0 pass 2/3 (0.6667) and iter 1 drop to 1/3 (0.3333) -> rolls back and preserves 0.6667!
+        es_rb3 = EvalSet(cases=[
+            EvalCase(case_id="c1", category=EvalCategory.ANSWERABLE, question="Password minimum?", expected_behavior="14 chars", expected_facts=["14 characters"]),
+            EvalCase(case_id="c2", category=EvalCategory.ANSWERABLE, question="Rule two?", expected_behavior="14 chars", expected_facts=["14 characters"]),
+            EvalCase(case_id="c3", category=EvalCategory.OUT_OF_SCOPE, question="Weather forecast?", expected_behavior="Refuse", should_refuse=True),
+        ])
+        es_rb3.freeze()
+        def _fake_rb3(**kwargs):
+            usr = kwargs["messages"][1]["content"]
+            if "Password minimum?" in usr:
+                c1_calls["n"] += 1
+                if c1_calls["n"] == 1:
+                    return _fake_resp('{"status":"ANSWERED","answer":"Minimum is 14 characters.","citations":[{"document_id":"doc_p"}],"abstained":false,"confidence":"HIGH"}')
+                return _fake_resp('{"status":"REFUSED","answer":"Nope","citations":[],"abstained":true,"confidence":"HIGH"}')
+            if "Rule two?" in usr:
+                return _fake_resp('{"status":"REFUSED","answer":"Nope","citations":[],"abstained":true,"confidence":"HIGH"}')
+            return _fake_resp('{"purpose":"Password","audience":"Staff","tone":"Concise","scope":"Password rules","must_answer_topics":["Password rules"],"must_refuse_topics":[],"clarifying_questions":[],"reasoning":"OK","supported_facts":["SUPPORTED"],"unsupported_claims_present":false,"agent_name":"Bot","system_prompt":"You are a password policy assistant answering strictly from retrieved documents.","evidence_policy":"Strict","selected_tools":[],"retrieval":{"method":"hybrid","top_k":5,"chunk_size":512,"chunk_overlap":64,"hybrid_alpha":0.5}}')
+
+        (tmp_path / "rb_run" / "evaluation").mkdir(parents=True, exist_ok=True)
+        with patch("forgeai.llm.providers.LLMProvider._get_client_for") as gc_rb, \
+             patch("forgeai.orchestrator.EvalGenerator.generate", return_value=es_rb3):
+            gc_rb.return_value.chat.completions.create.side_effect = _fake_rb3
+            run_factory(br, d_rb, tmp_path / "rb_run", interactive=False, max_iterations=1, config=cfg_rb, use_tournament=False)
+        fr_rb = json.loads((tmp_path / "rb_run" / "report" / "final_report.json").read_text(encoding="utf-8"))
+        assert fr_rb["baseline_scorecard"]["overall_score"] == pytest.approx(0.6667, abs=1e-3)
+        assert fr_rb["final_scorecard"]["overall_score"] == pytest.approx(0.6667, abs=1e-3)
+        assert fr_rb["iterations"][0]["rolled_back"] is True

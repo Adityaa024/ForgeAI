@@ -13,9 +13,9 @@ Scope: I need a procurement assistant for vessel superintendents to look up spar
 Topics checked: 4 | Supported: 4, Partially supported: 0, Unsupported (moved to refusal): 0
 
 ## 2. Per-Iteration Scorecard
-- Eval Set: `evalset_150711d592bb` (SHA-256: `2a0d883d82780a0d...`)
+- Eval Set: `evalset_c64794751a9c` (SHA-256: `56e773124ea9972b...`)
 - Total Frozen Cases: 27 (filtered invalid candidates: 1)
-- Categories: answerable: 12, ambiguous: 3, out_of_scope: 3, missing_evidence: 3, multi_document: 3, tool_required: 3
+- Categories: out_of_scope: 3, answerable: 12, tool_required: 3, multi_document: 3, ambiguous: 3, missing_evidence: 3
 
 | Iter | Overall | Fact Coverage | Grounding | Citations | Refusal | Contract | Hallucination |
 |------|---------|---------------|-----------|-----------|---------|----------|---------------|
@@ -56,7 +56,7 @@ Topics checked: 4 | Supported: 4, Partially supported: 0, Unsupported (moved to 
 
 ### Prompt Tournament Winner: `Strict Extractive`
 
-### Budget Ledger: 0 tokens, 0.39s
+### Budget Ledger: 0 tokens, 0.81s
 
 ## 6. Tool Attachment Ledger
 | Tool ID | Decision | Reason / Justification |

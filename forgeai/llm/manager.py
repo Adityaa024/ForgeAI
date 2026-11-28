@@ -345,6 +345,26 @@ class ProviderManager:
                     return True
             return False
 
+    def min_wait_seconds(self, resolve_model_fn: Any, requested_model: str, stage: str, now: float | None = None) -> float:
+        """Compute shortest seconds until at least one recoverable endpoint leaves cooldown/window limit."""
+        now = time.monotonic() if now is None else now
+        with self._lock:
+            waits: list[float] = []
+            for ep in self._endpoints:
+                alias = str(ep.get("name", "primary"))
+                st = self._states[alias]
+                if st.status == ProviderStatus.UNAVAILABLE:
+                    continue
+                cm = resolve_model_fn(ep, requested_model, stage)
+                bucket = self._get_or_create_bucket(st.provider, st.project_alias, cm)
+                if now < bucket.exhausted_until:
+                    continue
+                bucket._prune(now)
+                rpm_wait = (bucket.rpm_timestamps[0] + 60.0) if len(bucket.rpm_timestamps) >= bucket.rpm_limit else 0.0
+                ready_at = max(st.cooldown_until, st.circuit_open_until, bucket.cooldown_until, rpm_wait)
+                waits.append(max(1.0, ready_at - now))
+            return min(min(waits), 46.0) if waits else 0.0
+
     def current_concurrency_limit(self) -> int:
         with self._lock:
             healthy = sum(1 for s in self._states.values() if s.status == ProviderStatus.HEALTHY)

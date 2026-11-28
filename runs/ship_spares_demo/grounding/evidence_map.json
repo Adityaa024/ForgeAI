@@ -11,7 +11,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_40446d7357e0",
+          "chunk_id": "chk_eabe86a2a2e0",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 0,
@@ -19,7 +19,7 @@
           "content_preview": "CSV File parts_catalogue.csv Headers: part_id, part_name, category, manufacturer, specification, unit_price_usd, supplier_id, lead_time_days, min_order_qty, status"
         },
         {
-          "chunk_id": "chk_dc2fa223b424",
+          "chunk_id": "chk_959e2da376ff",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 2,
@@ -27,7 +27,7 @@
           "content_preview": "part_id: SP-1002 | part_name: Lube Oil Filter Cartridge | category: Filters | manufacturer: OceanPure Industries | specification: 25 micron / standard cartridge / fits LP-200 series | unit_price_usd: "
         },
         {
-          "chunk_id": "chk_7a716aaba77e",
+          "chunk_id": "chk_910efe94ada3",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 23,
@@ -35,7 +35,7 @@
           "content_preview": "part_id: SP-1023 | part_name: Provision Crane Wire Rope | category: Deck Equipment | manufacturer: SealTech Maritime | specification: 12mm diameter / 6x19 construction / galvanized / 50m length | unit"
         },
         {
-          "chunk_id": "chk_9c4e694c818c",
+          "chunk_id": "chk_350120a541b3",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 12,
@@ -43,7 +43,7 @@
           "content_preview": "part_id: SP-1012 | part_name: Oily Water Separator Element | category: Environmental | manufacturer: OceanPure Industries | specification: Coalescing type / 15 ppm rated / for OWS-500 unit | unit_pric"
         },
         {
-          "chunk_id": "chk_213062f4b94f",
+          "chunk_id": "chk_87adcf32329d",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 9,
@@ -63,7 +63,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_226474b232f1",
+          "chunk_id": "chk_02ad28e68fda",
           "document_id": "doc_nordic_marine_terms_15f9198b",
           "page": 2,
           "row": null,
@@ -71,7 +71,7 @@
           "content_preview": "2. Warranty, Returns & Explicit Exclusions\nAll SUP-A and SUP-C spares carry a 12-month warranty against manufacturing defects from delivery\ndate. Non-defective returns within 30 days incur a 15% resto"
         },
         {
-          "chunk_id": "chk_9c4e694c818c",
+          "chunk_id": "chk_350120a541b3",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 12,
@@ -79,7 +79,7 @@
           "content_preview": "part_id: SP-1012 | part_name: Oily Water Separator Element | category: Environmental | manufacturer: OceanPure Industries | specification: Coalescing type / 15 ppm rated / for OWS-500 unit | unit_pric"
         },
         {
-          "chunk_id": "chk_ac6c610eae66",
+          "chunk_id": "chk_3cdad51bb272",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 21,
@@ -87,7 +87,7 @@
           "content_preview": "part_id: SP-1021 | part_name: Sewage Treatment Plant Media | category: Environmental | manufacturer: OceanPure Industries | specification: Bio-contact media / 200L bag / for STP-50 unit | unit_price_u"
         },
         {
-          "chunk_id": "chk_0c9bdbea3eb3",
+          "chunk_id": "chk_85aa21b2dc2e",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 5,
@@ -95,7 +95,7 @@
           "content_preview": "part_id: SP-1005 | part_name: Hydraulic Pump Unit | category: Hydraulics | manufacturer: HydroMarine Systems | specification: Axial piston / 280 bar max / 60 L/min / SAE flange | unit_price_usd: 3200."
         },
         {
-          "chunk_id": "chk_40446d7357e0",
+          "chunk_id": "chk_eabe86a2a2e0",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 0,
@@ -115,7 +115,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_4fd2898675af",
+          "chunk_id": "chk_fd74d0f7aacb",
           "document_id": "doc_pacific_spares_sla_203132f1",
           "page": 1,
           "row": null,
@@ -123,7 +123,7 @@
           "content_preview": "acificmarine-eng.example.com | +81 3 5555 2002.\nComponent Group\nStandard Lead Time\nWarranty\nBulk Discount (10+ units)\nPiston Rings & Nozzles\n20 - 25 days\n12 months\n6% discount\nTurbocharger Bearings\n25"
         },
         {
-          "chunk_id": "chk_244611c2d52c",
+          "chunk_id": "chk_0690cb0348f3",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 14,
@@ -131,7 +131,7 @@
           "content_preview": "part_id: SP-1014 | part_name: Freshwater Generator Plate Pack | category: Environmental | manufacturer: OceanPure Industries | specification: Titanium plates / 10 m3/day capacity / for FWG-10T | unit_"
         },
         {
-          "chunk_id": "chk_dc2fa223b424",
+          "chunk_id": "chk_959e2da376ff",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 2,
@@ -139,7 +139,7 @@
           "content_preview": "part_id: SP-1002 | part_name: Lube Oil Filter Cartridge | category: Filters | manufacturer: OceanPure Industries | specification: 25 micron / standard cartridge / fits LP-200 series | unit_price_usd: "
         },
         {
-          "chunk_id": "chk_138808d64561",
+          "chunk_id": "chk_8492aaa2832c",
           "document_id": "doc_nordic_marine_terms_15f9198b",
           "page": 1,
           "row": null,
@@ -147,7 +147,7 @@
           "content_preview": "65 6555 1001. Certifications:\nISO 9001:2015, DNV Type Approved.\nSUP-C (SealTech Maritime / HydroMarine Systems, Southampton UK) supplies seals, hydraulic\npumps, steering cylinders, deck gear, and SOLA"
         },
         {
-          "chunk_id": "chk_ac6c610eae66",
+          "chunk_id": "chk_3cdad51bb272",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 21,
@@ -167,7 +167,7 @@
       "status": "supported",
       "supporting_chunks": [
         {
-          "chunk_id": "chk_40446d7357e0",
+          "chunk_id": "chk_eabe86a2a2e0",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 0,
@@ -175,7 +175,7 @@
           "content_preview": "CSV File parts_catalogue.csv Headers: part_id, part_name, category, manufacturer, specification, unit_price_usd, supplier_id, lead_time_days, min_order_qty, status"
         },
         {
-          "chunk_id": "chk_63c4f77a3d17",
+          "chunk_id": "chk_9c089169c6b1",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 13,
@@ -183,7 +183,7 @@
           "content_preview": "part_id: SP-1013 | part_name: Lifeboat Release Hook | category: Safety Equipment | manufacturer: SealTech Maritime | specification: SOLAS 2017 compliant / load tested 100kN / annual service required |"
         },
         {
-          "chunk_id": "chk_244611c2d52c",
+          "chunk_id": "chk_0690cb0348f3",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 14,
@@ -191,7 +191,7 @@
           "content_preview": "part_id: SP-1014 | part_name: Freshwater Generator Plate Pack | category: Environmental | manufacturer: OceanPure Industries | specification: Titanium plates / 10 m3/day capacity / for FWG-10T | unit_"
         },
         {
-          "chunk_id": "chk_7a716aaba77e",
+          "chunk_id": "chk_910efe94ada3",
           "document_id": "doc_parts_catalogue_3ef634ae",
           "page": null,
           "row": 23,
@@ -199,7 +199,7 @@
           "content_preview": "part_id: SP-1023 | part_name: Provision Crane Wire Rope | category: Deck Equipment | manufacturer: SealTech Maritime | specification: 12mm diameter / 6x19 construction / galvanized / 50m length | unit"
         },
         {
-          "chunk_id": "chk_8f78fcfbb9d4",
+          "chunk_id": "chk_e413a7210286",
           "document_id": "doc_pacific_spares_sla_203132f1",
           "page": 1,
           "row": null,

@@ -78,14 +78,19 @@ class CriticOptimizer:
 
         elif primary_category == FailureCategory.WRONG_REFUSAL.value:
             patch_target = "system_prompt.refusal_escalation"
+            patched.retrieval.top_k = min(patched.retrieval.top_k + 3, 12)
             patched.retrieval.min_score_threshold = max(round(patched.retrieval.min_score_threshold - 0.03, 3), 0.0)
+            patched.evidence_policy = (
+                "ANSWER FIRST FROM EVIDENCE: Whenever retrieved chunks or tool outputs provide direct or partial facts, "
+                "return status='ANSWERED' (or 'PARTIAL') with abstained=false and citations. Only refuse excluded or completely missing topics."
+            )
             patched.system_prompt += (
                 "\n\n## Refusal Boundary Refinement (Targeted Patch)\n"
-                "- Answer or return PARTIAL whenever supporting facts exist in retrieved chunks.\n"
-                "- Do not refuse answerable questions that match documented policy sections.\n"
+                "- Return status='ANSWERED' (or 'PARTIAL') with abstained=false whenever supporting facts or tool results exist.\n"
+                "- Do NOT refuse in-scope questions that match documented policy sections or CSV/calculator outputs.\n"
             )
-            patch_description = "Refined Refusal & Escalation rules and slightly relaxed min_score_threshold"
-            fields_changed = ["system_prompt", "retrieval.min_score_threshold"]
+            patch_description = "Expanded retrieval top_k, calibrated evidence_policy, and refined Refusal & Escalation rules"
+            fields_changed = ["system_prompt", "evidence_policy", "retrieval.top_k", "retrieval.min_score_threshold"]
 
         elif primary_category == FailureCategory.HALLUCINATION.value:
             patch_target = "system_prompt.grounding_constraints"
@@ -151,13 +156,24 @@ class CriticOptimizer:
         before: Scorecard,
         after: Scorecard,
     ) -> tuple[bool, str | None]:
-        """Rollback if overall_score dropped OR hallucination_rate jumped > 5pp without larger net gain."""
-        net_gain = after.overall_score - before.overall_score
+        """Rollback when overall score drops or critical safety/grounding/refusal metrics regress."""
         hall_delta = after.hallucination_rate - before.hallucination_rate
         if after.overall_score < before.overall_score:
             return True, f"Overall score regressed ({before.overall_score:.1%} -> {after.overall_score:.1%})"
-        if hall_delta > 0.05 and net_gain <= hall_delta:
-            return True, f"Hallucination rate spiked by {hall_delta:+.1%} without sufficient net gain"
+        if hall_delta > 0.02:
+            return True, f"Hallucination rate regressed by {hall_delta:+.1%}"
+        if before.correct_refusal_rate - after.correct_refusal_rate > 0.05:
+            return True, (
+                f"Correct refusal rate regressed ({before.correct_refusal_rate:.1%} -> {after.correct_refusal_rate:.1%})"
+            )
+        if before.grounding_rate - after.grounding_rate > 0.03 or before.citation_validity - after.citation_validity > 0.05:
+            return True, (
+                f"Grounding/citation safety regressed (grounding={after.grounding_rate:.1%}, citations={after.citation_validity:.1%})"
+            )
+        if after.output_contract_validity < before.output_contract_validity:
+            return True, (
+                f"Output contract validity regressed ({before.output_contract_validity:.1%} -> {after.output_contract_validity:.1%})"
+            )
         return False, None
 
     def save_iteration(self, record: IterationRecord, run_dir: Path) -> None:
