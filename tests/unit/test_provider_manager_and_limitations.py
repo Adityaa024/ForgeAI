@@ -507,3 +507,8 @@ class TestProductLimitationRemediations:
         assert fr_rb["baseline_scorecard"]["overall_score"] == pytest.approx(0.6667, abs=1e-3)
         assert fr_rb["final_scorecard"]["overall_score"] == pytest.approx(0.6667, abs=1e-3)
         assert fr_rb["iterations"][0]["rolled_back"] is True
+
+        # 6. Cross-platform docs_root resolution on persisted Windows/Linux manifests
+        assert AgentRunner._resolve_portable_docs_root(r"C:\other_host\forgeai\data\demos\hr_policy\source", Path("runs/hr_policy_demo/agent/agent_definition.json")) is not None
+        assert AgentRunner._resolve_portable_docs_root(r"C:\other_host\data\does_not_exist_xyz", Path("runs/hr_policy_demo/agent/agent_definition.json")) is None
+        assert AgentRunner._resolve_portable_docs_root(r"C:\no_data_marker_here", Path("runs/hr_policy_demo/agent/agent_definition.json")) is None

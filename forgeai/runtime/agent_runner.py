@@ -73,9 +73,7 @@ class AgentRunner:
             if manifest_path.exists():
                 try:
                     sm = SourceManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
-                    candidate = Path(sm.docs_root)
-                    if candidate.exists():
-                        resolved_docs = candidate
+                    resolved_docs = cls._resolve_portable_docs_root(sm.docs_root, definition_path)
                 except Exception:
                     pass
 
@@ -90,6 +88,21 @@ class AgentRunner:
 
         index = RetrievalIndex(chunks)
         return cls(definition, llm, index, chunks, registry, docs_dir=resolved_docs)
+
+    @staticmethod
+    def _resolve_portable_docs_root(raw_root: str, definition_path: Path) -> Path | None:
+        """Resolve docs_root across Windows/POSIX hosts for persisted demo/run manifests."""
+        candidate = Path(raw_root)
+        if candidate.exists():
+            return candidate
+        norm = raw_root.replace("\\", "/")
+        if "data/" in norm:
+            rel = "data/" + norm.split("data/", 1)[1]
+            for base in (Path.cwd(), definition_path.resolve().parent.parent.parent.parent):
+                alt = base / rel
+                if alt.exists():
+                    return alt
+        return None
 
     def execute_tool(self, tool_id: str, **kwargs) -> dict[str, Any]:
         """Execute a tool ONLY if authorized in AgentDefinition.selected_tools."""

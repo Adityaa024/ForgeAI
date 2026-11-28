@@ -12,6 +12,8 @@ dependencies = [
     "click>=8.1",
     "pypdf>=4.0",
     "pymupdf>=1.24",
+    "pillow>=10.0",
+    "pytesseract>=0.3.10",
     "pyyaml>=6.0",
     "openai>=1.10",
     "scikit-learn>=1.4",
@@ -29,6 +31,7 @@ dev = [
     "pytest>=8.0",
     "pytest-cov>=4.1",
     "playwright>=1.40",
+    "reportlab>=4.0",
 ]
 ui = [
     "streamlit>=1.30",

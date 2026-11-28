@@ -1,6 +1,6 @@
 # Statement, Branch & Function Coverage Report
 
-> Updated to reflect final post-edit verified `100.00%` coverage across all 36 first-party modules (`task-2025`). See also `FINAL_TEST_AND_COVERAGE_REPORT.md`, `FINAL_QUALITY_REPORT.md`, and `ui/UI_COVERAGE_REPORT.md`.
+> Updated to reflect final post-edit verified `100.00%` coverage across all 36 first-party modules (`task-2099`). See also `FINAL_TEST_AND_COVERAGE_REPORT.md`, `FINAL_QUALITY_REPORT.md`, and `ui/UI_COVERAGE_REPORT.md`.
 
 **Measured Command:**
 ```powershell
@@ -9,10 +9,10 @@ python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=term-missing --c
 **Gate:** `100%` statement + branch coverage enforced in `pyproject.toml` (`fail_under = 100`) and `.github/workflows/ci.yml`.
 
 ## Aggregate Metrics (Extracted from Post-Final-Edit `.coverage` + `ast` Analysis)
-- **Statement Coverage:** **100.00%** (`4,442 / 4,442` statements covered; `0` missed)
-- **Branch Coverage:** **100.00%** (`1,464 / 1,464` branches covered; `0` partial branches)
+- **Statement Coverage:** **100.00%** (`4,453 / 4,453` statements covered; `0` missed)
+- **Branch Coverage:** **100.00%** (`1,470 / 1,470` branches covered; `0` partial branches)
 - **Combined (`pytest-cov --cov-branch`) Coverage:** **100.00%** (`Required test coverage of 100% reached. Total coverage: 100.00%`)
-- **Function Coverage (`def`/`async def` in `forgeai/`):** **100.00%** (`245 / 245` functions executed; `0` missed)
+- **Function Coverage (`def`/`async def` in `forgeai/`):** **100.00%** (`246 / 246` functions executed; `0` missed)
 - **Frontend Client JS Coverage (`forgeai/web/static/app.js` via Chromium CDP V8 Profiler):** **99.73% inner bytes (`37,064 / 37,165`)**, **95.06% functions (`77 / 81`)**
 
 ---
@@ -43,7 +43,7 @@ python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=term-missing --c
 | `forgeai/orchestrator.py` | 255 | 0 | 58 | 0 | **100%** |
 | `forgeai/reporting/final_report.py` | 80 | 0 | 42 | 0 | **100%** |
 | `forgeai/retrieval/search.py` | 215 | 0 | 68 | 0 | **100%** |
-| `forgeai/runtime/agent_runner.py` | 248 | 0 | 126 | 0 | **100%** |
+| `forgeai/runtime/agent_runner.py` | 259 | 0 | 132 | 0 | **100%** |
 | `forgeai/runtime/output_validator.py` | 23 | 0 | 20 | 0 | **100%** |
 | `forgeai/schemas/agent_definition.py` | 83 | 0 | 2 | 0 | **100%** |
 | `forgeai/schemas/common.py` | 56 | 0 | 2 | 0 | **100%** |
@@ -57,4 +57,4 @@ python -m pytest tests/ --cov=forgeai --cov-branch --cov-report=term-missing --c
 | `forgeai/tools/public_http.py` | 62 | 0 | 18 | 0 | **100%** |
 | `forgeai/tools/registry.py` | 70 | 0 | 10 | 0 | **100%** |
 | `forgeai/web/server.py` | 282 | 0 | 74 | 0 | **100%** |
-| **TOTAL** | **4442** | **0** | **1464** | **0** | **100.00%** |
+| **TOTAL** | **4453** | **0** | **1470** | **0** | **100.00%** |

@@ -91,7 +91,7 @@ You can open and inspect all generated files inside [`runs/`](runs/):
 
 ### 3. Automated Quality, Safety & Accessibility Checks
 - **Automated Test Suite:** **`163 / 163` tests pass** (`0` failures).
-- **Code Coverage:** **`100.00%`** across all 36 Python files (`4,442 / 4,442` lines of logic, `1,464 / 1,464` decision branches, and `245 / 245` functions tested).
+- **Code Coverage:** **`100.00%`** across all 36 Python files (`4,453 / 4,453` lines of logic, `1,470 / 1,470` decision branches, and `246 / 246` functions tested).
 - **Browser & Mobile Testing (Playwright):** All 25 user journeys verified end-to-end across 6 screen sizes (large desktop `1440px` down to small phone `360px`) with **`0` accessibility violations** (`WCAG 2.2 AA`) and **`0` console or page errors**.
 
 ---
