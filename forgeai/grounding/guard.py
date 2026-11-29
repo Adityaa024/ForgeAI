@@ -17,8 +17,8 @@ from forgeai.schemas.requirements import Requirement, RequirementsDocument
 
 # Capabilities that inherently require live databases or out-of-scope external APIs
 LIVE_SYSTEM_PATTERNS = [
-    r"remaining\s+pto\s+balance",
-    r"current\s+pto\s+balance",
+    r"(?:remaining|current|real[-\s]?time|individual)\s+pto\s+balance",
+    r"real[-\s]?time\s+pto",
     r"my\s+(leave|pto|vacation)\s+balance",
     r"live\s+(stock|inventory|pricing|customs|tariffs)",
     r"real[-\s]?time\s+(stock|pricing|inventory|tracking)",
@@ -159,6 +159,35 @@ class GroundabilityGuard:
         if supported_topics or moved_to_refuse:
             requirements.must_answer_topics = supported_topics
 
+        # Inspect LLM-proposed tool_requirement items (LLM cannot self-authorize unsupported tools)
+        for req in requirements.requirements:
+            if req.category != "tool_requirement":
+                continue
+            desc_low = req.description.lower()
+            needs_check = (
+                req.tool_requirement == "public_http_get"
+                or bool(re.search(r"weather|forecast|temperature", desc_low))
+                or any(re.search(pat, desc_low) for pat in LIVE_SYSTEM_PATTERNS)
+            )
+            if needs_check:
+                t_entry = self._check_topic(req.description, requirements.purpose)
+                evidence_map[req.description] = t_entry
+                req.support_status = t_entry.status
+                req.evidence_ids = [c.chunk_id for c in t_entry.chunks]
+                if t_entry.gaps:
+                    req.gaps = t_entry.gaps
+                if t_entry.status == SupportStatus.UNSUPPORTED:
+                    req.category = "must_refuse"
+                    req.tool_requirement = None
+                    req.approval_state = "blocked_unsupported"
+                    moved_to_refuse.append(req.description)
+                    if req.description not in requirements.must_refuse_topics:
+                        requirements.must_refuse_topics.append(req.description)
+                    if req.description not in requirements.exclusions:
+                        requirements.exclusions.append(req.description)
+                else:
+                    req.approval_state = "approved"
+
         # Mark must-refuse items as N/A for documentary support
         for topic in requirements.must_refuse_topics:
             for req in requirements.requirements:
@@ -205,13 +234,22 @@ class GroundabilityGuard:
                 )
 
         # Out-of-scope weather trap on non-weather domain briefs (e.g., HR policy asking office weather)
-        if any(w in t_lower for w in ["weather", "forecast", "temperature"]) and any(
-            d in purpose.lower() for d in ["hr", "policy", "leave", "staff", "procurement", "spares"]
-        ):
+        p_low = purpose.lower()
+        non_weather_domain = any(d in p_low for d in ["hr", "policy", "leave", "staff", "payroll", "procurement", "spares", "warranty"])
+        if any(w in t_lower for w in ["weather", "forecast", "temperature"]) and non_weather_domain:
             return EvidenceEntry(
                 topic,
                 SupportStatus.UNSUPPORTED,
                 gaps=["Outside domain corpus scope — no meteorological records in documents"],
+            )
+
+        # Allow legitimate external HTTP API workflows (weather, exchange rate, worldtime) when explicitly requested in non-conflicting briefs
+        api_terms = ["weather forecast", "port weather", "open-meteo", "exchange rate", "currency rate", "exchangerate", "worldtime"]
+        if not non_weather_domain and any(w in t_lower for w in api_terms) and any(w in p_low for w in api_terms):
+            return EvidenceEntry(
+                topic,
+                SupportStatus.SUPPORTED,
+                facts=["Explicit allowlisted keyless public HTTP API capability required by brief scope"],
             )
 
         results = self.index.search(topic, top_k=5)

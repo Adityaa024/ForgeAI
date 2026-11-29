@@ -22,6 +22,7 @@ from forgeai.llm.providers import LLMProvider
 from forgeai.optimization.regression import RegressionRunner
 from forgeai.orchestrator import run_factory
 from forgeai.runtime.agent_runner import AgentRunner
+from forgeai.schemas.agent_definition import AgentDefinition
 from forgeai.tools.registry import build_default_registry
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -232,6 +233,12 @@ async def upload_corpus(files: list[UploadFile] = File(...)) -> dict[str, Any]:
 @app.get("/api/runs")
 def list_runs() -> list[dict[str, Any]]:
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    if _DATA_ROOT is not None and RUNS_DIR == (_DATA_ROOT / "runs"):
+        seed_src = BASE_DIR / "runs"
+        if seed_src.exists():
+            for demo_dir in seed_src.iterdir():
+                if demo_dir.is_dir() and not demo_dir.name.startswith(".") and not (RUNS_DIR / demo_dir.name).exists():
+                    shutil.copytree(demo_dir, RUNS_DIR / demo_dir.name)
     runs_out = []
     for d in sorted(RUNS_DIR.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
         if not d.is_dir() or d.name.startswith("."):
@@ -411,6 +418,10 @@ def chat_with_agent(req: ChatRequest) -> dict[str, Any]:
     agent_path = run_dir / "agent" / "agent_definition.json"
     if not agent_path.exists():
         raise HTTPException(status_code=404, detail=f"Agent definition not found for run '{req.run_id}'")
+    definition = AgentDefinition.from_file(agent_path)
+    preflight = AgentRunner.check_preflight_refusal(definition, req.question)
+    if preflight is not None:
+        return preflight
     chat_llm = LLMProvider.from_env()
     if chat_llm.is_live:
         chat_llm.timeout = min(chat_llm.timeout, 12)
@@ -420,7 +431,7 @@ def chat_with_agent(req: ChatRequest) -> dict[str, Any]:
     try:
         return runner.answer(req.question)
     finally:
-        runner.index.close()
+        runner.close()
 
 
 def _resolve_regression_dirs(req: RegressRequest) -> tuple[Path, Path]:

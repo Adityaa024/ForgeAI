@@ -1,6 +1,7 @@
 """Regression Mode (Stretch Goal S5) — SHA-256 corpus diffing & eval re-execution."""
 from __future__ import annotations
 
+import gc
 import json
 from pathlib import Path
 from typing import Any
@@ -8,11 +9,9 @@ from typing import Any
 from forgeai.evaluation.judge import Judge
 from forgeai.generator.agent_generator import AgentGenerator
 from forgeai.grounding.guard import GroundabilityGuard
-from forgeai.ingestion.chunking import rechunk_documents
-from forgeai.ingestion.manifest import build_manifest
 from forgeai.intake.interviewer import IntakeInterviewer
 from forgeai.llm.providers import LLMProvider
-from forgeai.retrieval.search import RetrievalIndex
+from forgeai.orchestrator import _load_or_build_corpus
 from forgeai.runtime.agent_runner import AgentRunner
 from forgeai.schemas.documents import SourceManifest
 from forgeai.schemas.evaluation import EvalSet, JudgeResult
@@ -56,69 +55,69 @@ class RegressionRunner:
                     jr = JudgeResult.model_validate_json(line)
                     prev_results_by_id[jr.case_id] = jr
 
-        # Build new manifest & chunks
-        new_manifest, raw_chunks = build_manifest(new_docs_dir)
-        chunks = rechunk_documents(raw_chunks)
-        index = RetrievalIndex(chunks)
+        # Reuse cached manifest, chunks, & index on unchanged document folder; close cleanly in finally
+        new_manifest, chunks, index = _load_or_build_corpus(new_docs_dir, 512, 64)
+        try:
+            old_by_path = {d.file_path: d.content_hash for d in prev_manifest.documents}
+            new_by_path = {d.file_path: d.content_hash for d in new_manifest.documents}
 
-        # Diff documents by file_path and content_hash
-        old_by_path = {d.file_path: d.content_hash for d in prev_manifest.documents}
-        new_by_path = {d.file_path: d.content_hash for d in new_manifest.documents}
+            added = sorted(set(new_by_path) - set(old_by_path))
+            deleted = sorted(set(old_by_path) - set(new_by_path))
+            modified = sorted(p for p in (set(old_by_path) & set(new_by_path)) if old_by_path[p] != new_by_path[p])
+            unchanged = sorted(p for p in (set(old_by_path) & set(new_by_path)) if old_by_path[p] == new_by_path[p])
 
-        added = sorted(set(new_by_path) - set(old_by_path))
-        deleted = sorted(set(old_by_path) - set(new_by_path))
-        modified = sorted(p for p in (set(old_by_path) & set(new_by_path)) if old_by_path[p] != new_by_path[p])
-        unchanged = sorted(p for p in (set(old_by_path) & set(new_by_path)) if old_by_path[p] == new_by_path[p])
+            old_doc_id_by_path = {d.file_path: d.document_id for d in prev_manifest.documents}
+            stale_old_doc_ids = {old_doc_id_by_path[p] for p in (deleted + modified) if p in old_doc_id_by_path}
 
-        old_doc_id_by_path = {d.file_path: d.document_id for d in prev_manifest.documents}
-        stale_old_doc_ids = {old_doc_id_by_path[p] for p in (deleted + modified) if p in old_doc_id_by_path}
+            # Regenerate requirements, groundability, and agent against new corpus
+            interviewer = IntakeInterviewer(self.llm)
+            reqs = interviewer.run_intake(brief_text, new_manifest, chunks=chunks, interactive=False)
+            guard = GroundabilityGuard(self.llm, index, chunks, manifest=new_manifest)
+            reqs, _ev = guard.check_groundability(reqs)
 
-        # Regenerate requirements, groundability, and agent against new corpus
-        interviewer = IntakeInterviewer(self.llm)
-        reqs = interviewer.run_intake(brief_text, new_manifest, chunks=chunks, interactive=False)
-        guard = GroundabilityGuard(self.llm, index, chunks, manifest=new_manifest)
-        reqs, _ev = guard.check_groundability(reqs)
+            registry = build_default_registry()
+            generator = AgentGenerator(self.llm, registry)
+            new_def = generator.generate(reqs, new_manifest)
+            (out_dir / "regenerated_agent.json").write_text(new_def.model_dump_json(indent=2), encoding="utf-8")
 
-        registry = build_default_registry()
-        generator = AgentGenerator(self.llm, registry)
-        new_def = generator.generate(reqs, new_manifest)
-        (out_dir / "regenerated_agent.json").write_text(new_def.model_dump_json(indent=2), encoding="utf-8")
+            runner = AgentRunner(new_def, self.llm, index, chunks, registry, docs_dir=new_docs_dir)
+            judge = Judge(self.llm, new_manifest, judge_model=self.llm.model)
 
-        runner = AgentRunner(new_def, self.llm, index, chunks, registry, docs_dir=new_docs_dir)
-        judge = Judge(self.llm, new_manifest, judge_model=self.llm.model)
+            transitions: list[dict[str, Any]] = []
+            counts = {"STILL_PASSING": 0, "REGRESSED_BROKEN": 0, "FIXED": 0, "STALE_EVAL_CASE": 0, "STILL_FAILING": 0}
 
-        transitions: list[dict[str, Any]] = []
-        counts = {"STILL_PASSING": 0, "REGRESSED_BROKEN": 0, "FIXED": 0, "STALE_EVAL_CASE": 0, "STILL_FAILING": 0}
+            for case in eval_set.cases:
+                resp = runner.answer(case.question)
+                new_res = judge.judge_case(case, resp)
+                old_res = prev_results_by_id.get(case.case_id)
+                old_passed = old_res.overall_pass if old_res else True
+                new_passed = new_res.overall_pass
 
-        for case in eval_set.cases:
-            resp = runner.answer(case.question)
-            new_res = judge.judge_case(case, resp)
-            old_res = prev_results_by_id.get(case.case_id)
-            old_passed = old_res.overall_pass if old_res else True
-            new_passed = new_res.overall_pass
+                cites_stale_doc = any(ref.document_id in stale_old_doc_ids for ref in case.expected_sources)
 
-            cites_stale_doc = any(ref.document_id in stale_old_doc_ids for ref in case.expected_sources)
+                if cites_stale_doc and not new_passed:
+                    label = "STALE_EVAL_CASE"
+                elif old_passed and new_passed:
+                    label = "STILL_PASSING"
+                elif old_passed and not new_passed:
+                    label = "REGRESSED_BROKEN"
+                elif not old_passed and new_passed:
+                    label = "FIXED"
+                else:
+                    label = "STILL_FAILING"
 
-            if cites_stale_doc and not new_passed:
-                label = "STALE_EVAL_CASE"
-            elif old_passed and new_passed:
-                label = "STILL_PASSING"
-            elif old_passed and not new_passed:
-                label = "REGRESSED_BROKEN"
-            elif not old_passed and new_passed:
-                label = "FIXED"
-            else:
-                label = "STILL_FAILING"
-
-            counts[label] += 1
-            transitions.append({
-                "case_id": case.case_id,
-                "question": case.question,
-                "transition": label,
-                "old_pass": old_passed,
-                "new_pass": new_passed,
-                "failure_reason": new_res.failure_reason,
-            })
+                counts[label] += 1
+                transitions.append({
+                    "case_id": case.case_id,
+                    "question": case.question,
+                    "transition": label,
+                    "old_pass": old_passed,
+                    "new_pass": new_passed,
+                    "failure_reason": new_res.failure_reason,
+                })
+        finally:
+            index.close()
+            gc.collect()
 
         report = {
             "prev_run_dir": str(prev_run_dir),

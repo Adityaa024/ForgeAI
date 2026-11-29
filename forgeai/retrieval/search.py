@@ -1,4 +1,4 @@
-"""Hybrid retrieval engine — SQLite FTS5 BM25 + TF-IDF/cosine fused via RRF."""
+"""Hybrid retrieval engine — SQLite FTS5 BM25 + TF-IDF + char-ngram cosine fused via RRF."""
 from __future__ import annotations
 
 import math
@@ -7,10 +7,6 @@ import sqlite3
 import threading
 from collections import Counter
 from typing import Any, Optional
-
-from sklearn.decomposition import TruncatedSVD
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.preprocessing import normalize
 
 from forgeai.schemas.documents import Chunk
 
@@ -41,16 +37,18 @@ class RetrievalIndex:
         self._doc_freqs: Counter = Counter()
         self._total_docs: int = 0
         self._tfidf_vectors: list[dict[str, float]] = []
-        self._sem_vectorizer: Optional[TfidfVectorizer] = None
-        self._sem_svd: Optional[TruncatedSVD] = None
-        self._sem_matrix: Any = None
+        self._sem_idf: dict[str, float] = {}
+        self._sem_vectors: list[dict[str, float]] = []
         self._db_path = db_path
         self._db_lock = threading.RLock()
         self._conn: Optional[sqlite3.Connection] = None
+        self._managed_by_cache: bool = False
         if chunks is not None:
             self.build(chunks)
 
-    def close(self) -> None:
+    def close(self, force: bool = False) -> None:
+        if self._managed_by_cache and not force:
+            return
         with self._db_lock:
             if self._conn is not None:
                 try:
@@ -60,7 +58,7 @@ class RetrievalIndex:
                 self._conn = None
 
     def __del__(self) -> None:
-        self.close()
+        self.close(force=True)
 
     def build(self, chunks: list[Chunk]) -> None:
         """Build SQLite FTS5 table and TF-IDF index from chunks."""
@@ -77,9 +75,8 @@ class RetrievalIndex:
 
         if not self._chunks:
             self._tfidf_vectors = []
-            self._sem_vectorizer = None
-            self._sem_svd = None
-            self._sem_matrix = None
+            self._sem_idf = {}
+            self._sem_vectors = []
             return
 
         # Build in-memory (or persisted) SQLite FTS5 database
@@ -115,24 +112,45 @@ class RetrievalIndex:
         # Build local character-ngram semantic embeddings (plus LSA compression when >=4 docs)
         self._build_semantic_embeddings([c.content for c in self._chunks])
 
+    @staticmethod
+    def _char_ngrams(text: str) -> Counter:
+        """Word-bounded 3..5 char n-grams for lightweight fuzzy/morphological matching."""
+        counts: Counter = Counter()
+        for tok in re.findall(r"[a-z0-9]+", text.lower()):
+            padded = f" {tok} "
+            t_len = len(padded)
+            for n in (3, 4, 5):
+                if t_len >= n:
+                    for i in range(t_len - n + 1):
+                        counts[padded[i : i + n]] += 1
+        return counts
+
+    @staticmethod
+    def _l2_normalize(vec: dict[str, float]) -> dict[str, float]:
+        norm = math.sqrt(sum(v * v for v in vec.values()))
+        if norm <= 0.0:
+            return {}
+        return {k: v / norm for k, v in vec.items()}
+
     def _build_semantic_embeddings(self, texts: list[str]) -> None:
-        try:
-            vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), max_features=2048, sublinear_tf=True)
-            mat = vec.fit_transform(texts)
-            if mat.shape[0] >= 4 and mat.shape[1] >= 4:
-                n_comp = min(48, mat.shape[0] - 1, mat.shape[1] - 1)
-                svd = TruncatedSVD(n_components=n_comp, random_state=42)
-                dense = normalize(svd.fit_transform(mat), norm="l2")
-                self._sem_svd = svd
-                self._sem_matrix = dense
-            else:
-                self._sem_svd = None
-                self._sem_matrix = normalize(mat.toarray(), norm="l2")
-            self._sem_vectorizer = vec
-        except ValueError:
-            self._sem_vectorizer = None
-            self._sem_svd = None
-            self._sem_matrix = None
+        ng_lists = [self._char_ngrams(t) for t in texts]
+        if not any(ng_lists):
+            self._sem_idf = {}
+            self._sem_vectors = []
+            return
+        df: Counter = Counter()
+        for cnt in ng_lists:
+            for gram in cnt:
+                df[gram] += 1
+        n_docs = len(texts)
+        self._sem_idf = {
+            gram: math.log((1.0 + n_docs) / (1.0 + freq)) + 1.0
+            for gram, freq in df.items()
+        }
+        self._sem_vectors = []
+        for cnt in ng_lists:
+            raw = {g: (1.0 + math.log(c)) * self._sem_idf[g] for g, c in cnt.items()}
+            self._sem_vectors.append(self._l2_normalize(raw))
 
     @staticmethod
     def _expand_semantic_query(query: str) -> str:
@@ -151,16 +169,19 @@ class RetrievalIndex:
         return f"{query} {' '.join(extras)}".strip() if extras else query
 
     def _semantic_scores(self, query: str) -> list[tuple[int, float]]:
-        if self._sem_vectorizer is None or self._sem_matrix is None:
+        if not self._sem_vectors or not self._sem_idf:
             return []
         expanded = self._expand_semantic_query(query)
-        q_mat = self._sem_vectorizer.transform([expanded])
-        if self._sem_svd is not None:
-            q_vec = normalize(self._sem_svd.transform(q_mat), norm="l2")[0]
-        else:
-            q_vec = normalize(q_mat.toarray(), norm="l2")[0]
-        sims = self._sem_matrix @ q_vec
-        scored = [(idx, float(s)) for idx, s in enumerate(sims) if float(s) > 0.22]
+        q_cnt = self._char_ngrams(expanded)
+        q_raw = {g: (1.0 + math.log(c)) * self._sem_idf[g] for g, c in q_cnt.items() if g in self._sem_idf}
+        q_vec = self._l2_normalize(q_raw)
+        if not q_vec:
+            return []
+        scored: list[tuple[int, float]] = []
+        for idx, d_vec in enumerate(self._sem_vectors):
+            sim = sum(qv * d_vec[g] for g, qv in q_vec.items() if g in d_vec)
+            if sim > 0.14:
+                scored.append((idx, sim))
         scored.sort(key=lambda x: x[1], reverse=True)
         return scored
 

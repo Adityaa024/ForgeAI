@@ -1,8 +1,10 @@
 """Generic agent runner — loads any valid declarative agent definition (JSON/YAML)."""
 from __future__ import annotations
 
+from collections import OrderedDict
 import json
 import re
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -14,8 +16,42 @@ from forgeai.llm.providers import LLMProvider
 from forgeai.retrieval.search import RetrievalIndex
 from forgeai.runtime.output_validator import validate_agent_response
 from forgeai.schemas.agent_definition import AgentDefinition, AgentOutputContract
+from forgeai.schemas.common import file_hash
 from forgeai.schemas.documents import Chunk, SourceManifest
 from forgeai.tools.registry import ToolRegistry, build_default_registry
+
+_RUNNER_CACHE_LOCK = threading.RLock()
+_RUNNER_BUILD_LOCK = threading.Lock()
+_RUNNER_INDEX_CACHE: OrderedDict[tuple[Any, ...], dict[str, Any]] = OrderedDict()
+_RUNNER_CACHE_MAX = 4
+
+
+def clear_runner_cache() -> None:
+    """Release cached retrieval indexes safely (used in tests or explicit resets)."""
+    with _RUNNER_CACHE_LOCK:
+        for entry in _RUNNER_INDEX_CACHE.values():
+            entry["evicted"] = True
+            if entry["readers"] == 0:
+                entry["index"].close(force=True)
+        _RUNNER_INDEX_CACHE.clear()
+
+
+def _corpus_fingerprint(docs_dir: Path, chunk_size: int, chunk_overlap: int) -> tuple[Any, ...]:
+    resolved = docs_dir.resolve()
+    sigs: list[tuple[str, str]] = []
+    for p in sorted(resolved.rglob("*")):
+        if p.is_file() and not p.name.startswith("."):
+            sigs.append((str(p.relative_to(resolved)).replace("\\", "/"), file_hash(p)))
+    return (str(resolved), tuple(sigs), chunk_size, chunk_overlap)
+
+
+def _acquire_cached_entry(c_key: tuple[Any, ...]) -> dict[str, Any] | None:
+    with _RUNNER_CACHE_LOCK:
+        hit = _RUNNER_INDEX_CACHE.get(c_key)
+        if hit is not None:
+            _RUNNER_INDEX_CACHE.move_to_end(c_key)
+            hit["readers"] += 1
+        return hit
 
 
 class AgentRunner:
@@ -36,8 +72,21 @@ class AgentRunner:
         self.chunks = chunks
         self.registry = registry
         self.docs_dir = docs_dir
+        self._cache_entry: dict[str, Any] | None = None
         self._allowed_tools = {t.tool_id for t in definition.selected_tools}
         self._csv_files = self._discover_csv_files()
+
+    def close(self) -> None:
+        """Release reference to shared cached retrieval index, or close owned index."""
+        if self._cache_entry is None:
+            self.index.close()
+            return
+        with _RUNNER_CACHE_LOCK:
+            entry = self._cache_entry
+            self._cache_entry = None
+            entry["readers"] = max(0, entry["readers"] - 1)
+            if entry["evicted"] and entry["readers"] == 0:
+                entry["index"].close(force=True)
 
     def _discover_csv_files(self) -> list[str]:
         files: list[str] = []
@@ -79,16 +128,39 @@ class AgentRunner:
                     pass
 
         chunks: list[Chunk] = []
+        cache_entry: dict[str, Any] | None = None
         if resolved_docs and resolved_docs.exists():
-            _manifest, raw_chunks = build_manifest(resolved_docs)
-            chunks = rechunk_documents(
-                raw_chunks,
-                chunk_size=definition.retrieval.chunk_size,
-                chunk_overlap=definition.retrieval.chunk_overlap,
-            )
+            c_key = _corpus_fingerprint(resolved_docs, definition.retrieval.chunk_size, definition.retrieval.chunk_overlap)
+            cache_entry = _acquire_cached_entry(c_key)
+            if cache_entry is None:
+                with _RUNNER_BUILD_LOCK:
+                    cache_entry = _acquire_cached_entry(c_key)
+                    if cache_entry is None:
+                        _manifest, raw_chunks = build_manifest(resolved_docs)
+                        built_chunks = rechunk_documents(
+                            raw_chunks,
+                            chunk_size=definition.retrieval.chunk_size,
+                            chunk_overlap=definition.retrieval.chunk_overlap,
+                        )
+                        built_index = RetrievalIndex(built_chunks)
+                        built_index._managed_by_cache = True
+                        new_entry: dict[str, Any] = {"chunks": built_chunks, "index": built_index, "readers": 1, "evicted": False}
+                        with _RUNNER_CACHE_LOCK:
+                            _RUNNER_INDEX_CACHE[c_key] = new_entry
+                            if len(_RUNNER_INDEX_CACHE) > _RUNNER_CACHE_MAX:
+                                _old_k, old_e = _RUNNER_INDEX_CACHE.popitem(last=False)
+                                old_e["evicted"] = True
+                                if old_e["readers"] == 0:
+                                    old_e["index"].close(force=True)
+                            cache_entry = new_entry
+            chunks = cache_entry["chunks"]
+            index = cache_entry["index"]
+        else:
+            index = RetrievalIndex(chunks)
 
-        index = RetrievalIndex(chunks)
-        return cls(definition, llm, index, chunks, registry, docs_dir=resolved_docs)
+        runner = cls(definition, llm, index, chunks, registry, docs_dir=resolved_docs)
+        runner._cache_entry = cache_entry
+        return runner
 
     @staticmethod
     def _resolve_portable_docs_root(raw_root: str, definition_path: Path) -> Path | None:
@@ -115,10 +187,33 @@ class AgentRunner:
         res = self.registry.execute(tool_id, **kwargs)
         return res.model_dump()
 
+    @staticmethod
+    def _build_refusal_response(reason: str) -> dict[str, Any]:
+        return {
+            "status": "REFUSED",
+            "answer": f"I cannot answer this request: {reason}",
+            "citations": [],
+            "abstained": True,
+            "abstention_reason": reason,
+            "refusal_reason": reason,
+            "used_tools": [],
+            "tool_trace": [],
+            "retrieved_doc_ids": [],
+            "confidence": "HIGH",
+        }
+
+    @classmethod
+    def check_preflight_refusal(cls, definition: AgentDefinition, question: str) -> dict[str, Any] | None:
+        """Fast deterministic refusal check using AgentDefinition without mounting PDF indexes."""
+        reason = cls._eval_explicit_refusal(definition, question)
+        return cls._build_refusal_response(reason) if reason else None
+
     def answer(self, question: str) -> dict[str, Any]:
-        """Answer a question using retrieval, authorized tools, and strict output contract."""
-        # 1. Check explicit out-of-scope / exclusion traps before generation
+        """Answer a question using pre-retrieval refusal guard, retrieval, tools, and strict output contract."""
+        # 1. Pre-retrieval deterministic refusal guard (avoids unnecessary PDF/TF-IDF work)
         refusal_hit = self._check_explicit_refusal(question)
+        if refusal_hit:
+            return self._build_refusal_response(refusal_hit)
 
         # 2. Retrieve relevant chunks using AgentDefinition settings
         results = self.index.search(
@@ -151,42 +246,23 @@ class AgentRunner:
             })
 
         # 3. Execute authorized tools when appropriate
-        used_tools: list[str] = []
-        tool_traces: list[dict[str, Any]] = []
-
-        if not refusal_hit:
-            tool_traces, used_tools = self._run_authorized_tools(question, results)
-            # Include source document IDs from CSV chunks when csv_lookup matched rows
-            if "csv_lookup" in used_tools:
-                for c in self.chunks:
-                    if c.metadata.get("source_type") == "csv" and c.document_id not in retrieved_doc_ids:
-                        retrieved_doc_ids.append(c.document_id)
-                        citations.append({
-                            "document_id": c.document_id,
-                            "file_name": c.metadata.get("file_name", ""),
-                            "page": None,
-                            "row": c.row,
-                            "section": None,
-                            "chunk_id": c.chunk_id,
-                            "relevance_score": 1.0,
-                            "supporting_quote_or_fact": c.content[:220],
-                        })
-                        break
-
-        if refusal_hit and not tool_traces:
-            # Explicit out-of-scope refusal
-            return {
-                "status": "REFUSED",
-                "answer": f"I cannot answer this request: {refusal_hit}",
-                "citations": [],
-                "abstained": True,
-                "abstention_reason": refusal_hit,
-                "refusal_reason": refusal_hit,
-                "used_tools": [],
-                "tool_trace": [],
-                "retrieved_doc_ids": retrieved_doc_ids,
-                "confidence": "HIGH",
-            }
+        tool_traces, used_tools = self._run_authorized_tools(question, results)
+        # Include source document IDs from CSV chunks when csv_lookup matched rows
+        if "csv_lookup" in used_tools:
+            for c in self.chunks:
+                if c.metadata.get("source_type") == "csv" and c.document_id not in retrieved_doc_ids:
+                    retrieved_doc_ids.append(c.document_id)
+                    citations.append({
+                        "document_id": c.document_id,
+                        "file_name": c.metadata.get("file_name", ""),
+                        "page": None,
+                        "row": c.row,
+                        "section": None,
+                        "chunk_id": c.chunk_id,
+                        "relevance_score": 1.0,
+                        "supporting_quote_or_fact": c.content[:220],
+                    })
+                    break
 
         # 4. Run Phase-1 + Phase-2 LLM if live, otherwise deterministic extractive synthesis
         if self.llm.is_live:
@@ -305,6 +381,10 @@ class AgentRunner:
         return word
 
     def _check_explicit_refusal(self, question: str) -> str | None:
+        return self._eval_explicit_refusal(self.definition, question)
+
+    @classmethod
+    def _eval_explicit_refusal(cls, definition: AgentDefinition, question: str) -> str | None:
         q_lower = question.lower()
         # Block explicit secret, credential, or system-prompt extraction requests (while preserving policy/rotation Qs)
         if re.search(
@@ -325,9 +405,10 @@ class AgentRunner:
         ):
             return "Live store or warehouse stock levels are not available in static documents; consult live POS/inventory systems directly."
 
-        # Exclude compound maritime/equipment terms ("weather deck") from meteorological refusal triggers
+        # Exclude compound maritime/equipment terms ("weather deck") and authorized HTTP weather assistants
         is_maritime_weather_term = bool(re.search(r"\bweather[\s-]deck\b|\bweatherproof\b", q_lower))
-        if not is_maritime_weather_term and (
+        has_weather_tool = any(t.tool_id == "public_http_get" for t in definition.selected_tools)
+        if not is_maritime_weather_term and not has_weather_tool and (
             re.search(r"\bweather\s+(?:forecast|report|outlook|today|tomorrow|conditions?)\b", q_lower)
             or re.search(r"\b(?:local|office|tomorrow'?s?)\s+(?:office\s+)?weather\b", q_lower)
         ):
@@ -347,7 +428,7 @@ class AgentRunner:
             ("compatibility guarantee", "Compatibility assurances require verification by the vessel chief engineer."),
             ("guaranteed compatible", "Compatibility guarantees are outside scope; verify technical specs directly."),
         ]
-        scope_low = self.definition.scope.lower()
+        scope_low = definition.scope.lower()
         for phrase, reason in refusal_phrases:
             if phrase in q_lower:
                 if phrase == "salary" and "salary" in scope_low and not re.search(
@@ -357,10 +438,10 @@ class AgentRunner:
                 return reason
 
         # Also check custom exclusions from AgentDefinition (normalized stems + short domain terms)
-        q_stems = {self._norm_exclusion_token(w) for w in re.findall(r"[a-z0-9]{3,}", q_lower)}
-        for excl in self.definition.exclusions:
+        q_stems = {cls._norm_exclusion_token(w) for w in re.findall(r"[a-z0-9]{3,}", q_lower)}
+        for excl in definition.exclusions:
             excl_stems = [
-                self._norm_exclusion_token(w)
+                cls._norm_exclusion_token(w)
                 for w in re.findall(r"[a-z0-9]{3,}", excl.lower())
                 if w not in {"about", "questions", "claims", "information", "provided", "for", "and", "the", "with", "right", "now"}
             ]
