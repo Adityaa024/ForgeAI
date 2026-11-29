@@ -108,7 +108,16 @@ class GroundabilityGuard:
         supported_topics: list[str] = []
         moved_to_refuse: list[str] = []
 
-        for topic in list(requirements.must_answer_topics):
+        # Catch live-system / weather traps mentioned in raw brief that LLM intake omitted from must_answer_topics
+        existing_blob = " ".join(requirements.must_answer_topics + requirements.must_refuse_topics).lower()
+        trap_candidates = list(LIVE_SYSTEM_PATTERNS) + [r"\b(?:local\s+office|office|local)\s+weather\b"]
+        extra_topics: list[str] = []
+        for pat in trap_candidates:
+            m = re.search(pat, requirements.purpose.lower())
+            if m and m.group(0) not in existing_blob and m.group(0) not in extra_topics:
+                extra_topics.append(m.group(0))
+
+        for topic in list(requirements.must_answer_topics) + extra_topics:
             entry = self._check_topic(topic, requirements.purpose)
             evidence_map[topic] = entry
 

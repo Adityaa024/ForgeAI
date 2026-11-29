@@ -1,6 +1,7 @@
 """FastAPI backend for the ForgeAI Foundry Workbench."""
 from __future__ import annotations
 
+import gc
 import json
 import os
 import re
@@ -24,7 +25,9 @@ from forgeai.runtime.agent_runner import AgentRunner
 from forgeai.tools.registry import build_default_registry
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-RUNS_DIR = BASE_DIR / "runs"
+_ENV_DATA_DIR = os.getenv("FORGEAI_DATA_DIR", "").strip()
+_DATA_ROOT = Path(_ENV_DATA_DIR).resolve() if _ENV_DATA_DIR else None
+RUNS_DIR = (_DATA_ROOT / "runs") if _DATA_ROOT else (BASE_DIR / "runs")
 DEMOS_DIR = BASE_DIR / "data" / "demos"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -32,11 +35,24 @@ app = FastAPI(title="ForgeAI Foundry Workbench", version="1.0.0")
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-# In-memory live run tracker for active UI-triggered runs
+# In-memory live run & regression job trackers (bounded for small Render instances)
 _ACTIVE_RUNS: dict[str, dict[str, Any]] = {}
+_REGRESS_JOBS: dict[str, dict[str, Any]] = {}
 _CHECKPOINT_EVENTS: dict[str, threading.Event] = {}
 _CHECKPOINT_DECISIONS: dict[str, dict[str, Any]] = {}
 _LOCK = threading.Lock()
+_BUILD_SEMAPHORE = threading.Semaphore(1)
+
+
+def _uploads_root() -> Path:
+    return (_DATA_ROOT / "uploads") if _DATA_ROOT else (BASE_DIR / ".tmp" / "uploads")
+
+
+def _prune_tracker(tracker: dict[str, dict[str, Any]], limit: int) -> None:
+    if len(tracker) >= limit:
+        oldest = next((k for k, v in tracker.items() if v.get("status") not in ("queued", "running")), None)
+        if oldest:
+            tracker.pop(oldest, None)
 
 
 def _safe_run_dir(run_id: str) -> Path:
@@ -53,7 +69,7 @@ def _safe_docs_preset_dir(preset: str, missing_detail: str) -> Path:
     """Prevent path traversal on source_preset / new_docs_preset parameters."""
     if not re.fullmatch(r"[A-Za-z0-9._-]+", preset):
         raise HTTPException(status_code=400, detail="Invalid preset identifier")
-    base_root = (BASE_DIR / ".tmp" / "uploads") if preset.startswith("upload_") else DEMOS_DIR
+    base_root = _uploads_root() if preset.startswith("upload_") else DEMOS_DIR
     candidate = ((base_root / preset) if preset.startswith("upload_") else (base_root / preset / "source")).resolve()
     if not candidate.is_relative_to(base_root.resolve()):
         raise HTTPException(status_code=400, detail="Path traversal blocked")
@@ -189,7 +205,7 @@ _DOWNLOADABLE_ARTIFACTS: dict[str, tuple[str, str]] = {
 async def upload_corpus(files: list[UploadFile] = File(...)) -> dict[str, Any]:
     """Upload custom documents for an unseen-brief run inside Foundry Workbench."""
     upload_id = f"upload_{uuid.uuid4().hex[:10]}"
-    target_dir = BASE_DIR / ".tmp" / "uploads" / upload_id
+    target_dir = _uploads_root() / upload_id
     target_dir.mkdir(parents=True, exist_ok=True)
     saved = []
     for f in files:
@@ -294,9 +310,10 @@ def start_run(req: StartRunRequest) -> dict[str, Any]:
     brief_path.write_text(req.brief_text, encoding="utf-8")
 
     with _LOCK:
+        _prune_tracker(_ACTIVE_RUNS, 32)
         _ACTIVE_RUNS[run_id] = {
-            "status": "running",
-            "current_stage": "ingestion",
+            "status": "queued",
+            "current_stage": "queued",
             "stages": {},
             "checkpoint_pending": False,
             "error": None,
@@ -311,7 +328,11 @@ def start_run(req: StartRunRequest) -> dict[str, Any]:
             state.setdefault("stages", {})[stage] = {"status": status, "detail": detail}
 
     def _worker() -> None:
+        _BUILD_SEMAPHORE.acquire()
         try:
+            with _LOCK:
+                _ACTIVE_RUNS[run_id]["status"] = "running"
+                _ACTIVE_RUNS[run_id]["current_stage"] = "ingestion"
             cfg = ForgeAIConfig.from_env()
             cfg.budget.max_tokens = req.max_tokens
             cfg.budget.max_minutes = req.max_minutes
@@ -342,14 +363,18 @@ def start_run(req: StartRunRequest) -> dict[str, Any]:
             )
             with _LOCK:
                 _ACTIVE_RUNS[run_id]["status"] = manifest.final_status.value
+                _ACTIVE_RUNS[run_id].pop("checkpoint_payload", None)
         except Exception as exc:
             with _LOCK:
                 _ACTIVE_RUNS[run_id]["status"] = "failed"
                 _ACTIVE_RUNS[run_id]["error"] = str(exc)
+        finally:
+            _BUILD_SEMAPHORE.release()
+            gc.collect()
 
     thread = threading.Thread(target=_worker, daemon=True)
     thread.start()
-    return {"run_id": run_id, "status": "running"}
+    return {"run_id": run_id, "status": "queued"}
 
 
 @app.post("/api/runs/{run_id}/checkpoint")
@@ -386,25 +411,30 @@ def chat_with_agent(req: ChatRequest) -> dict[str, Any]:
     agent_path = run_dir / "agent" / "agent_definition.json"
     if not agent_path.exists():
         raise HTTPException(status_code=404, detail=f"Agent definition not found for run '{req.run_id}'")
-    runner = AgentRunner.from_definition(agent_path)
-    return runner.answer(req.question)
+    chat_llm = LLMProvider.from_env()
+    if chat_llm.is_live:
+        chat_llm.timeout = min(chat_llm.timeout, 12)
+        chat_llm.max_retries = 1
+        chat_llm.max_wall_seconds = 14.0
+    runner = AgentRunner.from_definition(agent_path, llm=chat_llm)
+    try:
+        return runner.answer(req.question)
+    finally:
+        runner.index.close()
 
 
-@app.post("/api/regress")
-def run_regression(req: RegressRequest) -> dict[str, Any]:
-    """Run SHA-256 corpus regression against an updated document directory."""
+def _resolve_regression_dirs(req: RegressRequest) -> tuple[Path, Path]:
+    """Validate and resolve previous run and target updated corpus directories."""
     prev_dir = _safe_run_dir(req.prev_run_id)
     if not prev_dir.exists():
         raise HTTPException(status_code=404, detail="Previous run not found")
 
     if req.new_docs_preset == "hr_policy_modified":
-        # Create a safe deterministic updated HR folder under .tmp to demonstrate real regression detection
         mod_dir = BASE_DIR / ".tmp" / "regression_hr_v2"
         src_hr = DEMOS_DIR / "hr_policy" / "source"
         if mod_dir.exists():
             shutil.rmtree(mod_dir)
         shutil.copytree(src_hr, mod_dir)
-        # Add an updated policy addendum file so SHA-256 corpus diff detects an addition!
         (mod_dir / "remote_addendum_2026_v2.md").write_text(
             "# Remote Hybrid Policy Addendum 2026-Q4\n\n"
             "Core collaboration hours are adjusted to 09:30 - 15:00 local time.\n"
@@ -414,9 +444,60 @@ def run_regression(req: RegressRequest) -> dict[str, Any]:
         new_docs_dir = mod_dir
     else:
         new_docs_dir = _safe_docs_preset_dir(req.new_docs_preset, "Target regression docs folder not found")
+    return prev_dir, new_docs_dir
 
-    reg = RegressionRunner()
-    return reg.run_regression(prev_dir, new_docs_dir)
+
+@app.post("/api/regress")
+def run_regression(req: RegressRequest) -> dict[str, Any]:
+    """Run SHA-256 corpus regression synchronously against an updated document directory."""
+    prev_dir, new_docs_dir = _resolve_regression_dirs(req)
+    _BUILD_SEMAPHORE.acquire()
+    try:
+        reg = RegressionRunner()
+        return reg.run_regression(prev_dir, new_docs_dir)
+    finally:
+        _BUILD_SEMAPHORE.release()
+        gc.collect()
+
+
+@app.post("/api/regress/start")
+def start_regression(req: RegressRequest) -> dict[str, Any]:
+    """Launch SHA-256 corpus regression asynchronously to avoid HTTP proxy gateway timeouts."""
+    prev_dir, new_docs_dir = _resolve_regression_dirs(req)
+    job_id = f"reg_{uuid.uuid4().hex[:8]}"
+    with _LOCK:
+        _prune_tracker(_REGRESS_JOBS, 16)
+        _REGRESS_JOBS[job_id] = {"job_id": job_id, "status": "queued", "result": None, "error": None}
+
+    def _reg_worker() -> None:
+        _BUILD_SEMAPHORE.acquire()
+        try:
+            with _LOCK:
+                _REGRESS_JOBS[job_id]["status"] = "running"
+            res = RegressionRunner().run_regression(prev_dir, new_docs_dir)
+            with _LOCK:
+                _REGRESS_JOBS[job_id]["status"] = "complete"
+                _REGRESS_JOBS[job_id]["result"] = res
+        except Exception as exc:
+            with _LOCK:
+                _REGRESS_JOBS[job_id]["status"] = "failed"
+                _REGRESS_JOBS[job_id]["error"] = str(exc)
+        finally:
+            _BUILD_SEMAPHORE.release()
+            gc.collect()
+
+    threading.Thread(target=_reg_worker, daemon=True).start()
+    return {"job_id": job_id, "status": "queued"}
+
+
+@app.get("/api/regress/{job_id}/status")
+def get_regression_status(job_id: str) -> dict[str, Any]:
+    """Return status and report payload for an asynchronous corpus regression job."""
+    with _LOCK:
+        job = _REGRESS_JOBS.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Regression job not found")
+    return job
 
 
 @app.get("/api/baseline")

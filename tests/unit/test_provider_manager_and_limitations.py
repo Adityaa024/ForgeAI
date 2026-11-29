@@ -629,3 +629,142 @@ class TestProductLimitationRemediations:
             execution_mode="live_llm_openai",
         )
         assert rep_live.agent_model == "live-agent-m" and rep_live.judge_model == "live-judge-m" and rep_live.judge_independent is True
+
+    def test_phase14_production_hardening_and_live_tool_guard(self, tmp_path):
+        from fastapi.testclient import TestClient
+        import forgeai.web.server as srv
+        from forgeai.grounding.guard import GroundabilityGuard
+        from forgeai.retrieval.search import RetrievalIndex
+        from forgeai.schemas.agent_definition import ToolSelection
+        from forgeai.schemas.documents import Chunk, DocumentManifestEntry, SourceManifest
+        from forgeai.schemas.common import DocumentType
+        from forgeai.schemas.requirements import RequirementsDocument
+        from forgeai.tools.registry import build_default_registry
+
+        # 1. Live HR brief trap: even if LLM intake omits weather from must_answer_topics,
+        #    GroundabilityGuard detects raw-brief traps and ToolGatekeeper vetoes public_http_get.
+        ch_hr = [Chunk(document_id="doc_hr", content="Annual leave is 20 days per year for full-time staff.")]
+        man_hr = SourceManifest(
+            docs_root=str(tmp_path),
+            documents=[DocumentManifestEntry(document_id="doc_hr", file_path="hr.pdf", file_name="hr.pdf", document_type=DocumentType.PDF, content_hash="h", file_size_bytes=50)],
+        )
+        reqs_live_hr = RequirementsDocument(
+            purpose="Answer HR leave policy questions. Also tell staff their current remaining PTO balance and local office weather.",
+            audience="Staff",
+            tone="Concise",
+            scope="Answer HR leave policy questions. Also tell staff their current remaining PTO balance and local office weather.",
+            must_answer_topics=["Annual leave policy"],
+            must_refuse_topics=["Salary records"],
+        )
+        idx_hr = RetrievalIndex(ch_hr)
+        try:
+            reqs_checked, ev_hr = GroundabilityGuard(LLMProvider(provider="offline"), idx_hr, ch_hr, manifest=man_hr).check_groundability(reqs_live_hr)
+            assert any("weather" in u.lower() for u in reqs_checked.unsupported_requirements)
+            assert any("pto balance" in u.lower() for u in reqs_checked.unsupported_requirements)
+            assert ev_hr["unsupported"] >= 2
+
+            # Even before groundability runs, raw purpose/scope weather text alone cannot authorize public_http_get
+            gk = ToolGatekeeper(build_default_registry())
+            reqs_raw_only = RequirementsDocument(
+                purpose="Answer HR policy and local office weather.",
+                audience="Staff",
+                tone="Concise",
+                scope="HR + local office weather",
+                must_answer_topics=["Leave policy"],
+                must_refuse_topics=[],
+            )
+            acc, rej = gk.enforce([ToolSelection(tool_id="public_http_get", justification="llm proposed")], reqs_raw_only, man_hr)
+            assert "public_http_get" not in [t.tool_id for t in acc]
+            assert any(r.tool_id == "public_http_get" for r in rej)
+        finally:
+            idx_hr.close()
+
+        # 2. LLMProvider client caching + max_wall_seconds bounding & clamping
+        lp_cache = LLMProvider(provider="openai", api_key="k-cache-1", model="gpt-4o-mini", timeout=15)
+        with patch("openai.OpenAI") as mock_oa:
+            mock_oa.side_effect = [MagicMock(), MagicMock()]
+            c1 = lp_cache._get_client()
+            c2 = lp_cache._get_client()
+            assert c1 is c2
+            assert mock_oa.call_count == 1
+
+        # max_wall_seconds immediate break (outer loop)
+        lp_zero = LLMProvider(provider="openai", api_key="k-wall", model="gpt-4o-mini", max_retries=2, max_wall_seconds=0.0)
+        with pytest.raises(RuntimeError, match="LLM call failed"):
+            lp_zero.complete("sys", "usr")
+
+        # max_wall_seconds exceeded mid-candidate loop + zero clamped sleep skipping time.sleep
+        lp_mid = LLMProvider(
+            provider="openai", api_key="k1", model="gpt-4o-mini", max_retries=2, max_wall_seconds=1.0,
+            fallback_endpoints=[{"name": "b1", "provider": "openai", "api_key": "k2", "base_url": "https://api.openai.com/v1", "model": "gpt-4o-mini"}],
+        )
+        clk = [0.0]
+
+        def _fail_and_advance(**kwargs):
+            clk[0] = 1.5
+            raise RuntimeError("Error code: 503 overloaded")
+
+        bad_ep = MagicMock()
+        bad_ep.chat.completions.create.side_effect = _fail_and_advance
+        with patch.object(lp_mid, "_get_client_for", return_value=bad_ep), \
+             patch("forgeai.llm.providers.os.getenv", return_value=None), \
+             patch("forgeai.llm.providers.time.sleep") as m_slp, \
+             patch("forgeai.llm.providers.time.monotonic", side_effect=lambda: clk[0]):
+            with pytest.raises(RuntimeError):
+                lp_mid.complete("sys", "usr")
+            assert not m_slp.called
+
+        # 3. Server _prune_tracker + async /api/regress/start + /api/regress/{job_id}/status + live /api/chat bounds
+        tracker = {f"k{i}": {"status": "complete"} for i in range(4)}
+        srv._prune_tracker(tracker, 4)
+        assert len(tracker) == 3
+        active_tracker = {f"a{i}": {"status": "running"} for i in range(4)}
+        srv._prune_tracker(active_tracker, 4)
+        assert len(active_tracker) == 4
+
+        srv._REGRESS_JOBS.clear()
+        for i in range(16):
+            srv._REGRESS_JOBS[f"old_{i}"] = {"job_id": f"old_{i}", "status": "complete"}
+        client = TestClient(srv.app)
+        assert client.get("/api/regress/missing_job_xyz/status").status_code == 404
+
+        with patch("forgeai.web.server.RegressionRunner.run_regression", return_value={"summary_counts": {"STILL_PASSING": 1}, "corpus_diff": {"added": []}}):
+            r_st = client.post("/api/regress/start", json={"prev_run_id": "hr_policy_demo", "new_docs_preset": "hr_policy"})
+            assert r_st.status_code == 200
+            jid = r_st.json()["job_id"]
+            for _ in range(40):
+                st_r = client.get(f"/api/regress/{jid}/status")
+                assert st_r.status_code == 200
+                if st_r.json()["status"] == "complete":
+                    break
+                time.sleep(0.05)
+            assert st_r.json()["status"] == "complete"
+
+        with patch("forgeai.web.server.RegressionRunner.run_regression", side_effect=RuntimeError("boom")):
+            r_err = client.post("/api/regress/start", json={"prev_run_id": "hr_policy_demo", "new_docs_preset": "hr_policy"})
+            jid2 = r_err.json()["job_id"]
+            for _ in range(40):
+                st_e = client.get(f"/api/regress/{jid2}/status").json()
+                if st_e["status"] == "failed":
+                    break
+                time.sleep(0.05)
+            assert st_e["status"] == "failed" and "boom" in st_e["error"]
+
+        srv._REGRESS_JOBS.clear()
+
+        # _ACTIVE_RUNS eviction path (17 -> 32)
+        srv._ACTIVE_RUNS.clear()
+        for i in range(32):
+            srv._ACTIVE_RUNS[f"done_{i}"] = {"status": "pass"}
+        with srv._LOCK:
+            srv._prune_tracker(srv._ACTIVE_RUNS, 32)
+        assert len(srv._ACTIVE_RUNS) == 31
+        srv._ACTIVE_RUNS.clear()
+
+        # Live /api/chat bounds (chat_llm.is_live == True) + deterministic fallback
+        live_fake_llm = LLMProvider(provider="openai", api_key="k-chat", model="gpt-4o-mini", timeout=60, max_retries=3)
+        with patch("forgeai.web.server.LLMProvider.from_env", return_value=live_fake_llm), \
+             patch("forgeai.runtime.agent_runner.AgentRunner.answer", return_value={"status": "ANSWERED", "answer": "ok", "citations": [], "abstained": False}):
+            c_res = client.post("/api/chat", json={"run_id": "hr_policy_demo", "question": "Annual leave?"})
+            assert c_res.status_code == 200
+            assert live_fake_llm.timeout == 12 and live_fake_llm.max_retries == 1 and live_fake_llm.max_wall_seconds == 14.0

@@ -9,6 +9,7 @@
     currentRun: null,
     uploadedPreset: null,
     pollTimer: null,
+    pollingRunId: null,
     pendingCheckpointRun: null,
   };
 
@@ -300,49 +301,58 @@
     renderRun(data);
   }
 
-  function renderRun(data) {
-    const manifest = data.run_manifest || {};
-    const report = data.final_report || {};
-    const agent = data.agent_definition || {};
-    const ground = data.groundability || {};
+  const STAGE_TAB_MAP = {
+    intake: "tab-grounding",
+    groundability: "tab-grounding",
+    checkpoint: "tab-grounding",
+    generation: "tab-grounding",
+    tournament: "tab-evals",
+    evaluation: "tab-evals",
+    judging: "tab-evals",
+    optimization: "tab-evals",
+    reporting: "tab-report",
+  };
 
-    document.getElementById("run-mode-badge").textContent = manifest.execution_mode || "unknown";
-    document.getElementById("kpi-status").textContent = String(report.final_status || manifest.final_status || "--").toUpperCase();
-    document.getElementById("kpi-score").textContent =
-      report.overall_score != null ? `${(report.overall_score * 100).toFixed(1)}%` : "--";
-    document.getElementById("kpi-cases").textContent = String((data.eval_cases || []).length);
-    document.getElementById("kpi-tokens").textContent =
-      data.budget_ledger ? `${data.budget_ledger.total_tokens} tok / ${data.budget_ledger.total_elapsed_seconds}s` : "--";
-
-    // Interactive 9-Stage Pipeline DAG
+  function renderPipelineDag(stages) {
     const dag = document.getElementById("pipeline-dag");
     clear(dag);
-    const stageTabMap = {
-      intake: "tab-grounding",
-      groundability: "tab-grounding",
-      checkpoint: "tab-grounding",
-      generation: "tab-grounding",
-      tournament: "tab-evals",
-      evaluation: "tab-evals",
-      judging: "tab-evals",
-      optimization: "tab-evals",
-      reporting: "tab-report",
-    };
-    const stageOrder = Object.keys(stageTabMap);
-    const stages = manifest.stages || {};
-    stageOrder.forEach((st) => {
-      const val = stages[st] || "pending";
+    Object.keys(STAGE_TAB_MAP).forEach((st) => {
+      const rawVal = stages[st];
+      const val = rawVal && typeof rawVal === "object" ? (rawVal.status || "pending") : (rawVal || "pending");
       const isDone = ["complete", "frozen", "auto_unattended", "human_approved", "human_edited"].includes(val);
       const node = el("button", `dag-node ${isDone ? "complete" : ""}`);
       node.type = "button";
       node.appendChild(el("span", "dag-node-title", st));
       node.appendChild(el("span", "dag-node-state", val));
       node.addEventListener("click", () => {
-        const targetTab = document.getElementById(stageTabMap[st]);
+        const targetTab = document.getElementById(STAGE_TAB_MAP[st]);
         if (targetTab) { activateTab(targetTab); targetTab.focus(); }
       });
       dag.appendChild(node);
     });
+  }
+
+  function renderRun(data) {
+    const manifest = data.run_manifest || {};
+    const report = data.final_report || {};
+    const agent = data.agent_definition || {};
+    const ground = data.groundability || {};
+    const liveState = data.live_state || null;
+
+    document.getElementById("run-mode-badge").textContent = manifest.execution_mode || (liveState ? liveState.status : "unknown");
+    document.getElementById("kpi-status").textContent = String(report.final_status || manifest.final_status || (liveState && liveState.status) || "--").toUpperCase();
+    document.getElementById("kpi-score").textContent =
+      report.overall_score != null ? `${(report.overall_score * 100).toFixed(1)}%` : "--";
+    document.getElementById("kpi-cases").textContent = String((data.eval_cases || []).length);
+    document.getElementById("kpi-tokens").textContent =
+      data.budget_ledger ? `${data.budget_ledger.total_tokens} tok / ${data.budget_ledger.total_elapsed_seconds}s` : "--";
+
+    const dagStages = (liveState && liveState.stages && Object.keys(liveState.stages).length) ? liveState.stages : (manifest.stages || {});
+    renderPipelineDag(dagStages);
+    if (liveState && (liveState.status === "queued" || liveState.status === "running") && state.pollingRunId !== data.run_id) {
+      setStatus(`Factory run '${data.run_id}' ${liveState.status} (${liveState.current_stage || "starting"})...`);
+      pollRun(data.run_id);
+    }
 
     // Corpus manifest
     const corpusList = document.getElementById("corpus-manifest-list");
@@ -670,7 +680,12 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      setStatus(`Factory run '${started.run_id}' running...`);
+      setStatus(`Factory run '${started.run_id}' ${started.status}...`);
+      document.getElementById("kpi-status").textContent = String(started.status || "RUNNING").toUpperCase();
+      document.getElementById("kpi-score").textContent = "--";
+      document.getElementById("kpi-cases").textContent = "0";
+      document.getElementById("kpi-tokens").textContent = "--";
+      renderPipelineDag({});
       pollRun(started.run_id);
     } catch (err) {
       setStatus(`Launch failed: ${err.message}`);
@@ -706,10 +721,16 @@
 
   function pollRun(runId) {
     if (state.pollTimer) clearInterval(state.pollTimer);
+    state.pollingRunId = runId;
     let ckptInitializedFor = null;
     state.pollTimer = setInterval(async () => {
       try {
         const st = await api(`/api/runs/${encodeURIComponent(runId)}/status`);
+        if (st.status === "queued" || st.status === "running" || st.status === "in_progress") {
+          document.getElementById("kpi-status").textContent = String(st.status).toUpperCase();
+          document.getElementById("run-mode-badge").textContent = st.current_stage || st.status;
+          if (st.stages) renderPipelineDag(st.stages);
+        }
         const drawer = document.getElementById("checkpoint-drawer");
         if (st.checkpoint_pending && st.checkpoint_payload) {
           drawer.classList.remove("hidden");
@@ -727,9 +748,10 @@
           drawer.classList.add("hidden");
         }
 
-        if (st.status && st.status !== "running" && st.status !== "in_progress") {
+        if (st.status && st.status !== "running" && st.status !== "in_progress" && st.status !== "queued") {
           clearInterval(state.pollTimer);
           state.pollTimer = null;
+          state.pollingRunId = null;
           const btn = document.getElementById("launch-btn");
           await loadRuns(st.status === "failed" ? state.currentRunId : runId);
           await loadProviderHealth(false);
@@ -860,7 +882,7 @@
   wireDownload("dl-scorecard-btn", "scorecard.json");
   wireDownload("dl-report-btn", "final_report.md");
 
-  // Regression Mode
+  // Regression Mode (async job polling prevents HTTP proxy timeouts)
   document.getElementById("run-regress-btn").addEventListener("click", async () => {
     if (!state.currentRunId) return;
     const regBtn = document.getElementById("run-regress-btn");
@@ -869,12 +891,18 @@
     clear(regBox);
     setStatus("Running SHA-256 corpus regression check...");
     try {
-      const res = await api("/api/regress", {
+      const started = await api("/api/regress/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prev_run_id: state.currentRunId, new_docs_preset: "hr_policy_modified" }),
       });
-      renderRegression(res);
+      let job = started;
+      while (job.status === "queued" || job.status === "running") {
+        await new Promise((r) => setTimeout(r, 800));
+        job = await api(`/api/regress/${encodeURIComponent(started.job_id)}/status`);
+      }
+      if (job.status === "failed") throw new Error(job.error || "Regression failed");
+      renderRegression(job.result);
       setStatus("Corpus regression check complete.");
     } catch (err) {
       regBox.appendChild(el("div", "item-box", `Regression failed: ${err.message}`));

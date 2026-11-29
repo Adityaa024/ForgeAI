@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import threading
 import time
 from typing import Any, Optional, Type, TypeVar
 
@@ -42,6 +43,7 @@ class LLMProvider:
         budget: BudgetTracker | None = None,
         fallback_endpoints: list[dict[str, Any]] | None = None,
         primary_project_alias: str = "gcp_project_primary",
+        max_wall_seconds: float | None = None,
     ):
         self.provider = provider
         self.model = model
@@ -50,7 +52,10 @@ class LLMProvider:
         self.max_retries = max_retries
         self.timeout = timeout
         self.is_thinking_model = is_thinking_model
+        self.max_wall_seconds = max_wall_seconds
         self.budget = budget or BudgetTracker()
+        self._client_lock = threading.Lock()
+        self._clients_cache: dict[tuple[str, str, int], Any] = {}
         self._api_key = (
             api_key
             or os.getenv("FORGEAI_LLM_API_KEY")
@@ -161,14 +166,22 @@ class LLMProvider:
             return False
 
     def _get_client(self):
-        from openai import OpenAI
-        return OpenAI(api_key=self._api_key, base_url=self._base_url, timeout=self.timeout, max_retries=0)
+        return self._cached_client(self._api_key, self._base_url)
 
     def _get_client_for(self, endpoint: dict[str, str]):
         if endpoint["api_key"] == self._api_key and endpoint["base_url"] == self._base_url:
             return self._get_client()
-        from openai import OpenAI
-        return OpenAI(api_key=endpoint["api_key"], base_url=endpoint["base_url"], timeout=self.timeout, max_retries=0)
+        return self._cached_client(endpoint["api_key"], endpoint["base_url"])
+
+    def _cached_client(self, api_key: str, base_url: str):
+        key = (base_url, api_key, int(self.timeout))
+        with self._client_lock:
+            client = self._clients_cache.get(key)
+            if client is None:
+                from openai import OpenAI
+                client = OpenAI(api_key=api_key, base_url=base_url, timeout=self.timeout, max_retries=0)
+                self._clients_cache[key] = client
+            return client
 
     @staticmethod
     def _select_model_for_endpoint(endpoint: dict[str, str], requested_model: str, stage: str) -> str:
@@ -179,6 +192,14 @@ class LLMProvider:
         if "generativelanguage.googleapis.com" in ep_base and "gemini" not in req_low:
             return endpoint.get("judge_model" if stage == "judge" else "model", "gemini-flash-lite-latest")
         return requested_model
+
+    def _wall_exceeded(self, started_at: float) -> bool:
+        return self.max_wall_seconds is not None and (time.monotonic() - started_at) >= self.max_wall_seconds
+
+    def _clamp_wait(self, wait_s: float, started_at: float) -> float:
+        if self.max_wall_seconds is None:
+            return wait_s
+        return min(wait_s, max(0.0, self.max_wall_seconds - (time.monotonic() - started_at)))
 
     def complete(
         self,
@@ -223,12 +244,16 @@ class LLMProvider:
         self.manager.acquire_slot()
         try:
             for round_idx in range(self.max_retries):
+                if self._wall_exceeded(t0):
+                    break
                 candidates = self.manager.select_candidates(self._select_model_for_endpoint, mdl, stage, est_tokens=est_in)
                 if not candidates:
                     if not self.manager.has_recoverable_endpoint(self._select_model_for_endpoint, mdl, stage):
                         break
                     if not os.getenv("PYTEST_CURRENT_TEST"):
-                        wait_cd = min(self.manager.min_wait_seconds(self._select_model_for_endpoint, mdl, stage) + 0.5, 46.0)
+                        wait_cd = self._clamp_wait(
+                            min(self.manager.min_wait_seconds(self._select_model_for_endpoint, mdl, stage) + 0.5, 46.0), t0
+                        )
                         if round_idx < self.max_retries - 1 and wait_cd > 0:
                             time.sleep(wait_cd)
                             self.manager.recheck_health()
@@ -240,6 +265,8 @@ class LLMProvider:
                 for ep, call_model in candidates:
                     if round_idx == 0 and not self.manager.is_endpoint_eligible(ep, call_model):
                         continue
+                    if self._wall_exceeded(t0):
+                        break
                     ep_t0 = time.monotonic()
                     ep_name = str(ep.get("name", "primary"))
                     try:
@@ -280,9 +307,10 @@ class LLMProvider:
                     break
                 if round_idx < self.max_retries - 1 and last_err is not None and not os.getenv("PYTEST_CURRENT_TEST"):
                     if last_cat in (ErrorCategory.RATE_LIMIT_RPM, ErrorCategory.RATE_LIMIT_TPM, ErrorCategory.CAPACITY_503, ErrorCategory.TIMEOUT_NETWORK):
-                        wait_s = min((last_retry or self.manager.jittered_backoff(round_idx)) + 0.3, 45.0)
-                        time.sleep(wait_s)
-                        self.manager.recheck_health()
+                        wait_s = self._clamp_wait(min((last_retry or self.manager.jittered_backoff(round_idx)) + 0.3, 45.0), t0)
+                        if wait_s > 0:
+                            time.sleep(wait_s)
+                            self.manager.recheck_health()
         finally:
             self.manager.release_slot()
         raise RuntimeError(f"LLM call failed after {self.max_retries} retries across {len(pool)} endpoint(s): {last_err}") from last_err

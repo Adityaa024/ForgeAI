@@ -101,12 +101,21 @@ class ToolGatekeeper:
             return False, "No mathematical or numerical calculation required by brief"
 
         if tool_id == "public_http_get":
-            # Must explicitly appear in approved must_answer/purpose AND not be a rejected weather trap
-            refuse_blob = " ".join(requirements.must_refuse_topics + requirements.exclusions).lower()
+            # Must explicitly appear in triaged must_answer/requirements AND not be a rejected trap
+            refuse_blob = " ".join(
+                requirements.must_refuse_topics + requirements.exclusions + requirements.unsupported_requirements
+            ).lower()
             weather_words = ["weather forecast", "office weather", "local weather", "current weather", "meteorolog"]
             if any(w in refuse_blob for w in weather_words):
                 return False, "Weather/external HTTP topic was flagged as out-of-scope or unsupported"
-            if any(w in in_scope_text for w in ["weather forecast", "office weather", "local weather", "current weather", "meteorolog", "open-meteo", "external http", "public api"]):
+            approved_text = " ".join([
+                *requirements.must_answer_topics,
+                *[r.description for r in requirements.requirements if r.category != "must_refuse"],
+            ]).lower()
+            if any(w in approved_text for w in [
+                "weather forecast", "weather check", "office weather", "local weather",
+                "current weather", "forecast", "meteorolog", "open-meteo", "external http", "public api",
+            ]):
                 return True, "Brief explicitly requires keyless public HTTP/weather data in scope"
             return False, "Brief does not require external HTTP API or weather lookups"
 

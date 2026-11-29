@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import csv
+import gc
 import json
 import logging
 import threading
@@ -49,7 +50,7 @@ def _load_or_build_corpus(docs_dir: Path, chunk_size: int, chunk_overlap: int) -
     manifest, raw_chunks = build_manifest(docs_dir)
     chunks = rechunk_documents(raw_chunks, chunk_size, chunk_overlap)
     with _CORPUS_CACHE_LOCK:
-        if len(_CORPUS_CACHE) >= 32:
+        if len(_CORPUS_CACHE) >= 6:
             _CORPUS_CACHE.clear()
         _CORPUS_CACHE[cache_key] = (manifest, chunks)
     return manifest, chunks, RetrievalIndex(chunks)
@@ -413,6 +414,7 @@ def run_factory(
     }
     _save_manifest(run_manifest, run_dir)
     index.close()
+    gc.collect()
     return run_manifest
 
 
