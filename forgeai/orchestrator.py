@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import concurrent.futures
+import copy
 import csv
 import gc
 import json
@@ -96,10 +97,15 @@ def run_factory(
         max_retries=config.llm.max_retries,
         timeout=config.llm.timeout,
         is_thinking_model=config.llm.is_thinking_model,
+        max_wall_seconds=18.0,
         budget=budget,
         fallback_endpoints=config.llm.fallback_endpoints,
         primary_project_alias=config.llm.primary_project_alias,
     )
+    batch_llm = copy.copy(llm)
+    batch_llm.max_retries = 1
+    batch_llm.max_wall_seconds = 10.0
+    batch_llm.timeout = min(llm.timeout, 12)
     exec_mode = llm.resolve_mode()
     mode_label = "live_llm_" + exec_mode if llm.is_live else "deterministic_offline_fallback"
     eff_model = config.llm.model if llm.is_live else "deterministic_offline"
@@ -209,9 +215,9 @@ def run_factory(
     tournament_summary = None
     if use_tournament and len(eval_set.cases) >= 6:
         _notify("tournament", "running", {})
-        tournament = PromptTournament(llm, registry, manifest)
+        tournament = PromptTournament(batch_llm, registry, manifest)
         definition, tournament_summary = tournament.run(
-            definition, eval_set.cases, index, chunks, subset_size=min(10, len(eval_set.cases)), run_dir=run_dir
+            definition, eval_set.cases, index, chunks, subset_size=min(6, len(eval_set.cases)), run_dir=run_dir
         )
         generator._save_artifacts(definition, run_dir)
         run_manifest.stages["tournament"] = "complete"
@@ -221,8 +227,8 @@ def run_factory(
 
     # Stage 6: Hybrid Judge + Surgical Critic-Optimizer Loop (R5, R6)
     _notify("optimization", "running", {})
-    runner = AgentRunner(definition, llm, index, chunks, registry, docs_dir=Path(docs_dir))
-    judge = Judge(llm, manifest, judge_model=eff_judge_model)
+    runner = AgentRunner(definition, batch_llm, index, chunks, registry, docs_dir=Path(docs_dir))
+    judge = Judge(batch_llm, manifest, judge_model=eff_judge_model)
     optimizer = CriticOptimizer()
 
     scorecards = []
@@ -291,7 +297,7 @@ def run_factory(
                 prev_rec.rollback_reason = rb_reason
                 prev_rec.regressions.append(rb_reason or "Score regressed")
                 current_definition = pre_patch_definition  # type: ignore[name-defined]
-                runner = AgentRunner(current_definition, llm, index, chunks, registry, docs_dir=Path(docs_dir))
+                runner = AgentRunner(current_definition, batch_llm, index, chunks, registry, docs_dir=Path(docs_dir))
                 scorecard = accepted_scorecard  # type: ignore[name-defined]
                 final_results = accepted_results  # type: ignore[name-defined]
                 results = accepted_results  # type: ignore[name-defined]
@@ -332,7 +338,7 @@ def run_factory(
         pre_patch_definition = current_definition
         patched_def, record = optimizer.generate_patch(current_definition, failures, scorecard, iteration + 1)
         current_definition = patched_def
-        runner = AgentRunner(current_definition, llm, index, chunks, registry, docs_dir=Path(docs_dir))
+        runner = AgentRunner(current_definition, batch_llm, index, chunks, registry, docs_dir=Path(docs_dir))
         all_iterations.append(record)
         optimizer.iterations.append(record)
 
