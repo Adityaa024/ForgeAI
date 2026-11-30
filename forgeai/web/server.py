@@ -109,7 +109,7 @@ class StartRunRequest(BaseModel):
     max_iterations: int = Field(default=3, ge=0, le=3)
     use_tournament: bool = True
     max_tokens: int = Field(default=500000, ge=1000)
-    max_minutes: float = Field(default=6.0, ge=0.5)
+    max_minutes: float = Field(default=8.0, ge=0.5)
     pause_at_checkpoint: bool = False
 
 

@@ -110,12 +110,12 @@
                 <input id="max-tokens-input" type="number" min="5000" step="5000" value="500000" />
               </div>
             </div>
-            <p class="help-text">Note: Max Iters = 1 runs baseline + targeted critic patch (~2–4 min with live LLMs). Setting Max Iters = 3 runs extra repair cycles (~10–15 min).</p>
+            <p class="help-text">Note: Max Iters = 1 (~1.5–3 min live). Enabling Prompt Tournament or Max Iters = 3 adds extra LLM cycles (~5–10 min).</p>
 
             <div class="checkbox-row">
               <label class="checkbox-label" for="tournament-check">
-                <input id="tournament-check" type="checkbox" checked />
-                <span>Prompt Tournament (3 archetypes)</span>
+                <input id="tournament-check" type="checkbox" />
+                <span>Prompt Tournament (3 archetypes, +~2 min)</span>
               </label>
               <label class="checkbox-label" for="checkpoint-check">
                 <input id="checkpoint-check" type="checkbox" />
