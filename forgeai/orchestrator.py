@@ -103,9 +103,9 @@ def run_factory(
         primary_project_alias=config.llm.primary_project_alias,
     )
     batch_llm = copy.copy(llm)
-    batch_llm.max_retries = 1
-    batch_llm.max_wall_seconds = 10.0
-    batch_llm.timeout = min(llm.timeout, 12)
+    batch_llm.max_retries = 2
+    batch_llm.max_wall_seconds = 20.0
+    batch_llm.timeout = min(llm.timeout, 15)
     exec_mode = llm.resolve_mode()
     mode_label = "live_llm_" + exec_mode if llm.is_live else "deterministic_offline_fallback"
     eff_model = config.llm.model if llm.is_live else "deterministic_offline"
