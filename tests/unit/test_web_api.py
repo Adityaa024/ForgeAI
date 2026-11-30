@@ -67,3 +67,17 @@ class TestFoundryWorkbenchAPI:
         assert client.get("/api/runs/does_not_exist_xyz").status_code == 404
         assert client.get("/api/runs/does_not_exist_xyz/status").status_code == 404
 
+    def test_download_demo_files_and_guards(self):
+        client = TestClient(app)
+        ok_csv = client.get("/api/demos/ship_spares/files/parts_catalogue.csv")
+        assert ok_csv.status_code == 200
+        assert "part_id,part_name" in ok_csv.text
+
+        ok_simple = client.get("/api/demos/unseen_it_sample/files/approved_hardware.csv")
+        assert ok_simple.status_code == 200
+        assert "HW-101" in ok_simple.text
+
+        assert client.get("/api/demos/ship_spares/files/.hidden").status_code == 400
+        assert client.get("/api/demos/ship_spares/files/nonexistent_999.csv").status_code == 404
+        assert client.get("/api/demos/missing_preset/files/a.csv").status_code == 400
+

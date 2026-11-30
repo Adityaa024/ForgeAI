@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import threading
+import time
 import uuid
 from pathlib import Path
 from typing import Any, Optional
@@ -191,6 +192,18 @@ def list_demos() -> list[dict[str, Any]]:
     return demos
 
 
+@app.get("/api/demos/{preset_id}/files/{filename}")
+def download_demo_file(preset_id: str, filename: str) -> FileResponse:
+    """Securely download a built-in demo source document or CSV."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", filename):
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    src_dir = _safe_docs_preset_dir(preset_id, f"Demo preset '{preset_id}' not found")
+    target = (src_dir / filename).resolve()
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail=f"Demo file '{filename}' not found in '{preset_id}'")
+    return FileResponse(path=target, filename=filename)
+
+
 _ALLOWED_UPLOAD_EXTS = {".pdf", ".csv", ".txt", ".md", ".markdown"}
 _MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 _DOWNLOADABLE_ARTIFACTS: dict[str, tuple[str, str]] = {
@@ -323,6 +336,7 @@ def start_run(req: StartRunRequest) -> dict[str, Any]:
             "current_stage": "queued",
             "stages": {},
             "checkpoint_pending": False,
+            "started_at": time.time(),
             "error": None,
         }
         if req.pause_at_checkpoint:
@@ -402,8 +416,17 @@ def get_run_status(run_id: str) -> dict[str, Any]:
     _safe_run_dir(run_id)
     with _LOCK:
         state = _ACTIVE_RUNS.get(run_id)
-    if state:
-        return {"run_id": run_id, **state}
+        payload = (
+            {
+                "run_id": run_id,
+                **state,
+                "elapsed_seconds": round(time.time() - state.get("started_at", time.time()), 1),
+            }
+            if state
+            else None
+        )
+    if payload:
+        return payload
     run_dir = _safe_run_dir(run_id)
     manifest = _read_json(run_dir / "run_manifest.json")
     if manifest:

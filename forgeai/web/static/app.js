@@ -28,6 +28,11 @@
     document.getElementById("status-banner").textContent = msg || "";
   }
 
+  function setGuide(msg) {
+    const g = document.getElementById("guide-text");
+    if (g) g.textContent = msg || "";
+  }
+
   async function api(url, opts) {
     const resp = await fetch(url, opts);
     if (!resp.ok) {
@@ -247,6 +252,19 @@
     recheckBtn.addEventListener("click", () => loadProviderHealth(true));
   }
 
+  function renderPresetFiles(demo) {
+    const wrap = document.getElementById("preset-files-list");
+    if (!wrap) return;
+    clear(wrap);
+    if (!demo || !demo.files || !demo.files.length) return;
+    demo.files.forEach((fname) => {
+      const a = el("a", "file-chip-btn", `Preset File: ${fname}`);
+      a.href = `/api/demos/${encodeURIComponent(demo.id)}/files/${encodeURIComponent(fname)}`;
+      a.download = fname;
+      wrap.appendChild(a);
+    });
+  }
+
   async function loadDemos() {
     state.demos = await api("/api/demos");
     const select = document.getElementById("preset-select");
@@ -258,6 +276,7 @@
     });
     if (state.demos.length > 0) {
       document.getElementById("brief-input").value = state.demos[0].brief;
+      renderPresetFiles(state.demos[0]);
     }
     select.addEventListener("change", () => {
       const match = state.demos.find((d) => d.id === select.value);
@@ -265,6 +284,8 @@
         state.uploadedPreset = null;
         document.getElementById("upload-status").textContent = "";
         document.getElementById("brief-input").value = match.brief;
+        renderPresetFiles(match);
+        setGuide(`Step 1 ready: Selected preset '${match.title}'. Edit the brief if needed, then click "Build & Verify Agent".`);
       }
     });
   }
@@ -650,6 +671,7 @@
       const res = await api("/api/uploads", { method: "POST", body: fd });
       state.uploadedPreset = res.upload_id;
       statusEl.textContent = `Uploaded ${res.files.length} file(s): ${res.files.join(", ")}`;
+      setGuide("Step 2: Your custom files are ready! Update the One-Paragraph Assistant Brief below, then click 'Build & Verify Agent'.");
     } catch (err) {
       statusEl.classList.add("error-text");
       statusEl.textContent = `Upload failed: ${err.message}`;
@@ -719,16 +741,31 @@
     });
   }
 
+  function resetLaunchButton() {
+    const btn = document.getElementById("launch-btn");
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Build & Verify Agent";
+    }
+  }
+
   function pollRun(runId) {
     if (state.pollTimer) clearInterval(state.pollTimer);
     state.pollingRunId = runId;
     let ckptInitializedFor = null;
+    let errCount = 0;
+    setGuide("Step 3: Live pipeline build running. Wait for stages in Pipeline DAG to finish (~2–4 min on live LLMs for Max Iters = 1).");
     state.pollTimer = setInterval(async () => {
       try {
         const st = await api(`/api/runs/${encodeURIComponent(runId)}/status`);
+        errCount = 0;
+        const elapsedTxt = st.elapsed_seconds != null ? ` (${Math.round(st.elapsed_seconds)}s elapsed)` : "";
         if (st.status === "queued" || st.status === "running" || st.status === "in_progress") {
           document.getElementById("kpi-status").textContent = String(st.status).toUpperCase();
           document.getElementById("run-mode-badge").textContent = st.current_stage || st.status;
+          if (!st.checkpoint_pending) {
+            setStatus(`Factory run '${runId}' ${st.status} — Stage: ${(st.current_stage || "starting").toUpperCase()}${elapsedTxt}...`);
+          }
           if (st.stages) renderPipelineDag(st.stages);
         }
         const drawer = document.getElementById("checkpoint-drawer");
@@ -744,6 +781,7 @@
           }
           state.pendingCheckpointRun = runId;
           setStatus(`Run '${runId}' paused at Human Checkpoint awaiting approval.`);
+          setGuide("Action Required: Review the Human Checkpoint questions & boundaries on the right, then click 'Approve & Continue' or 'Save Edits & Continue'.");
         } else {
           drawer.classList.add("hidden");
         }
@@ -752,14 +790,28 @@
           clearInterval(state.pollTimer);
           state.pollTimer = null;
           state.pollingRunId = null;
-          const btn = document.getElementById("launch-btn");
           await loadRuns(st.status === "failed" ? state.currentRunId : runId);
           await loadProviderHealth(false);
-          btn.disabled = false;
-          btn.textContent = "Build & Verify Agent";
+          resetLaunchButton();
           setStatus(st.error ? `Run '${runId}' stopped (${st.status}): ${st.error}` : `Run '${runId}' completed with status: ${st.status}`);
+          setGuide(
+            st.error
+              ? "Build stopped with an error. Check the status message above, adjust your brief/settings, and try again."
+              : "Build complete! Click Tab 2 (Groundability & Tools), Tab 3 (Evals & Critic Loop), Tab 4 (Honest Report), or Tab 5 to chat live."
+          );
         }
-      } catch (_) {}
+      } catch (err) {
+        errCount += 1;
+        const msg = String((err && err.message) || err || "");
+        if (msg.startsWith("404:") || errCount >= 4) {
+          clearInterval(state.pollTimer);
+          state.pollTimer = null;
+          state.pollingRunId = null;
+          resetLaunchButton();
+          setStatus(`Build '${runId}' status lost (${msg || "connection interrupted"}). If Render restarted during a long run, retry with Max Optimizer Iters = 1.`);
+          setGuide("Previous build connection was lost (e.g. server restart). Click 'Refresh Runs' or retry with Max Optimizer Iters = 1.");
+        }
+      }
     }, 800);
   }
 

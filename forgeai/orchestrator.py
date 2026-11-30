@@ -232,6 +232,7 @@ def run_factory(
     final_results = []
 
     for iteration in range(max_iterations + 1):
+        _notify("judging", "running", {"iteration": iteration, "total_cases": len(eval_set.cases)})
         # Verify frozen eval set integrity
         eval_set_check = eval_set.content_hash
         if eval_set_check != frozen_hash:
@@ -258,6 +259,7 @@ def run_factory(
         scorecard = judge.compute_scorecard(eval_set.cases, results, iteration)
         scorecards.append(scorecard)
         final_results = results
+        _notify("judging", "complete", {"iteration": iteration, "score": scorecard.overall_score})
 
         # Save per-iteration artifacts
         iter_dir = run_dir / "iterations" / f"iteration_{iteration}"

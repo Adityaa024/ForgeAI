@@ -175,12 +175,12 @@
     "final_report.md": 3918
   },
   "js_coverage": {
-    "bytes_total": 38946,
-    "bytes_covered": 38845,
-    "byte_coverage_pct": 99.74,
-    "functions_total": 83,
-    "functions_covered": 79,
-    "function_coverage_pct": 95.18
+    "bytes_total": 41533,
+    "bytes_covered": 41432,
+    "byte_coverage_pct": 99.76,
+    "functions_total": 87,
+    "functions_covered": 83,
+    "function_coverage_pct": 95.4
   },
   "console_errors": [],
   "page_errors": [],

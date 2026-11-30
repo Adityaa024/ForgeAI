@@ -54,10 +54,18 @@
   </nav>
 
   <main id="main-content" class="workbench-main" tabindex="-1">
+    <div id="guide-banner" class="guide-banner" role="region" aria-label="Next step guide">
+      <strong>What to do next:</strong>
+      <span id="guide-text">Step 1: Choose a Document Corpus Preset or download a Sample CSV &amp; upload your own files (PDF, CSV, TXT, MD). Step 2: Review the brief and click "Build &amp; Verify Agent".</span>
+    </div>
     <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
 
     <!-- PANEL 1: FACTORY CONSOLE -->
     <section id="panel-console" role="tabpanel" aria-labelledby="tab-console" class="tab-panel active">
+      <div class="page-brief">
+        <strong>About Tab 1 — Factory Console:</strong>
+        <span>Upload documents (or pick a built-in domain preset) and describe your assistant in one paragraph. ForgeAI autonomously extracts requirements, verifies groundability, attaches safe tools, runs a Prompt Tournament, tests against frozen benchmarks, and lets you inspect every artifact across Tabs 2–5.</span>
+      </div>
       <div class="grid-two">
         <article class="card card-accent">
           <div class="card-header">
@@ -69,11 +77,17 @@
             <div class="field">
               <label for="preset-select">Document Corpus Preset</label>
               <select id="preset-select"></select>
+              <div id="preset-files-list" class="chip-row" aria-label="Preset source files"></div>
             </div>
 
             <div class="field">
               <label for="custom-files">Or Upload Custom Unseen Corpus (PDF, CSV, TXT, MD)</label>
               <input id="custom-files" type="file" multiple accept=".pdf,.csv,.txt,.md,.markdown" />
+              <div class="actions-row">
+                <a class="file-chip-btn" href="/api/demos/ship_spares/files/parts_catalogue.csv" download="parts_catalogue.csv" id="dl-sample-csv-btn">Download Sample CSV (parts_catalogue.csv)</a>
+                <a class="file-chip-btn" href="/api/demos/unseen_it_sample/files/approved_hardware.csv" download="approved_hardware.csv" id="dl-sample-it-csv-btn">Download Simple CSV (approved_hardware.csv)</a>
+              </div>
+              <p class="help-text">Tip: You can upload a single CSV (UTF-8 with header row) or combine PDF + CSV + TXT/MD files. Uploading replaces the preset for the next build.</p>
               <div id="upload-status" class="help-text" role="status" aria-live="polite"></div>
             </div>
 
@@ -89,13 +103,14 @@
               </div>
               <div class="field">
                 <label for="max-iter-input">Max Optimizer Iters</label>
-                <input id="max-iter-input" type="number" min="0" max="3" value="3" />
+                <input id="max-iter-input" type="number" min="0" max="3" value="1" />
               </div>
               <div class="field">
                 <label for="max-tokens-input">Token Budget</label>
                 <input id="max-tokens-input" type="number" min="5000" step="5000" value="500000" />
               </div>
             </div>
+            <p class="help-text">Note: Max Iters = 1 runs baseline + targeted critic patch (~2–4 min with live LLMs). Setting Max Iters = 3 runs extra repair cycles (~10–15 min).</p>
 
             <div class="checkbox-row">
               <label class="checkbox-label" for="tournament-check">
@@ -214,6 +229,10 @@
 
     <!-- PANEL 2: GROUNDABILITY & TOOLS -->
     <section id="panel-grounding" role="tabpanel" aria-labelledby="tab-grounding" class="tab-panel" hidden>
+      <div class="page-brief">
+        <strong>About Tab 2 — Groundability &amp; Tools:</strong>
+        <span>See what your documents can actually answer versus what the agent is forced to refuse, verify that unnecessary APIs (like weather lookups) were blocked by least-privilege rules, and download the declarative JSON blueprint.</span>
+      </div>
       <div class="grid-two">
         <article class="card">
           <div class="card-header">
@@ -248,6 +267,10 @@
 
     <!-- PANEL 3: EVALS & CRITIC LOOP -->
     <section id="panel-evals" role="tabpanel" aria-labelledby="tab-evals" class="tab-panel" hidden>
+      <div class="page-brief">
+        <strong>About Tab 3 — Evals &amp; Critic Loop:</strong>
+        <span>Inspect the frozen SHA-256 test suite, Prompt Tournament archetype winners, and surgical Critic-Optimizer diffs (which automatically roll back any patch that lowers accuracy). A score around 80%–95% (PASS_WITH_LIMITATIONS) reflects honest evaluation on hard edge cases—click Inspect on any row to see why a case passed or failed.</span>
+      </div>
       <div class="grid-two">
         <article class="card">
           <div class="card-header">
@@ -306,6 +329,10 @@
 
     <!-- PANEL 4: HONEST REPORT & BASELINE -->
     <section id="panel-report" role="tabpanel" aria-labelledby="tab-report" class="tab-panel" hidden>
+      <div class="page-brief">
+        <strong>About Tab 4 — Honest Report &amp; Baseline:</strong>
+        <span>Read the candid engineering report summarizing passing metrics, remaining failure buckets, and limitations, alongside a side-by-side comparison against a hand-written human agent baseline on the exact same frozen benchmark.</span>
+      </div>
       <div class="grid-two">
         <article class="card">
           <div class="card-header">
@@ -330,6 +357,10 @@
 
     <!-- PANEL 5: GENERIC AGENT CHAT & REGRESSION -->
     <section id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" class="tab-panel" hidden>
+      <div class="page-brief">
+        <strong>About Tab 5 — Agent Chat &amp; Regression:</strong>
+        <span>Ask the built agent real questions (policy lookups, CSV + calculator totals, current date, or out-of-scope traps to test refusals), or run Corpus Regression to detect broken vs. stale test cases when source documents change.</span>
+      </div>
       <div class="grid-two">
         <article class="card">
           <div class="card-header">
